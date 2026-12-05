@@ -1,0 +1,34 @@
+/* Tema: cores e fontes em variáveis, para trocar fácil. Mantenha as cores iguais a COLORS em src/config.js */
+:root {
+  --color-bg: #0b0e14; /* preto azulado */
+  --color-surface: #2a2f38; /* concreto molhado */
+  --color-primary: #4fb3bf; /* ciano apagado: interface, ações, "afinado" */
+  --color-accent: #c2652e; /* âmbar/ferrugem: música, destaque */
+  --color-accent-light: #f0a35e; /* âmbar claro: luzes quentes, foco do teclado */
+  --color-text: #d9e4ec;
+
+  /* derivadas */
+  --color-text-muted: color-mix(in srgb, var(--color-text) 74%, var(--color-bg));
+  --color-border: color-mix(in srgb, var(--color-text) 13%, transparent);
+  --color-surface-raised: color-mix(in srgb, var(--color-surface) 72%, var(--color-bg));
+  --color-on-primary: #07090d;
+
+  --font-title: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-text: 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --gutter: clamp(1.25rem, 5vw, 3rem);
+  --radius: 18px;
+  --header-h: 4.25rem;
+  --tabbar-h: 4.5rem;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: dark;
+}
+
+/* Celular deitado: sobra pouca altura, então barras mais baixas */
+@media (max-height: 480px) {
+  :root {
+    --header-h: 3.5rem;
+    --tabbar-h: 3.25rem;
+  }
+}

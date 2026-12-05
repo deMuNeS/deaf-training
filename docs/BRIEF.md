@@ -1,0 +1,138 @@
+# BRIEF — Site de treino do DEAF
+
+Briefing do segundo projeto: o **núcleo de treino gratuito** do jogo DEAF, como um site à parte do teaser. Leia só a seção necessária para a tarefa atual.
+
+Índice: 1. Visão · 2. O que entra e o que fica de fora · 3. Funcionalidades · 4. Técnica · 5. Identidade visual · 6. Regras · 7. Etapas · 8. Decisões em aberto · 9. Lições do teaser
+
+---
+
+## 1. Visão
+
+DEAF é um jogo de treino de violão e guitarra com história de RPG, num mundo cyberpunk (inspirado em São Paulo) onde a música está deixando de existir. O **teaser** (outro projeto, em `C:\dev\teaser`) apresenta o mundo e coleta e-mails.
+
+Este projeto é a **ferramenta de treino de verdade**: um site que funciona sozinho, útil mesmo sem a história. Quem aprende violão ou guitarra usa o site para afinar, tocar no tempo, decorar as notas no braço e treinar escalas. A história, os chefes e o PvP vêm depois, em cima desta base.
+
+- Público: global (inglês e português do Brasil). Quem treina costuma estar com o instrumento no colo e **o celular no suporte**: o site precisa funcionar muito bem no celular.
+- Objetivo: ser genuinamente útil e de graça, e servir de peça de portfólio e de porta de entrada para o jogo.
+- Tom: ferramenta limpa e confiável, com a identidade do DEAF (melancólica, noturna), sem atrapalhar o uso.
+
+## 2. O que entra e o que fica de fora
+
+**Entra (versão 1):** metrônomo, afinador, notas no braço, escalas, treino de ritmo simples, progresso salvo no próprio aparelho.
+
+**Fica de fora por enquanto** (mas deixe o código preparado para receber depois, sem implementar):
+- História em capítulos, chefes com música original, PvP.
+- Integração com sites de cifra e player do YouTube.
+- Contas, login, banco de dados, servidor próprio, pagamento.
+- Ranking e compartilhamento social.
+
+## 3. Funcionalidades
+
+**Metrônomo.** BPM de 30 a 300, compasso (2/4, 3/4, 4/4, 6/8), acento no primeiro tempo, tap tempo, volume, indicador visual do tempo. Precisa ser **preciso**: usar o relógio do Web Audio (`AudioContext.currentTime`) com agendamento adiantado, nunca `setInterval` puro.
+
+**Afinador.** Usa o microfone. Mostra a nota mais próxima, a diferença em cents e uma agulha ou barra que indica grave, afinado ou agudo. Afinações: padrão de violão/guitarra (E A D G B E), Drop D, meio tom abaixo, e uma opção livre. Modo "por corda" (escolhe a corda e toca) e modo automático. O áudio **nunca sai do aparelho**: nada é gravado nem enviado.
+
+**Notas no braço.** Braço de violão desenhado em SVG (6 cordas, 12 a 24 trastes, opção canhoto). Dois exercícios: (a) aparece uma casa marcada e você escolhe qual é a nota; (b) aparece o nome de uma nota e você toca ou clica onde ela está. Opções: só algumas cordas, só até certo traste, com ou sem sustenidos e bemóis, notação C D E ou Dó Ré Mi. Mostra acertos, erros e tempo médio de resposta.
+
+**Escalas.** Escolhe o tom e a escala (maior, menor natural, pentatônica maior e menor, blues, e os modos mais comuns). Mostra as notas no braço, com a tônica destacada e opção de ver graus (1 b3 5…). Modo treino: tocar a escala acompanhada do metrônomo.
+
+**Ritmo.** Exercícios simples: padrões de batida (semínimas, colcheias, síncopes) para tocar junto com o metrônomo. Versão 1: visual e de ouvir; avaliação automática pelo microfone só se for simples e confiável (decidir na etapa).
+
+**Progresso.** Guardado em `localStorage`: tempo treinado, sequência de dias, melhores resultados nos exercícios. Sem conta. Botão para apagar tudo.
+
+## 4. Técnica
+
+Recomendação, para manter a lista de dependências curta (o autor é iniciante):
+
+- **Vite + React (JavaScript, não TypeScript)** e CSS próprio, igual ao teaser.
+- **Roteamento simples** (`react-router`) com uma página por ferramenta, ou abas, se for mais simples.
+- **Áudio:** Web Audio API direto para o metrônomo e para o som de referência. Para a detecção de nota do afinador, usar um algoritmo de pitch conhecido (autocorrelação ou YIN); considerar a biblioteca `pitchy` (pequena) em vez de escrever do zero. Dizer qual biblioteca e por quê antes de instalar. Tone.js só se realmente ajudar.
+- **Braço:** SVG gerado em código a partir de dados (afinação, número de trastes), nunca desenhado à mão. Um componente reutilizado pelas notas, escalas e afinador.
+- **Teoria musical:** um módulo puro (`src/music/`) com notas, intervalos, escalas e afinações, **sem React dentro**, para ser fácil de testar e de reaproveitar no jogo depois.
+- **Testes:** testes unitários só para o módulo de teoria musical e para a conversão frequência → nota/cents (Vitest). O resto se confere rodando.
+- **Estado e progresso:** estado local do React e `localStorage`. Nada de backend.
+- **Idiomas:** `en` e `pt-BR` em `src/i18n/`, igual ao teaser. Detectar `navigator.language`, guardar a escolha.
+- **PWA (etapa final):** instalável e funcionando offline (metrônomo e braço não precisam de internet). Decidir na etapa de polimento.
+- **Deploy:** hospedagem ainda não decidida (o autor desistiu do Netlify). Manter o projeto como site estático.
+
+**Estrutura de pastas sugerida**
+
+```
+src/
+  music/        teoria musical pura (notas, escalas, afinações) + testes
+  audio/        metrônomo e afinador (Web Audio, microfone)
+  components/   braço (SVG), botões, controles
+  tools/        uma pasta por ferramenta (Metronome, Tuner, Fretboard, Scales, Rhythm)
+  progress/     progresso salvo
+  i18n/         en.json, pt-BR.json
+  styles/
+  config.js     nome do jogo, constantes, cores
+```
+
+## 5. Identidade visual
+
+Segue o universo do DEAF, mas **funcional primeiro**. Use as constantes de cor abaixo em variáveis CSS. As decisões de estilo (pixel art ou interface limpa, nível de efeitos) estão em aberto, na seção 8.
+
+| Nome             | Hex       | Uso                                   |
+| ---------------- | --------- | ------------------------------------- |
+| Preto azulado    | `#0B0E14` | Fundo                                 |
+| Concreto molhado | `#2A2F38` | Superfícies, cartões                  |
+| Ciano apagado    | `#4FB3BF` | Interface, ações, "afinado"           |
+| Âmbar/ferrugem   | `#C2652E` | Música, erro suave, destaque          |
+| Âmbar claro      | `#F0A35E` | Luzes quentes, foco do teclado        |
+| Texto            | `#D9E4EC` | Texto principal                       |
+
+Fontes provisórias: uma serifada para títulos e uma sem serifa para o texto, em variáveis CSS (`--font-title`, `--font-text`), para trocar fácil. Só Google Fonts.
+
+Todas as telas precisam ser **legíveis em sala escura** e **com a mão ocupada**: alvos de toque grandes, textos grandes, pouca coisa por tela.
+
+## 6. Regras
+
+- Texto em inglês, com tradução pt-BR, sempre pelos arquivos de `src/i18n/`. Nunca texto dentro de imagens.
+- Nome do jogo e termos fixos vêm de `src/config.js`, nunca escritos no meio do código.
+- Nada de nomes, lugares, logos ou visuais de Cyberpunk 2077, Edgerunners, Arcane ou outro jogo existente.
+- **Nada de músicas protegidas por direitos autorais.** Exercícios usam só escalas, padrões e músicas gravadas pelo autor ou livres de direitos.
+- Som sempre desligado até o usuário clicar. O microfone só é pedido quando a pessoa abre o afinador, com uma frase explicando o porquê.
+- Respeite `prefers-reduced-motion`. Navegável por teclado, com contraste suficiente, `aria-label` nos controles.
+- Privacidade (LGPD): sem cadastro e sem envio de dados. Se um dia houver analytics, ele entra com aviso e sem dados pessoais.
+- Fontes e bibliotecas só com licença livre.
+
+## 7. Etapas
+
+Uma por vez, na ordem. Cada etapa termina com o site rodando e um commit.
+
+- **T1 — Base.** Projeto Vite + React, estrutura de pastas, `config.js`, git, tema (cores e fontes), i18n com troca de idioma, navegação entre ferramentas (vazias). Pronto quando: a navegação funciona no celular e no computador.
+- **T2 — Teoria musical.** Módulo `src/music/` com notas, intervalos, escalas, afinações e conversão frequência ↔ nota, com testes. Pronto quando: os testes passam.
+- **T3 — Metrônomo.** Pronto quando: o tempo não escorrega mesmo com a aba em segundo plano por alguns segundos e com a tela em uso.
+- **T4 — Braço em SVG.** Componente reutilizável (afinação, trastes, canhoto, marcar casas). Pronto quando: renderiza bem no celular em pé e deitado.
+- **T5 — Notas no braço.** Os dois exercícios e as estatísticas. Pronto quando: dá para treinar uma sessão inteira e ver o resultado.
+- **T6 — Afinador.** Microfone, detecção, agulha, afinações. Testar com guitarra ou violão de verdade (o autor toca) e com tons sintéticos. Pronto quando: a nota é estável e o erro em cents é plausível.
+- **T7 — Escalas.** Pronto quando: todas as escalas listadas aparecem corretas em qualquer tom.
+- **T8 — Ritmo e progresso.** Exercícios de ritmo e o progresso salvo. Pronto quando: fechar e abrir o site mantém o progresso.
+- **T9 — Polimento e deploy.** Celular, desempenho, acessibilidade, PWA se fizer sentido, hospedagem escolhida pelo autor. Pronto quando: o site está no ar e funciona offline nas ferramentas que não precisam de internet.
+
+## 8. Decisões em aberto (perguntar ao autor, uma de cada vez e curtas)
+
+**Já decididas:**
+- **Nome:** o site se chama DEAF (hero com o título DEAF e um subtítulo apresentando a ferramenta). Endereço ainda aberto.
+- **Projeto separado:** repositório próprio em `C:\dev\treino`, com as mesmas cores e fontes do teaser.
+- **Estilo visual:** interface limpa e funcional com o clima do DEAF, mas com um hero bem apresentável. O fundo do hero é desenhado em código (SVG) a partir do moodboard (`C:\dev\teaser\docs\referencias\`: cidade-alta.jpg e cidade-baixa.jpg). Mais tarde o autor troca por uma pixel art própria (PixelLab).
+
+**Ainda em aberto:**
+
+1. **Nome e endereço:** o site de treino é parte do DEAF (ex.: um subdomínio) ou um produto com nome próprio?
+2. **Projeto separado:** recomendo um repositório novo, com o mesmo conjunto de cores e fontes. Confirmar.
+3. **Estilo visual:** interface limpa e funcional com o clima do DEAF, ou ir mais longe (pixel art, cena ao fundo)? O autor está testando pixel art no teaser (feita no PixelLab).
+4. **Instrumento no início:** só violão/guitarra de 6 cordas, ou já prever baixo e ukulele nas afinações?
+5. **Notação padrão:** C D E (internacional) ou Dó Ré Mi, ou escolha do usuário (recomendo escolha do usuário, com padrão pelo idioma).
+6. **Ritmo:** a avaliação automática pelo microfone entra na versão 1 ou fica para depois?
+7. **Hospedagem:** não decidida (Cloudflare Pages e GitHub Pages são opções grátis).
+8. **Ligação com o teaser:** o botão do teaser leva para este site? (Não bloqueia nada agora.)
+
+## 9. Lições do teaser (para não repetir os mesmos problemas)
+
+- **Windows não diferencia maiúsculas de minúsculas em nomes de arquivo.** Não crie `clima.js` e `Clima.jsx` na mesma pasta (nem `predios.js` e `Predios.jsx`): o Vite resolve o arquivo errado. Dê nomes diferentes, como `configPredios.js`.
+- **Não edite arquivos com `Get-Content` e `Set-Content` do PowerShell:** isso estraga os acentos e põe BOM no arquivo. Use as ferramentas de edição de arquivo.
+- **Servidor de desenvolvimento:** `npm run dev` em segundo plano. Para o navegador de testes, use um tamanho fixo (1280×720) e depois volte ao padrão.
+- **Painel leva** (ajustes ao vivo) é ótimo para o autor mexer sem programar; vale usar de novo em desenvolvimento, desligado no build.
+- **Tokens:** imagens e arquivos grandes custam caro. Leia só a seção necessária deste documento, não releia arquivos recém-editados, e dê resumos curtos.

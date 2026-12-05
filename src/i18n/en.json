@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "title": "{game} Training | Free guitar practice tools",
+    "description": "Free tools to practice guitar: metronome, tuner, fretboard notes, scales and rhythm. No account. Nothing leaves your device."
+  },
+  "a11y": {
+    "skip": "Skip to content",
+    "mainNav": "Main navigation",
+    "toolsNav": "Tools",
+    "language": "Language"
+  },
+  "brand": {
+    "suffix": "Training",
+    "home": "{game} Training, home"
+  },
+  "hero": {
+    "subtitle": "Free practice tools for guitar. Tune up, keep time, learn the fretboard and master your scales.",
+    "cta": "Start training"
+  },
+  "home": {
+    "toolsTitle": "Pick your tool",
+    "toolsLead": "Everything runs on your device. No account, nothing recorded, nothing sent."
+  },
+  "tools": {
+    "metronome": { "name": "Metronome", "desc": "Keep steady time from 30 to 300 BPM." },
+    "tuner": { "name": "Tuner", "desc": "Tune any string using your microphone." },
+    "fretboard": { "name": "Fretboard", "desc": "Learn where every note lives on the neck." },
+    "scales": { "name": "Scales", "desc": "See any scale, in any key, across the neck." },
+    "rhythm": { "name": "Rhythm", "desc": "Play beat patterns along with the metronome." }
+  },
+  "placeholder": {
+    "soon": "Coming soon",
+    "text": "This tool is still being built.",
+    "back": "Back to all tools"
+  }
+}
