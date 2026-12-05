@@ -1,12 +1,13 @@
 {
   "meta": {
     "title": "{game} Treino | Ferramentas gratuitas para violão e guitarra",
-    "description": "Ferramentas gratuitas de treino: metrônomo, afinador, notas no braço, escalas e ritmo. Sem cadastro. Nada sai do seu aparelho."
+    "description": "Treino gratuito de violão e guitarra: notas no braço, escalas, treino de ouvido, progressões e teoria musical, além de metrônomo e afinador. Sem cadastro. Nada sai do seu aparelho."
   },
   "a11y": {
     "skip": "Pular para o conteúdo",
     "mainNav": "Navegação principal",
-    "toolsNav": "Ferramentas",
+    "toolsNav": "Habilidades",
+    "utilitiesNav": "Ferramentas de apoio",
     "language": "Idioma"
   },
   "brand": {
@@ -18,19 +19,25 @@
     "cta": "Começar o treino"
   },
   "home": {
-    "toolsTitle": "Escolha a ferramenta",
-    "toolsLead": "Tudo roda no seu aparelho. Sem cadastro, nada é gravado, nada é enviado."
+    "skillsTitle": "Seu mapa de habilidades",
+    "skillsLead": "Cada ponta é uma habilidade. Quanto mais você treina, mais o desenho se enche.",
+    "skillsEmpty": "Seu mapa ainda está vazio. Escolha qualquer ponta para começar.",
+    "chartLabel": "Mapa de habilidades",
+    "privacy": "Seu progresso fica salvo só neste aparelho.",
+    "utilitiesTitle": "Ferramentas de apoio"
   },
   "tools": {
-    "metronome": { "name": "Metrônomo", "desc": "Mantenha o tempo de 30 a 300 BPM." },
-    "tuner": { "name": "Afinador", "desc": "Afine qualquer corda usando o microfone." },
-    "fretboard": { "name": "Braço", "desc": "Descubra onde fica cada nota no braço." },
-    "scales": { "name": "Escalas", "desc": "Veja qualquer escala, em qualquer tom, no braço." },
-    "rhythm": { "name": "Ritmo", "desc": "Toque padrões de batida junto com o metrônomo." }
+    "fretboard": { "name": "Notas no braço", "short": "Braço", "desc": "Descubra onde fica cada nota no braço." },
+    "scales": { "name": "Escalas", "short": "Escalas", "desc": "Veja e toque qualquer escala, em qualquer tom." },
+    "ear": { "name": "Treino de ouvido", "short": "Ouvido", "desc": "Reconheça notas, intervalos e acordes pelo som." },
+    "progressions": { "name": "Progressões", "short": "Progressões", "desc": "Aprenda as sequências de acordes que formam as músicas." },
+    "theory": { "name": "Teoria musical", "short": "Teoria", "desc": "Intervalos, tons e acordes, aprendendo na prática." },
+    "metronome": { "name": "Metrônomo", "short": "Metrônomo", "desc": "Mantenha o tempo de 30 a 300 BPM." },
+    "tuner": { "name": "Afinador", "short": "Afinador", "desc": "Afine qualquer corda usando o microfone." }
   },
   "placeholder": {
     "soon": "Em breve",
     "text": "Esta ferramenta ainda está sendo construída.",
-    "back": "Voltar para as ferramentas"
+    "back": "Voltar ao início"
   }
 }

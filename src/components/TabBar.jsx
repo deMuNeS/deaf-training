@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router'
-import { TOOLS } from '../config.js'
+import { SKILLS } from '../config.js'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import Icon from './Icon.jsx'
 
@@ -9,11 +9,11 @@ export default function TabBar() {
   return (
     <nav className="tabbar" aria-label={t('a11y.toolsNav')}>
       <ul>
-        {TOOLS.map((tool) => (
+        {SKILLS.map((tool) => (
           <li key={tool.id}>
             <NavLink to={tool.path} className={({ isActive }) => (isActive ? 'tabbar__link is-active' : 'tabbar__link')}>
               <Icon name={tool.id} />
-              <span>{t(`tools.${tool.id}.name`)}</span>
+              <span>{t(`tools.${tool.id}.short`)}</span>
             </NavLink>
           </li>
         ))}

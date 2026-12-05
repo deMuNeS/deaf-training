@@ -1,19 +1,21 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import HeroBackdrop from '../components/HeroBackdrop.jsx'
 import Icon from '../components/Icon.jsx'
-import { GAME_NAME, TOOLS } from '../config.js'
-import useReveal from '../hooks/useReveal.js'
+import SkillRadar from '../components/SkillRadar.jsx'
+import { GAME_NAME, SKILLS, UTILITIES } from '../config.js'
 import { useI18n } from '../i18n/I18nContext.jsx'
+import { readSkillLevels } from '../progress/skillLevels.js'
 
 export default function Home() {
   const { t } = useI18n()
-  const toolsRef = useRef(null)
-  useReveal(toolsRef)
+  const skillsRef = useRef(null)
+  const [levels] = useState(readSkillLevels)
+  const isEmpty = SKILLS.every((skill) => levels[skill.id] === 0)
 
-  // Rola até as ferramentas (sem animação para quem pediu menos movimento) e leva o foco junto
-  const goToTools = () => {
-    const el = toolsRef.current
+  // Rola até o mapa de habilidades (sem animação para quem pediu menos movimento) e leva o foco junto
+  const goToSkills = () => {
+    const el = skillsRef.current
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
     el.focus({ preventScroll: true })
@@ -34,39 +36,46 @@ export default function Home() {
           </h1>
           <span className="hero__rule" aria-hidden="true" />
           <p className="hero__subtitle">{t('hero.subtitle')}</p>
-          <button type="button" className="btn btn--primary hero__cta" onClick={goToTools}>
+          <button type="button" className="btn btn--primary hero__cta" onClick={goToSkills}>
             {t('hero.cta')}
             <Icon name="down" size={20} />
           </button>
         </div>
       </section>
 
-      <section className="tools" id="tools" ref={toolsRef} tabIndex={-1} aria-labelledby="tools-title">
-        <div className="container">
-          <div data-reveal="">
-            <h2 className="tools__title" id="tools-title">
-              {t('home.toolsTitle')}
+      <section className="skills" id="skills" ref={skillsRef} tabIndex={-1} aria-labelledby="skills-title">
+        <div className="container skills__inner">
+          <div className="skills__intro">
+            <h2 className="skills__title" id="skills-title">
+              {t('home.skillsTitle')}
             </h2>
-            <p className="tools__lead">{t('home.toolsLead')}</p>
+            <p className="skills__lead">{t('home.skillsLead')}</p>
+            {isEmpty && <p className="skills__empty">{t('home.skillsEmpty')}</p>}
           </div>
-          <ul className="tool-grid">
-            {TOOLS.map((tool) => (
-              <li key={tool.id} data-reveal="">
-                <Link to={tool.path} className="tool-card">
-                  <span className="tool-card__icon">
-                    <Icon name={tool.id} size={28} />
-                  </span>
-                  <span className="tool-card__text">
-                    <h3 className="tool-card__name">{t(`tools.${tool.id}.name`)}</h3>
-                    <p className="tool-card__desc">{t(`tools.${tool.id}.desc`)}</p>
-                  </span>
-                  <span className="tool-card__arrow">
-                    <Icon name="arrow" />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+
+          <div className="skills__chart">
+            <SkillRadar levels={levels} />
+          </div>
+
+          <div className="skills__aside">
+            <h3 className="eyebrow">{t('home.utilitiesTitle')}</h3>
+            <ul className="utility-list">
+              {UTILITIES.map((tool) => (
+                <li key={tool.id}>
+                  <Link to={tool.path} className="utility-card">
+                    <span className="utility-card__icon">
+                      <Icon name={tool.id} />
+                    </span>
+                    <span>
+                      <span className="utility-card__name">{t(`tools.${tool.id}.name`)}</span>
+                      <span className="utility-card__desc">{t(`tools.${tool.id}.desc`)}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="skills__privacy">{t('home.privacy')}</p>
+          </div>
         </div>
       </section>
     </>

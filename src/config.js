@@ -22,13 +22,22 @@ export const LANGUAGES = [
 
 export const STORAGE_KEYS = {
   language: 'deaf-treino.language',
+  skills: 'deaf-treino.skills',
 }
 
-// Uma entrada por ferramenta. Os textos ficam em src/i18n (tools.<id>.name e tools.<id>.desc).
-export const TOOLS = [
-  { id: 'metronome', path: '/metronome' },
-  { id: 'tuner', path: '/tuner' },
+// Habilidades: cada uma é uma ferramenta de treino e uma ponta do radar, nesta ordem
+// (a primeira fica no topo, as outras seguem no sentido horário).
+// Os textos ficam em src/i18n: tools.<id>.name, .short (menus) e .desc.
+export const SKILLS = [
   { id: 'fretboard', path: '/fretboard' },
   { id: 'scales', path: '/scales' },
-  { id: 'rhythm', path: '/rhythm' },
+  { id: 'ear', path: '/ear' },
+  { id: 'progressions', path: '/progressions' },
+  { id: 'theory', path: '/theory' },
+]
+
+// Ferramentas de apoio: não têm nível, então ficam fora do radar
+export const UTILITIES = [
+  { id: 'metronome', path: '/metronome' },
+  { id: 'tuner', path: '/tuner' },
 ]

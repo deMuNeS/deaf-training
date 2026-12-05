@@ -10,6 +10,7 @@ import './styles/theme.css'
 import './styles/global.css'
 import './styles/layout.css'
 import './styles/hero.css'
+import './styles/skills.css'
 import './styles/tools.css'
 
 import App from './App.jsx'

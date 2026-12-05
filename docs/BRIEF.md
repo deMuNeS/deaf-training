@@ -117,6 +117,7 @@ Uma por vez, na ordem. Cada etapa termina com o site rodando e um commit.
 - **Nome:** o site se chama DEAF (hero com o título DEAF e um subtítulo apresentando a ferramenta). Endereço ainda aberto.
 - **Projeto separado:** repositório próprio em `C:\dev\treino`, com as mesmas cores e fontes do teaser.
 - **Estilo visual:** interface limpa e funcional com o clima do DEAF, mas com um hero bem apresentável. O fundo do hero é desenhado em código (SVG) a partir do moodboard (`C:\dev\teaser\docs\referencias\`: cidade-alta.jpg e cidade-baixa.jpg). Mais tarde o autor troca por uma pixel art própria (PixelLab).
+- **Ferramentas (mudou a lista da seção 3):** as habilidades de treino agora são **notas no braço, escalas, treino de ouvido, progressões e teoria musical**. A página inicial mostra um **radar** com uma ponta para cada uma, que se enche conforme o nível sobe (0 a 1, salvo em `localStorage`). **Metrônomo e afinador** viram ferramentas de apoio (sem nível, fora do radar). O **ritmo** saiu da navegação por enquanto. As etapas T5 a T8 precisam ser replanejadas para as ferramentas novas.
 
 **Ainda em aberto:**
 

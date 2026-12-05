@@ -1,0 +1,265 @@
+/* ---------- Seção do mapa de habilidades ---------- */
+.skills {
+  position: relative;
+  margin-top: -1px; /* evita fresta de 1px entre o hero e a seção */
+  padding-block: clamp(2.5rem, 7vw, 5rem) clamp(4rem, 10vw, 7rem);
+  overflow: hidden;
+  outline: none;
+  background:
+    /* o topo começa na cor exata do pé do hero, então não há emenda visível */
+    linear-gradient(to bottom, var(--color-bg) 0, transparent 9rem),
+    /* a luz da cidade continua: âmbar à esquerda (como no pé do hero), ciano atrás do radar (como a torre) */
+    radial-gradient(55% 26rem at 18% 30%, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 75%),
+    radial-gradient(45% 34rem at 72% 45%, color-mix(in srgb, var(--color-primary) 7%, transparent), transparent 70%),
+    var(--color-bg);
+}
+
+.skills__inner {
+  display: grid;
+  grid-template-areas:
+    'intro'
+    'chart'
+    'aside';
+  gap: 2.25rem;
+}
+
+.skills__intro {
+  grid-area: intro;
+}
+
+.skills__chart {
+  grid-area: chart;
+}
+
+/* No celular o radar usa a largura toda da tela (avança sobre a margem lateral) */
+@media (max-width: 599px) {
+  .skills__chart {
+    margin-inline: calc(var(--gutter) * -1 + 0.25rem);
+  }
+}
+
+.skills__aside {
+  grid-area: aside;
+}
+
+/* Computador: texto à esquerda, radar grande à direita (do mesmo lado da torre do hero) */
+@media (min-width: 900px) {
+  .skills__inner {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas:
+      'intro chart'
+      'aside chart';
+    column-gap: clamp(2rem, 5vw, 5rem);
+    row-gap: 2.5rem;
+  }
+  .skills__intro {
+    align-self: end;
+  }
+}
+
+.skills__title {
+  font-size: clamp(2.4rem, 6vw, 3.8rem);
+}
+
+.skills__lead {
+  max-width: 30rem;
+  margin-top: 1rem;
+  color: var(--color-text-muted);
+  font-size: 1.1rem;
+}
+
+.skills__empty {
+  max-width: 30rem;
+  margin-top: 1.25rem;
+  padding-left: 0.9rem;
+  border-left: 2px solid var(--color-primary);
+}
+
+.skills__privacy {
+  margin-top: 1.25rem;
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+}
+
+.eyebrow {
+  margin-bottom: 0.85rem;
+  color: var(--color-text-muted);
+  font-family: var(--font-text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* ---------- Ferramentas de apoio ---------- */
+.utility-list {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 600px) and (max-width: 899px) {
+  .utility-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.utility-card {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  height: 100%;
+  min-height: 4.5rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface-raised);
+  text-decoration: none;
+}
+
+.utility-card:hover {
+  border-color: color-mix(in srgb, var(--color-primary) 50%, transparent);
+}
+
+.utility-card__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  color: var(--color-primary);
+}
+
+.utility-card__name {
+  display: block;
+  font-weight: 700;
+}
+
+.utility-card__desc {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+/* ---------- Radar ---------- */
+.radar {
+  position: relative;
+  width: 100%;
+  max-width: 38rem;
+  margin-inline: auto;
+}
+
+.radar__chart {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.radar__ring {
+  fill: none;
+  stroke: color-mix(in srgb, var(--color-text) 12%, transparent);
+  stroke-width: 1;
+}
+
+.radar__ring--outer {
+  stroke: color-mix(in srgb, var(--color-text) 24%, transparent);
+  stroke-width: 1.5;
+}
+
+.radar__axis {
+  stroke: color-mix(in srgb, var(--color-text) 10%, transparent);
+  stroke-width: 1;
+}
+
+.radar__area {
+  fill: color-mix(in srgb, var(--color-primary) 24%, transparent);
+  stroke: var(--color-primary);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.radar__dot {
+  fill: var(--color-primary);
+  stroke: var(--color-bg);
+  stroke-width: 2;
+}
+
+.radar__center {
+  fill: color-mix(in srgb, var(--color-text) 35%, transparent);
+}
+
+.radar__labels {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.radar__label {
+  position: absolute;
+  width: max-content;
+  max-width: 27%;
+}
+
+.radar__link {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 10px;
+  text-decoration: none;
+}
+
+.radar__label--start .radar__link {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.radar__label--end .radar__link {
+  align-items: flex-end;
+  text-align: right;
+}
+
+/* O rótulo do topo tem espaço dos dois lados, pode ser mais largo */
+.radar__label--center {
+  max-width: 50%;
+}
+
+.radar__label--center .radar__link {
+  align-items: center;
+  text-align: center;
+}
+
+.radar__link:hover {
+  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+}
+
+.radar__name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.radar__name-short {
+  display: none;
+}
+
+@media (max-width: 599px) {
+  .radar__name-full {
+    display: none;
+  }
+  .radar__name-short {
+    display: inline;
+  }
+}
+
+.radar__value {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}

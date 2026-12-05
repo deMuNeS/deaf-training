@@ -1,6 +1,6 @@
 # DEAF Treino — site de treino de violão e guitarra
 
-Site de treino (metrônomo, afinador, notas no braço, escalas, ritmo) do jogo DEAF. É um projeto separado do teaser. O documento completo está em `docs/BRIEF.md`: leia só a seção relevante para a tarefa atual, não o arquivo inteiro.
+Site de treino do jogo DEAF. Habilidades (pontas do radar da página inicial): notas no braço, escalas, treino de ouvido, progressões, teoria musical. Ferramentas de apoio: metrônomo e afinador. É um projeto separado do teaser. O documento completo está em `docs/BRIEF.md`: leia só a seção relevante para a tarefa atual, não o arquivo inteiro.
 
 ## Quem está pedindo
 - Iniciante em programação, 18 anos, usa **Windows**. Sabe After Effects muito bem. **Toca violão e guitarra**, então pode testar o afinador de verdade.

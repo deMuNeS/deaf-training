@@ -3,7 +3,8 @@ import { COLORS } from '../config.js'
 import { BASE_Y, FOCUS_X, SCENE_H, SCENE_W, buildScene } from './heroScene.js'
 
 const FAR = '#0f1b26'
-const NEAR = '#04060a'
+// Primeiro plano na mesma cor do fundo da página: os telhados "viram" a seção de baixo, sem emenda
+const NEAR = COLORS.bg
 
 // Enquadramento: mostra a cena inteira em telas largas e, em telas estreitas (celular em pé),
 // recorta ao redor da torre principal. Sempre alinhado ao chão.
