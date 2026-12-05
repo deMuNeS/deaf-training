@@ -24,7 +24,8 @@ export default function SkillRadar({ levels }) {
   const summary = SKILLS.map((s) => `${t(`tools.${s.id}.name`)} ${percent(levels[s.id])}%`).join(', ')
 
   return (
-    <div className="radar">
+    // data-reveal: o radar aparece por partes quando entra na tela (grade, desenho crescendo, rótulos)
+    <div className="radar" data-reveal="">
       <svg viewBox={`0 0 ${W} ${H}`} className="radar__chart" role="img" aria-label={`${t('home.chartLabel')}: ${summary}`}>
         <defs>
           <radialGradient id="radar-glow" gradientUnits="userSpaceOnUse" cx={CX} cy={CY} r={R}>
@@ -34,21 +35,27 @@ export default function SkillRadar({ levels }) {
         </defs>
 
         {/* Grade: pentágonos de 25%, 50%, 75% e 100%, e um eixo para cada habilidade */}
-        <polygon points={polygonPoints(() => R)} fill="url(#radar-glow)" />
-        {RINGS.map((ring) => (
-          <polygon
-            key={ring}
-            points={polygonPoints(() => ring * R)}
-            className={ring === 1 ? 'radar__ring radar__ring--outer' : 'radar__ring'}
-          />
-        ))}
-        {SKILLS.map((skill, i) => {
-          const [x, y] = pointAt(i, R)
-          return <line key={skill.id} x1={CX} y1={CY} x2={x} y2={y} className="radar__axis" />
-        })}
+        <g className="radar__grid">
+          <polygon points={polygonPoints(() => R)} fill="url(#radar-glow)" />
+          {RINGS.map((ring) => (
+            <polygon
+              key={ring}
+              points={polygonPoints(() => ring * R)}
+              className={ring === 1 ? 'radar__ring radar__ring--outer' : 'radar__ring'}
+            />
+          ))}
+          {SKILLS.map((skill, i) => {
+            const [x, y] = pointAt(i, R)
+            return <line key={skill.id} x1={CX} y1={CY} x2={x} y2={y} className="radar__axis" />
+          })}
+        </g>
 
-        {/* O desenho do progresso: cresce conforme cada nível sobe */}
-        <polygon points={polygonPoints((s) => levels[s.id] * R)} className="radar__area" />
+        {/* O desenho do progresso: cresce conforme cada nível sobe (e cresce do centro ao aparecer) */}
+        <polygon
+          points={polygonPoints((s) => levels[s.id] * R)}
+          className="radar__area"
+          style={{ transformOrigin: `${CX}px ${CY}px` }}
+        />
         {SKILLS.map((skill, i) => {
           if (!levels[skill.id]) return null
           const [x, y] = pointAt(i, levels[skill.id] * R)
@@ -69,6 +76,7 @@ export default function SkillRadar({ levels }) {
               key={skill.id}
               className={`radar__label radar__label--${align}`}
               style={{
+                '--i': i, // ordem de entrada da animação
                 left: `${(x / W) * 100}%`,
                 top: `${(y / H) * 100}%`,
                 // empurra o rótulo para fora do gráfico, na direção da ponta

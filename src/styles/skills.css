@@ -18,8 +18,7 @@
   display: grid;
   grid-template-areas:
     'intro'
-    'chart'
-    'aside';
+    'chart';
   gap: 2.25rem;
 }
 
@@ -38,22 +37,13 @@
   }
 }
 
-.skills__aside {
-  grid-area: aside;
-}
-
 /* Computador: texto à esquerda, radar grande à direita (do mesmo lado da torre do hero) */
 @media (min-width: 900px) {
   .skills__inner {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-areas:
-      'intro chart'
-      'aside chart';
+    grid-template-areas: 'intro chart';
     column-gap: clamp(2rem, 5vw, 5rem);
-    row-gap: 2.5rem;
-  }
-  .skills__intro {
-    align-self: end;
+    align-items: center;
   }
 }
 
@@ -79,71 +69,6 @@
   margin-top: 1.25rem;
   color: var(--color-text-muted);
   font-size: 0.92rem;
-}
-
-.eyebrow {
-  margin-bottom: 0.85rem;
-  color: var(--color-text-muted);
-  font-family: var(--font-text);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
-
-/* ---------- Ferramentas de apoio ---------- */
-.utility-list {
-  display: grid;
-  gap: 0.65rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-@media (min-width: 600px) and (max-width: 899px) {
-  .utility-list {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-.utility-card {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  height: 100%;
-  min-height: 4.5rem;
-  padding: 0.8rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: 14px;
-  background: var(--color-surface-raised);
-  text-decoration: none;
-}
-
-.utility-card:hover {
-  border-color: color-mix(in srgb, var(--color-primary) 50%, transparent);
-}
-
-.utility-card__icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
-  color: var(--color-primary);
-}
-
-.utility-card__name {
-  display: block;
-  font-weight: 700;
-}
-
-.utility-card__desc {
-  display: block;
-  color: var(--color-text-muted);
-  font-size: 0.9rem;
-  line-height: 1.35;
 }
 
 /* ---------- Radar ---------- */

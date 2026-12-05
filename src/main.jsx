@@ -12,6 +12,8 @@ import './styles/layout.css'
 import './styles/hero.css'
 import './styles/skills.css'
 import './styles/tools.css'
+import './styles/loader.css'
+import './styles/motion.css'
 
 import App from './App.jsx'
 

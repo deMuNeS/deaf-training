@@ -6,18 +6,28 @@ import LanguageSwitch from './LanguageSwitch.jsx'
 
 const activeClass = (base) => ({ isActive }) => (isActive ? `${base} is-active` : base)
 
-export default function Header({ overlay }) {
+// O cabeçalho muda conforme o lugar (state):
+// - "hero": topo da página inicial, só as habilidades e o idioma
+// - "scrolled": desceu até o radar, marca (início), metrônomo, afinador e idioma
+// - "page": telas das ferramentas, tudo
+// Itens escondidos ficam "inert": somem para o mouse, o teclado e o leitor de tela.
+export default function Header({ state }) {
   const { t } = useI18n()
+  const showBrand = state !== 'hero'
+  const showSkills = state !== 'scrolled'
+  const showUtilities = state !== 'hero'
+  const slot = (visible, base) => (visible ? `${base} header__slot` : `${base} header__slot is-hidden`)
+
   return (
-    <header className={overlay ? 'header header--overlay' : 'header'}>
+    <header className="header" data-state={state}>
       <div className="header__inner">
-        <Link to="/" className="brand" aria-label={t('brand.home')}>
+        <Link to="/" className={slot(showBrand, 'brand')} aria-label={t('brand.home')} inert={!showBrand}>
           <span className="brand__name">{GAME_NAME}</span>
           <span className="brand__suffix">{t('brand.suffix')}</span>
         </Link>
 
-        {/* Habilidades em texto só no computador; no celular a barra de abas faz esse papel */}
-        <nav className="header__nav" aria-label={t('a11y.mainNav')}>
+        {/* Habilidades em texto só em telas largas; no celular o radar e a barra de abas fazem esse papel */}
+        <nav className={slot(showSkills, 'header__nav')} aria-label={t('a11y.mainNav')} inert={!showSkills}>
           <ul>
             {SKILLS.map((tool) => (
               <li key={tool.id}>
@@ -29,18 +39,21 @@ export default function Header({ overlay }) {
           </ul>
         </nav>
 
-        <div className="header__actions">
-          {/* Metrônomo e afinador: ícones sempre à mão, em qualquer tela */}
-          <nav className="utility-nav" aria-label={t('a11y.utilitiesNav')}>
+        <div className="header__end">
+          {/* Metrônomo e afinador em destaque, para a pessoa notar que estão sempre à mão */}
+          <nav className={slot(showUtilities, 'utility-nav')} aria-label={t('a11y.utilitiesNav')} inert={!showUtilities}>
             {UTILITIES.map((tool) => (
               <NavLink
                 key={tool.id}
                 to={tool.path}
-                className={activeClass('utility-nav__link')}
+                className={activeClass('utility-btn')}
                 aria-label={t(`tools.${tool.id}.name`)}
                 title={t(`tools.${tool.id}.name`)}
               >
                 <Icon name={tool.id} size={22} />
+                <span className="utility-btn__label" aria-hidden="true">
+                  {t(`tools.${tool.id}.name`)}
+                </span>
               </NavLink>
             ))}
           </nav>

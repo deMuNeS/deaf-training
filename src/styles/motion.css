@@ -1,0 +1,98 @@
+/* ---------- Animações de entrada ---------- */
+
+/* Enquanto a tela de carregamento está aberta, toda animação do site espera parada no primeiro quadro.
+   Quando ela libera (html.is-ready, ver App.jsx), tudo começa a entrar. */
+html:not(.is-ready) .app *,
+html:not(.is-ready) .app *::before,
+html:not(.is-ready) .app *::after {
+  animation-play-state: paused !important;
+}
+
+/* Aparecer ao rolar: useReveal marca data-reveal="armed" (escondido) e depois "in" (entra) */
+[data-reveal='armed'] {
+  opacity: 0;
+}
+
+[data-reveal='in'] {
+  animation: reveal-up 0.9s var(--ease-out) var(--reveal-delay, 0ms) both;
+}
+
+/* O radar não entra inteiro: cada parte tem sua vez */
+.radar[data-reveal] {
+  opacity: 1;
+  animation: none;
+}
+
+.radar[data-reveal='armed'] .radar__grid,
+.radar[data-reveal='armed'] .radar__area,
+.radar[data-reveal='armed'] .radar__dot,
+.radar[data-reveal='armed'] .radar__label {
+  opacity: 0;
+}
+
+.radar[data-reveal='in'] .radar__grid {
+  animation: fade-in 0.9s ease both;
+}
+
+/* O desenho cresce do centro para fora, como se o progresso estivesse enchendo */
+.radar[data-reveal='in'] .radar__area {
+  animation: radar-grow 1.3s var(--ease-out) 0.35s both;
+}
+
+.radar[data-reveal='in'] .radar__dot {
+  animation: fade-in 0.5s ease 1.3s both;
+}
+
+.radar[data-reveal='in'] .radar__label {
+  animation: reveal-up 0.8s var(--ease-out) both;
+  animation-delay: calc(0.25s + var(--i) * 90ms);
+}
+
+/* Telas das ferramentas: o cartão sobe ao abrir */
+.placeholder {
+  animation: reveal-up 0.8s var(--ease-out) 0.1s both;
+}
+
+/* ---------- Quadros-chave ---------- */
+/* Usam "translate" (e não "transform") para não brigar com transforms de posição, como nos rótulos do radar */
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    translate: 0 26px;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes radar-grow {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+@keyframes header-in {
+  from {
+    opacity: 0;
+    translate: 0 -14px;
+  }
+}
+
+@keyframes tabbar-in {
+  from {
+    translate: 0 100%;
+  }
+}
+
+@keyframes utility-ping {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 60%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 14px color-mix(in srgb, var(--color-primary) 0%, transparent);
+  }
+}

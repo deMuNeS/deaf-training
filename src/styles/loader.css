@@ -1,0 +1,52 @@
+/* Tela de carregamento: por cima de tudo até o site estar pronto (igual ao teaser) */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.4rem;
+  background: var(--color-bg);
+  transition:
+    opacity 1s ease-in-out,
+    visibility 0s linear 1s;
+}
+
+.loader.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.loader__text {
+  font-family: var(--font-title);
+  font-size: 1.15rem;
+  letter-spacing: 0.4em;
+  text-indent: 0.4em; /* compensa o espaço depois da última letra, para o texto ficar centrado */
+  opacity: 0.8;
+}
+
+.loader__line {
+  width: min(70vw, 420px);
+  height: auto;
+  overflow: visible;
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A corda inteira, apagada; por cima, a parte já carregada, brilhando em ciano */
+.loader__base {
+  stroke: color-mix(in srgb, var(--color-primary) 20%, transparent);
+}
+
+.loader__fill {
+  stroke: var(--color-primary);
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--color-primary) 80%, transparent));
+}
+
+/* Enquanto carrega, a página não rola por baixo da tela */
+html.is-loading {
+  overflow: hidden;
+}

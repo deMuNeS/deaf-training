@@ -137,21 +137,34 @@
   --mx: 2;
   --my: 1;
   --lag: 0.16;
+  animation: fade-in 2.4s ease both;
 }
 .layer--far {
   --mx: 6;
   --my: 3;
   --lag: 0.1;
+  animation: layer-rise 2s var(--ease-out) 0.1s both;
 }
 .layer--mid {
   --mx: 12;
   --my: 5;
   --lag: 0.05;
+  animation: layer-rise 1.8s var(--ease-out) 0.3s both;
 }
 .layer--near {
   --mx: 22;
   --my: 8;
   --lag: 0;
+  animation: layer-rise 1.6s var(--ease-out) 0.5s both;
+}
+
+/* Entrada da cidade: as camadas sobem em sequência, do fundo para a frente.
+   Usa "translate" porque o "transform" das camadas já é do parallax. */
+@keyframes layer-rise {
+  from {
+    opacity: 0;
+    translate: 0 70px;
+  }
 }
 
 /* Vida na cena (todas viram estáticas com "menos movimento") */
