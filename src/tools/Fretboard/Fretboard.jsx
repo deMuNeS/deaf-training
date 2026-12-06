@@ -54,7 +54,6 @@ function readSettings() {
     maxFret: FRETBOARD.ranges.includes(s.maxFret) ? s.maxFret : FRETBOARD.defaults.maxFret,
     naturalOnly: Boolean(s.naturalOnly),
     leftHanded: Boolean(s.leftHanded),
-    sound: Boolean(s.sound),
   }
 }
 
@@ -171,7 +170,8 @@ export default function Fretboard() {
       timed: s.timed + (timed ? 1 : 0),
     }))
     setResult({ correct, ...details })
-    if (settings.sound) (correct ? playCorrect : playWrong)()
+    if (correct) playCorrect()
+    else playWrong()
     if (correct) {
       setPluck({ string: cell.string, at: performance.now() })
       timerRef.current = setTimeout(() => liveRef.current.nextQuestion(), AUTO_NEXT_MS)
@@ -209,7 +209,7 @@ export default function Fretboard() {
   // ---------- No violão (microfone) ----------
   // Nota errada tocada: som de erro só na primeira vez de cada pergunta (para não virar um alarme)
   function miss() {
-    if (misses === 0 && settings.sound) {
+    if (misses === 0) {
       playWrong()
       mutedUntilRef.current = performance.now() + WRONG_SOUND_MS + 100 // o microfone não escuta o próprio som
     }
@@ -537,10 +537,6 @@ export default function Fretboard() {
               {t('fretboard.leftHanded')}
             </label>
           )}
-          <label className="fbt__toggle">
-            <input type="checkbox" checked={settings.sound} onChange={(e) => update({ sound: e.target.checked })} />
-            {t('fretboard.sound')}
-          </label>
         </div>
         {mode === 'screen' && <p className="fbt__hint">{t('fretboard.keyboardHint')}</p>}
       </div>

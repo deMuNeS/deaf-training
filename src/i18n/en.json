@@ -63,7 +63,6 @@
     "range": "0 to {n}",
     "naturalOnly": "Natural notes only",
     "leftHanded": "Left-handed",
-    "sound": "Right and wrong sounds",
     "askScreen": "Which note is this?",
     "askGuitar": "Play {note} on string {n} ({open}).",
     "playLabel": "Play",

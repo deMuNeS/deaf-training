@@ -63,7 +63,6 @@
     "range": "0 a {n}",
     "naturalOnly": "Só notas naturais",
     "leftHanded": "Canhoto",
-    "sound": "Sons de acerto e erro",
     "askScreen": "Que nota é essa?",
     "askGuitar": "Toque {note} na corda {n} ({open}).",
     "playLabel": "Toque",
