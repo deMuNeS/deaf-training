@@ -26,16 +26,22 @@ export const STORAGE_KEYS = {
   metronome: 'deaf-treino.metronome',
 }
 
-// Metrônomo: limites e valores iniciais. METERS = tempos por compasso (6 = 6/8, com o 4º tempo meio forte).
+// Metrônomo: limites, valores iniciais e compassos prontos.
+// beatsPerBar = número de cima do compasso; noteValue = número de baixo (a figura que vale um clique).
+// Compassos compostos (6/8, 9/8, 12/8…) têm um tempo meio forte a cada 3 cliques.
 export const METRONOME = {
   minBpm: 30,
   maxBpm: 300,
-  defaults: { bpm: 100, beatsPerBar: 4, accent: true, volume: 0.8 },
+  maxBeats: 16,
+  noteValues: [2, 4, 8, 16],
+  defaults: { bpm: 100, beatsPerBar: 4, noteValue: 4, accent: true, volume: 0.8 },
   meters: [
-    { beats: 2, label: '2/4' },
-    { beats: 3, label: '3/4' },
-    { beats: 4, label: '4/4' },
-    { beats: 6, label: '6/8' },
+    [2, 4],
+    [3, 4],
+    [4, 4],
+    [6, 8],
+    [9, 8],
+    [12, 8],
   ],
 }
 

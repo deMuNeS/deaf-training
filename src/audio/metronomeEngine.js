@@ -8,12 +8,13 @@ const AHEAD = 0.12 // s: agenda os cliques que caem nos próximos 0,12 s
 const AHEAD_HIDDEN = 1.5 // s: com a aba em segundo plano o navegador acorda o timer só 1x por segundo
 const CLICK = 0.05 // s: duração de cada clique
 
-// Força de cada tempo: 2 = primeiro tempo (acento), 1 = tempo forte secundário (o 4 do 6/8), 0 = normal
-export function beatStrength(beat, beatsPerBar, accent) {
+// Força de cada tempo: 2 = primeiro tempo (acento), 1 = tempo meio forte, 0 = normal.
+// Compasso composto (x/8 ou x/16 com x múltiplo de 3, maior que 3): meio forte a cada 3 cliques (6/8 = 1 2 3 4 5 6).
+export function beatStrength(beat, beatsPerBar, noteValue, accent) {
   if (!accent) return 0
   if (beat === 0) return 2
-  if (beatsPerBar === 6 && beat === 3) return 1
-  return 0
+  const compound = noteValue >= 8 && beatsPerBar > 3 && beatsPerBar % 3 === 0
+  return compound && beat % 3 === 0 ? 1 : 0
 }
 
 export function createMetronome() {
@@ -26,7 +27,7 @@ export function createMetronome() {
   let nextBeat = 0 // qual tempo do compasso é o próximo
   const queue = [] // cliques agendados que a tela ainda não mostrou
 
-  const settings = { bpm: 100, beatsPerBar: 4, accent: true, volume: 0.8 }
+  const settings = { bpm: 100, beatsPerBar: 4, noteValue: 4, accent: true, volume: 0.8 }
 
   // Um "toc" curto: um tom que some rápido. O acento é mais agudo e mais alto.
   function click(time, strength) {
@@ -44,7 +45,7 @@ export function createMetronome() {
   function schedule() {
     const ahead = document.hidden ? AHEAD_HIDDEN : AHEAD
     while (nextTime < ctx.currentTime + ahead) {
-      const strength = beatStrength(nextBeat, settings.beatsPerBar, settings.accent)
+      const strength = beatStrength(nextBeat, settings.beatsPerBar, settings.noteValue, settings.accent)
       click(nextTime, strength)
       queue.push({ time: nextTime, beat: nextBeat, strength })
       nextTime += 60 / settings.bpm

@@ -15,6 +15,7 @@ const FLAT = `M0,${STRING_H / 2} L${STRING_W},${STRING_H / 2}`
 const TAP_RESET_MS = 2000 // pausa maior que isso começa um tap novo
 
 const clampBpm = (bpm) => Math.min(METRONOME.maxBpm, Math.max(METRONOME.minBpm, Math.round(bpm)))
+const clampBeats = (n) => Math.min(METRONOME.maxBeats, Math.max(1, Math.round(Number(n) || METRONOME.defaults.beatsPerBar)))
 
 // Formato da corda "sec" segundos depois do puxão (dois modos de vibração somados)
 function stringPath(sec, amp) {
@@ -33,10 +34,10 @@ function readSettings() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.metronome)) ?? {}
     const merged = { ...METRONOME.defaults, ...saved }
-    const meterOk = METRONOME.meters.some((m) => m.beats === merged.beatsPerBar)
     return {
       bpm: clampBpm(Number(merged.bpm) || METRONOME.defaults.bpm),
-      beatsPerBar: meterOk ? merged.beatsPerBar : METRONOME.defaults.beatsPerBar,
+      beatsPerBar: clampBeats(merged.beatsPerBar),
+      noteValue: METRONOME.noteValues.includes(merged.noteValue) ? merged.noteValue : METRONOME.defaults.noteValue,
       accent: Boolean(merged.accent),
       volume: Math.min(1, Math.max(0, Number(merged.volume) || 0)),
     }
@@ -160,7 +161,24 @@ export default function Metronome() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const { bpm, beatsPerBar, accent, volume } = settings
+  const { bpm, beatsPerBar, noteValue, accent, volume } = settings
+
+  // BPM digitado: o texto pode ficar "pela metade" enquanto a pessoa digita; vale ao sair do campo ou no Enter
+  const [bpmDraft, setBpmDraft] = useState(String(bpm))
+  useEffect(() => setBpmDraft(String(bpm)), [bpm])
+  const commitBpm = () => {
+    const typed = parseInt(bpmDraft, 10)
+    if (Number.isNaN(typed)) setBpmDraft(String(bpm))
+    else if (clampBpm(typed) === bpm) setBpmDraft(String(bpm)) // fora do limite e já no limite: só mostra de novo
+    else setBpm(typed)
+  }
+  const onBpmKey = (e) => {
+    if (e.key === 'Enter') e.currentTarget.blur()
+    if (e.key === 'Escape') {
+      setBpmDraft(String(bpm))
+      requestAnimationFrame(() => e.target.blur())
+    }
+  }
 
   return (
     <section className="container metro">
@@ -173,7 +191,7 @@ export default function Metronome() {
         {/* Um ponto por tempo do compasso; o que está tocando acende. Os tempos fortes ficam em âmbar. */}
         <ol className="metro__beats" ref={beatsRef} aria-hidden="true">
           {Array.from({ length: beatsPerBar }, (_, i) => (
-            <li key={i} className="metro__beat" data-strength={beatStrength(i, beatsPerBar, accent)} />
+            <li key={i} className="metro__beat" data-strength={beatStrength(i, beatsPerBar, noteValue, accent)} />
           ))}
         </ol>
 
@@ -183,8 +201,22 @@ export default function Metronome() {
         </svg>
 
         <p className="metro__bpm">
-          <span className="metro__bpm-value">{bpm}</span>
-          <span className="metro__bpm-unit">BPM</span>
+          {/* O número grande também é um campo: clique e digite o BPM */}
+          <input
+            className="metro__bpm-value"
+            type="text"
+            inputMode="numeric"
+            maxLength={3}
+            value={bpmDraft}
+            onChange={(e) => setBpmDraft(e.target.value.replace(/\D/g, ''))}
+            onBlur={commitBpm}
+            onKeyDown={onBpmKey}
+            onFocus={(e) => e.target.select()}
+            aria-label={t('metronome.bpmInput', { min: METRONOME.minBpm, max: METRONOME.maxBpm })}
+          />
+          <span className="metro__bpm-unit" aria-hidden="true">
+            BPM
+          </span>
         </p>
       </div>
 
@@ -218,17 +250,41 @@ export default function Metronome() {
 
       <div className="metro__options">
         <div className="metro__meters" role="group" aria-label={t('metronome.meter')}>
-          {METRONOME.meters.map((m) => (
+          {METRONOME.meters.map(([beats, value]) => (
             <button
-              key={m.beats}
+              key={`${beats}/${value}`}
               type="button"
               className="metro__chip"
-              aria-pressed={beatsPerBar === m.beats}
-              onClick={() => update({ beatsPerBar: m.beats })}
+              aria-pressed={beatsPerBar === beats && noteValue === value}
+              onClick={() => update({ beatsPerBar: beats, noteValue: value })}
             >
-              {m.label}
+              {beats}/{value}
             </button>
           ))}
+        </div>
+
+        {/* Compasso livre: qualquer número de tempos (1 a 16) sobre 2, 4, 8 ou 16 */}
+        <div className="metro__custom" role="group" aria-label={t('metronome.customMeter')}>
+          <input
+            type="number"
+            min="1"
+            max={METRONOME.maxBeats}
+            value={beatsPerBar}
+            onChange={(e) => e.target.value !== '' && update({ beatsPerBar: clampBeats(e.target.value) })}
+            aria-label={t('metronome.beatsPerBar')}
+          />
+          <span aria-hidden="true">/</span>
+          <select
+            value={noteValue}
+            onChange={(e) => update({ noteValue: Number(e.target.value) })}
+            aria-label={t('metronome.noteValue')}
+          >
+            {METRONOME.noteValues.map((v) => (
+              <option key={v} value={v}>
+                {v}
+              </option>
+            ))}
+          </select>
         </div>
 
         <button type="button" className="metro__chip metro__tap" onClick={tap} aria-label={t('metronome.tapLabel')}>
