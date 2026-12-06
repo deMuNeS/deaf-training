@@ -14,6 +14,7 @@ import './styles/skills.css'
 import './styles/tools.css'
 import './styles/loader.css'
 import './styles/motion.css'
+import './styles/grain.css'
 
 import App from './App.jsx'
 

@@ -1,31 +1,33 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { COLORS, SKILLS } from '../config.js'
 import { useI18n } from '../i18n/I18nContext.jsx'
+import { angleOf, CX, CY, H, LABEL_GAP, pointAt, polygonOf, R, RINGS, W } from './radarGeometry.js'
+import RadarParticles from './RadarParticles.jsx'
 
-// Geometria do radar, em unidades do viewBox (o SVG escala com a largura da tela).
-// Mais largo que alto porque as pontas laterais precisam de espaço para os nomes.
-const W = 520
-const H = 460
-const CX = 260
-const CY = 236 // um pouco abaixo do meio: em cima há 1 rótulo, embaixo há 2
-const R = 140 // raio do nível 100%
-const LABEL_GAP = 16 // distância entre a ponta e o rótulo
-const RINGS = [0.25, 0.5, 0.75, 1]
-
-// A primeira habilidade fica no topo; as outras seguem no sentido horário
-const angleOf = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / SKILLS.length
-const pointAt = (i, r) => [CX + r * Math.cos(angleOf(i)), CY + r * Math.sin(angleOf(i))]
 const polygonPoints = (radiusOf) =>
-  SKILLS.map((skill, i) => pointAt(i, radiusOf(skill)).map((v) => v.toFixed(1)).join(',')).join(' ')
+  polygonOf(radiusOf)
+    .map((point) => point.map((v) => v.toFixed(1)).join(','))
+    .join(' ')
 const percent = (level) => Math.round(level * 100)
+
+// Partículas só se a pessoa não pediu menos movimento e o navegador desenha em canvas.
+// Senão fica o radar normal em SVG.
+function canUseParticles() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+  return Boolean(document.createElement('canvas').getContext?.('2d'))
+}
 
 export default function SkillRadar({ levels }) {
   const { t } = useI18n()
+  const [particles] = useState(canUseParticles)
   const summary = SKILLS.map((s) => `${t(`tools.${s.id}.name`)} ${percent(levels[s.id])}%`).join(', ')
 
   return (
     // data-reveal: o radar aparece por partes quando entra na tela (grade, desenho crescendo, rótulos)
-    <div className="radar" data-reveal="">
+    <div className={particles ? 'radar radar--particles' : 'radar'} data-reveal="">
+      {/* O canvas desenha o radar em pontinhos; o SVG continua (invisível) para o leitor de tela */}
+      {particles && <RadarParticles levels={levels} />}
       <svg viewBox={`0 0 ${W} ${H}`} className="radar__chart" role="img" aria-label={`${t('home.chartLabel')}: ${summary}`}>
         <defs>
           <radialGradient id="radar-glow" gradientUnits="userSpaceOnUse" cx={CX} cy={CY} r={R}>

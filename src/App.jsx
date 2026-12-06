@@ -47,6 +47,8 @@ export default function App() {
           </Route>
         </Routes>
       </HashRouter>
+      {/* Grão de filme bem leve por cima de tudo (só visual, ver grain.css) */}
+      <div className="grain" aria-hidden="true" />
     </I18nProvider>
   )
 }

@@ -85,6 +85,18 @@
   overflow: visible;
 }
 
+/* Versão em partículas: o canvas (em volta do radar, com folga) desenha tudo.
+   O SVG fica invisível, mas continua na página para o leitor de tela descrever o gráfico. */
+.radar__particles {
+  position: absolute;
+  display: block;
+  pointer-events: none; /* o mouse é lido pelo .radar inteiro; os rótulos continuam clicáveis */
+}
+
+.radar--particles .radar__chart {
+  opacity: 0;
+}
+
 .radar__ring {
   fill: none;
   stroke: color-mix(in srgb, var(--color-text) 12%, transparent);
