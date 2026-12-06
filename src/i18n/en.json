@@ -36,6 +36,20 @@
     "metronome": { "name": "Metronome", "short": "Metronome", "desc": "Keep steady time from 30 to 300 BPM." },
     "tuner": { "name": "Tuner", "short": "Tuner", "desc": "Tune any string using your microphone." }
   },
+  "metronome": {
+    "intro": "Set the tempo, press play and lock in.",
+    "play": "Play",
+    "stop": "Stop",
+    "slower": "1 BPM slower",
+    "faster": "1 BPM faster",
+    "tempo": "Tempo",
+    "meter": "Time signature",
+    "accent": "Accent the first beat",
+    "tap": "Tap",
+    "tapLabel": "Tap tempo: tap at least twice in the beat you want",
+    "volume": "Volume",
+    "shortcuts": "Keyboard: Space plays and stops · ↑ ↓ change the tempo · T taps"
+  },
   "placeholder": {
     "soon": "Coming soon",
     "text": "This tool is still being built.",

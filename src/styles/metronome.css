@@ -1,0 +1,243 @@
+/* ---------- Metrônomo ----------
+   Feito para ver de canto de olho com o violão no colo: BPM enorme, botões grandes, pouca coisa na tela. */
+.metro {
+  display: grid;
+  justify-items: center;
+  gap: clamp(0.75rem, 2vh, 1.25rem);
+  max-width: 40rem;
+  padding-block: clamp(1rem, 3vh, 2rem) 2rem;
+  text-align: center;
+}
+
+.metro__title {
+  font-size: clamp(2.2rem, 6vw, 3rem);
+}
+
+.metro__intro {
+  margin-top: 0.35rem;
+  color: var(--color-text-muted);
+}
+
+/* Palco: bolinhas dos tempos, a corda e o número */
+.metro__stage {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+}
+
+.metro__beats {
+  display: flex;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.metro__beat {
+  --beat-color: var(--color-primary);
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--beat-color) 22%, transparent);
+  transition:
+    background-color 0.12s,
+    box-shadow 0.12s;
+}
+
+.metro__beat[data-strength='1'],
+.metro__beat[data-strength='2'] {
+  --beat-color: var(--color-accent-light);
+}
+
+.metro__beat[data-on='true'] {
+  background: var(--beat-color);
+  box-shadow: 0 0 16px var(--beat-color);
+  transition: none; /* acende na hora; só o apagar é suave */
+}
+
+.metro__string {
+  width: 100%;
+  height: auto;
+  margin-block: 0.25rem;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.metro__string-base {
+  stroke: color-mix(in srgb, var(--color-text) 30%, transparent);
+  stroke-width: 1.6;
+}
+
+/* Por cima, a mesma corda brilhando no momento do puxão (âmbar no acento) */
+.metro__string-glow {
+  stroke: var(--color-primary);
+  stroke-width: 2.4;
+  filter: drop-shadow(0 0 6px var(--color-primary));
+}
+
+.metro__string-glow[data-strength='1'],
+.metro__string-glow[data-strength='2'] {
+  stroke: var(--color-accent-light);
+  filter: drop-shadow(0 0 8px var(--color-accent-light));
+}
+
+.metro__bpm {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  line-height: 1;
+}
+
+.metro__bpm-value {
+  min-width: 3ch; /* o número não "pula" de largura entre 99 e 100 */
+  font-family: var(--font-title);
+  font-size: clamp(5rem, 18vw, 6.5rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.metro__bpm-unit {
+  color: var(--color-text-muted);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+/* Botões grandes: − play + */
+.metro__transport {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 5vw, 2rem);
+}
+
+.metro__step,
+.metro__play {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  transition:
+    transform 0.2s var(--ease-out),
+    background-color 0.2s,
+    box-shadow 0.3s var(--ease-out);
+}
+
+.metro__step:active,
+.metro__play:active {
+  transform: scale(0.94);
+}
+
+.metro__step {
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-surface) 45%, transparent);
+}
+
+.metro__play {
+  width: 5.5rem;
+  height: 5.5rem;
+  border: 0;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: 0 10px 34px color-mix(in srgb, var(--color-primary) 30%, transparent);
+}
+
+.metro__play.is-playing {
+  background: var(--color-accent-light);
+  box-shadow: 0 10px 34px color-mix(in srgb, var(--color-accent-light) 30%, transparent);
+}
+
+@media (hover: hover) {
+  .metro__step:hover {
+    background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+  }
+}
+
+/* Barras deslizantes no tom do site */
+.metro input[type='range'] {
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.metro__slider {
+  width: min(100%, 28rem);
+  height: 2.75rem; /* área de toque grande, mesmo a barra sendo fina */
+}
+
+/* Opções: compasso, tap, acento, volume */
+.metro__options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.metro__meters {
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.3rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+.metro__chip {
+  min-width: 3.25rem;
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.2s;
+}
+
+.metro__chip[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.metro__tap {
+  min-width: 5rem;
+  border: 1px solid var(--color-border);
+  letter-spacing: 0.08em;
+}
+
+@media (hover: hover) {
+  .metro__chip:not([aria-pressed='true']):hover {
+    background: color-mix(in srgb, var(--color-surface) 75%, transparent);
+  }
+}
+
+.metro__toggle,
+.metro__volume {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.metro__toggle input {
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: var(--color-primary);
+}
+
+.metro__volume input {
+  width: 8rem;
+}
+
+.metro__hint {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+/* No celular não há teclado: esconde a dica de atalhos */
+@media (hover: none) {
+  .metro__hint {
+    display: none;
+  }
+}

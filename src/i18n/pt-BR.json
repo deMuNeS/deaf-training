@@ -36,6 +36,20 @@
     "metronome": { "name": "Metrônomo", "short": "Metrônomo", "desc": "Mantenha o tempo de 30 a 300 BPM." },
     "tuner": { "name": "Afinador", "short": "Afinador", "desc": "Afine qualquer corda usando o microfone." }
   },
+  "metronome": {
+    "intro": "Escolha o andamento, aperte play e entre no tempo.",
+    "play": "Tocar",
+    "stop": "Parar",
+    "slower": "1 BPM mais devagar",
+    "faster": "1 BPM mais rápido",
+    "tempo": "Andamento",
+    "meter": "Compasso",
+    "accent": "Acento no primeiro tempo",
+    "tap": "Tap",
+    "tapLabel": "Tap tempo: toque pelo menos duas vezes no ritmo que você quer",
+    "volume": "Volume",
+    "shortcuts": "Teclado: Espaço toca e para · ↑ ↓ mudam o andamento · T marca o tap"
+  },
   "placeholder": {
     "soon": "Em breve",
     "text": "Esta ferramenta ainda está sendo construída.",

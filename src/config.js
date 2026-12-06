@@ -23,6 +23,20 @@ export const LANGUAGES = [
 export const STORAGE_KEYS = {
   language: 'deaf-treino.language',
   skills: 'deaf-treino.skills',
+  metronome: 'deaf-treino.metronome',
+}
+
+// Metrônomo: limites e valores iniciais. METERS = tempos por compasso (6 = 6/8, com o 4º tempo meio forte).
+export const METRONOME = {
+  minBpm: 30,
+  maxBpm: 300,
+  defaults: { bpm: 100, beatsPerBar: 4, accent: true, volume: 0.8 },
+  meters: [
+    { beats: 2, label: '2/4' },
+    { beats: 3, label: '3/4' },
+    { beats: 4, label: '4/4' },
+    { beats: 6, label: '6/8' },
+  ],
 }
 
 // Habilidades: cada uma é uma ferramenta de treino e uma ponta do radar, nesta ordem

@@ -46,6 +46,10 @@ const PATHS = {
   ),
   arrow: <path d="M5 12h14m-6-6 6 6-6 6" />,
   down: <path d="M12 5v14m-6-6 6 6 6-6" />,
+  play: <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />,
+  stop: <rect x="6.5" y="6.5" width="11" height="11" rx="1.5" fill="currentColor" />,
+  plus: <path d="M12 5v14M5 12h14" />,
+  minus: <path d="M5 12h14" />,
 }
 
 export default function Icon({ name, size = 24 }) {
