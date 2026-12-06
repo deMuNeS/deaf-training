@@ -254,7 +254,7 @@ export default function Tuner() {
           <select value={settings.tuningId} onChange={(e) => changeTuning(e.target.value)}>
             {instrument.tunings.map((tuning) => (
               <option key={tuning.id} value={tuning.id}>
-                {t(`tuner.tunings.${tuning.id}`)} · {tuning.notes.map(pitchClass).join(' ')}
+                {t(`tuner.tunings.${tuning.id}`)}
               </option>
             ))}
             <option value={CUSTOM_TUNING}>{t('tuner.tunings.custom')}</option>
@@ -389,7 +389,7 @@ export default function Tuner() {
                     <button
                       type="button"
                       className="tuner__listen"
-                      onClick={() => playReference(midiToFrequency(midis[i], settings.a4))}
+                      onClick={() => playReference(midiToFrequency(midis[i], settings.a4), instrument.id)}
                       aria-label={t('tuner.listen', { note })}
                     >
                       <Icon name="sound" size={20} />

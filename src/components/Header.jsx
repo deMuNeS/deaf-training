@@ -7,15 +7,15 @@ import LanguageSwitch from './LanguageSwitch.jsx'
 const activeClass = (base) => ({ isActive }) => (isActive ? `${base} is-active` : base)
 
 // O cabeçalho muda conforme o lugar (state):
-// - "hero": topo da página inicial, só as habilidades e o idioma
+// - "hero": topo da página inicial, habilidades, metrônomo, afinador e idioma
 // - "scrolled": desceu até o radar, marca (início), metrônomo, afinador e idioma
 // - "page": telas das ferramentas, tudo
-// Itens escondidos ficam "inert": somem para o mouse, o teclado e o leitor de tela.
+// Metrônomo e afinador aparecem sempre. Itens escondidos ficam "inert": somem para o mouse, o teclado e o leitor de tela.
 export default function Header({ state }) {
   const { t } = useI18n()
   const showBrand = state !== 'hero'
   const showSkills = state !== 'scrolled'
-  const showUtilities = state !== 'hero'
+  const showUtilities = true
   const slot = (visible, base) => (visible ? `${base} header__slot` : `${base} header__slot is-hidden`)
 
   return (

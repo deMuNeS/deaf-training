@@ -217,13 +217,13 @@
   }
 }
 
-/* Telas das ferramentas em telas médias: as habilidades ocupam o meio, então só o ícone */
+/* Hero e telas das ferramentas em telas médias: as habilidades ocupam o meio, então só o ícone */
 @media (min-width: 1080px) and (max-width: 1359px) {
-  .header[data-state='page'] .utility-btn {
+  .header:not([data-state='scrolled']) .utility-btn {
     width: 2.75rem;
     padding: 0;
   }
-  .header[data-state='page'] .utility-btn__label {
+  .header:not([data-state='scrolled']) .utility-btn__label {
     display: none;
   }
 }
