@@ -24,6 +24,15 @@ export const STORAGE_KEYS = {
   language: 'deaf-treino.language',
   skills: 'deaf-treino.skills',
   metronome: 'deaf-treino.metronome',
+  tuner: 'deaf-treino.tuner',
+}
+
+// Afinador: Lá de referência (A4) e quando a corda conta como "afinada"
+export const TUNER = {
+  minA4: 415,
+  maxA4: 466,
+  defaults: { instrumentId: 'guitar', tuningId: 'standard', a4: 440, custom: {} },
+  inTuneCents: 5, // dentro de ±5 cents = afinada (o ouvido humano mal percebe menos que isso)
 }
 
 // Metrônomo: limites, valores iniciais e compassos prontos.

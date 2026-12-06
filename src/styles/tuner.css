@@ -1,0 +1,378 @@
+/* ---------- Afinador ----------
+   Ciano = afinada; âmbar = ainda fora (como na paleta do BRIEF). Nota grande para ler de longe. */
+.tuner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* nada (nem o SVG das cordas) pode alargar a página */
+  gap: clamp(1rem, 2.5vh, 1.5rem);
+  max-width: 64rem;
+  padding-block: clamp(1rem, 3vh, 2rem) 2rem;
+}
+
+.tuner__head {
+  text-align: center;
+}
+
+.tuner__title {
+  font-size: clamp(2.2rem, 6vw, 3rem);
+}
+
+.tuner__intro {
+  margin-top: 0.35rem;
+  color: var(--color-text-muted);
+}
+
+/* Instrumento, afinação e Lá de referência */
+.tuner__controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.tuner__field {
+  display: grid;
+  gap: 0.3rem;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.tuner__field select,
+.tuner__stepper {
+  min-height: 2.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-surface) 45%, transparent);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.tuner__field select {
+  max-width: 100%;
+  padding: 0 0.75rem;
+  cursor: pointer;
+}
+
+.tuner__field select option {
+  background: var(--color-bg);
+}
+
+.tuner__stepper {
+  display: flex;
+  align-items: center;
+}
+
+.tuner__stepper button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+}
+
+.tuner__stepper output {
+  min-width: 4.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Leitura à esquerda, cordas à direita (no celular, uma embaixo da outra) */
+.tuner__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+/* No celular, instrumento e afinação ocupam a largura toda */
+@media (max-width: 599px) {
+  .tuner__field:not(:last-child) {
+    flex: 1 1 100%;
+  }
+  .tuner__field select {
+    width: 100%;
+  }
+}
+
+@media (min-width: 900px) {
+  .tuner__main {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+  }
+}
+
+.tuner__display {
+  --status-color: var(--color-text-muted);
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--radius) + 4px);
+  background: color-mix(in srgb, var(--color-surface) 25%, transparent);
+  text-align: center;
+}
+
+.tuner__display[data-status='inTune'] {
+  --status-color: var(--color-primary);
+}
+
+.tuner__display[data-status='tighten'],
+.tuner__display[data-status='loosen'] {
+  --status-color: var(--color-accent-light);
+}
+
+.tuner__target {
+  min-height: 1em;
+  font-family: var(--font-title);
+  font-size: clamp(4.5rem, 16vw, 6rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-text);
+}
+
+.tuner__target sub {
+  font-size: 0.4em;
+  color: var(--color-text-muted);
+  vertical-align: baseline;
+}
+
+/* Medidor: risquinhos de -50 a +50 cents, faixa do "afinado" no meio e a agulha */
+.tuner__meter {
+  position: relative;
+  width: 100%;
+  max-width: 22rem;
+  height: 2.5rem;
+  overflow: hidden;
+}
+
+.tuner__scale {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--color-primary), var(--color-primary)) center / 10% 100% no-repeat,
+    repeating-linear-gradient(90deg, var(--color-border) 0 1px, transparent 1px 10%) center / 100% 45% no-repeat;
+  opacity: 0.5;
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+.tuner__display[data-status='idle'] .tuner__scale {
+  background:
+    linear-gradient(var(--color-border), var(--color-border)) center / 10% 100% no-repeat,
+    repeating-linear-gradient(90deg, var(--color-border) 0 1px, transparent 1px 10%) center / 100% 45% no-repeat;
+}
+
+/* A agulha é uma faixa da largura do medidor com um traço no meio: translate em % anda meio medidor por unidade */
+.tuner__needle {
+  position: absolute;
+  inset: 0;
+  translate: calc(var(--c, 0) * 50%) 0;
+}
+
+.tuner__needle::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 2px);
+  top: 0;
+  width: 4px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--status-color);
+  box-shadow: 0 0 12px var(--status-color);
+}
+
+.tuner__cents {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tuner__display[data-status='idle'] .tuner__cents {
+  visibility: hidden;
+}
+
+.tuner__hint {
+  color: var(--status-color);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.tuner__display[data-status='idle'] .tuner__hint {
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.tuner__hearing {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.tuner__mic {
+  display: grid;
+  justify-items: center;
+  gap: 0.85rem;
+  max-width: 24rem;
+  margin-top: 0.5rem;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+}
+
+.tuner__error {
+  color: var(--color-accent-light);
+}
+
+.tuner__mic-off {
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* ---------- Cordas ---------- */
+.tuner__strings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.tuner__strings-title {
+  font-size: 1.6rem;
+}
+
+.tuner__auto {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: transparent;
+  font-weight: 700;
+  transition: background-color 0.2s;
+}
+
+.tuner__auto[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.tuner__custom-hint {
+  margin-bottom: 0.5rem;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.tuner__strings {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tuner__string {
+  --line-color: color-mix(in srgb, var(--color-text) 45%, transparent);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.9rem;
+}
+
+/* 12 cordas: cada par fica junto, com um respiro entre os pares */
+.tuner__strings--pairs .tuner__string {
+  min-height: 2.75rem;
+}
+
+.tuner__strings--pairs .tuner__string:nth-child(even) {
+  margin-bottom: 0.6rem;
+}
+
+.tuner__string[data-active] {
+  --line-color: var(--color-accent-light);
+}
+
+.tuner__string[data-status='inTune'] {
+  --line-color: var(--color-primary);
+}
+
+.tuner__note {
+  flex: none;
+  width: 3.4rem;
+  min-height: 2.75rem;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: none;
+  font-family: var(--font-title);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tuner__note sub {
+  font-family: var(--font-text);
+  font-size: 0.55em;
+  color: var(--color-text-muted);
+  vertical-align: baseline;
+}
+
+/* Corda escolhida (modo "por corda") */
+.tuner__note[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 16%, transparent);
+}
+
+.tuner__string[data-active] .tuner__note {
+  color: var(--line-color);
+}
+
+.tuner__shift,
+.tuner__listen {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text-muted);
+}
+
+.tuner__shift {
+  width: 2.25rem;
+  border: 1px solid var(--color-border);
+}
+
+@media (hover: hover) {
+  .tuner__note:hover,
+  .tuner__listen:hover,
+  .tuner__shift:hover,
+  .tuner__stepper button:hover {
+    background: color-mix(in srgb, var(--color-surface) 75%, transparent);
+    color: var(--color-text);
+  }
+}
+
+.tuner__line {
+  flex: 1;
+  min-width: 0;
+  height: 2.25rem;
+  overflow: visible;
+  fill: none;
+}
+
+.tuner__line path {
+  stroke: var(--line-color);
+  stroke-width: calc(var(--thick) * 1px);
+  stroke-linecap: round;
+  transition: stroke 0.2s;
+}
+
+.tuner__string[data-active] .tuner__line path {
+  filter: drop-shadow(0 0 5px var(--line-color));
+}
