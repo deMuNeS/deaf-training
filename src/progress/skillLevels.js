@@ -1,7 +1,7 @@
 import { SKILLS, STORAGE_KEYS } from '../config.js'
 
 // Nível de cada habilidade, de 0 (começando) a 1 (dominada), salvo só no aparelho (localStorage).
-// Por enquanto nada escreve aqui: os exercícios vão preencher conforme forem construídos.
+// Cada exercício grava o próprio nível com writeSkillLevel; o radar da página inicial lê com readSkillLevels.
 
 const clamp01 = (value) => Math.min(1, Math.max(0, value))
 
@@ -13,4 +13,14 @@ export function readSkillLevels() {
     saved = {} // dado corrompido ou localStorage bloqueado: começa do zero
   }
   return Object.fromEntries(SKILLS.map((skill) => [skill.id, clamp01(Number(saved[skill.id]) || 0)]))
+}
+
+export function writeSkillLevel(id, level) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.skills)) ?? {}
+    saved[id] = clamp01(level)
+    localStorage.setItem(STORAGE_KEYS.skills, JSON.stringify(saved))
+  } catch {
+    // localStorage bloqueado: o treino funciona, só não fica salvo
+  }
 }

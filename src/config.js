@@ -25,6 +25,14 @@ export const STORAGE_KEYS = {
   skills: 'deaf-treino.skills',
   metronome: 'deaf-treino.metronome',
   tuner: 'deaf-treino.tuner',
+  fretboard: 'deaf-treino.fretboard', // configurações do treino de notas no braço
+  fretboardProgress: 'deaf-treino.fretboard-progress', // acertos de cada casa
+}
+
+// Notas no braço: modo de resposta, trecho do braço e opções. Começa só com as notas naturais (mais fácil).
+export const FRETBOARD = {
+  ranges: [5, 12],
+  defaults: { mode: 'screen', maxFret: 12, naturalOnly: true, leftHanded: false, sound: true },
 }
 
 // Afinador: Lá de referência (A4) e quando a corda conta como "afinada"

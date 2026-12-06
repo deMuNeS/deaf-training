@@ -32,7 +32,7 @@ Este projeto é a **ferramenta de treino de verdade**: um site que funciona sozi
 
 **Afinador.** Usa o microfone. Mostra a nota mais próxima, a diferença em cents e uma agulha ou barra que indica grave, afinado ou agudo. Afinações: padrão de violão/guitarra (E A D G B E), Drop D, meio tom abaixo, e uma opção livre. Modo "por corda" (escolhe a corda e toca) e modo automático. O áudio **nunca sai do aparelho**: nada é gravado nem enviado.
 
-**Notas no braço.** Braço de violão desenhado em SVG (6 cordas, 12 a 24 trastes, opção canhoto). Dois exercícios: (a) aparece uma casa marcada e você escolhe qual é a nota; (b) aparece o nome de uma nota e você toca ou clica onde ela está. Opções: só algumas cordas, só até certo traste, com ou sem sustenidos e bemóis, notação C D E ou Dó Ré Mi. Mostra acertos, erros e tempo médio de resposta.
+**Notas no braço.** Braço de violão desenhado em SVG (6 cordas, 12 a 24 trastes, opção canhoto). Dois exercícios: (a) aparece uma casa marcada e você escolhe qual é a nota; (b) aparece o nome de uma nota e uma corda, você toca no violão e o microfone confere se acertou. Um seletor escolhe o modo ("Na tela" ou "No violão"). Visual decidido pelo autor: "braço noturno realista" (madeira escura, trastes de metal, marcações que brilham). Opções: só algumas cordas, só até certo traste, com ou sem sustenidos e bemóis, notação C D E ou Dó Ré Mi. Mostra acertos, erros e tempo médio de resposta.
 
 **Escalas.** Escolhe o tom e a escala (maior, menor natural, pentatônica maior e menor, blues, e os modos mais comuns). Mostra as notas no braço, com a tônica destacada e opção de ver graus (1 b3 5…). Modo treino: tocar a escala acompanhada do metrônomo.
 

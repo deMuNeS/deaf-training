@@ -1,0 +1,336 @@
+/* ---------- Treino de notas no braço ----------
+   O braço é a estrela; o resto (pergunta, notas, opções) fica quieto em volta dele. */
+.fbt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(0.85rem, 2vh, 1.25rem);
+  max-width: 68rem;
+  padding-block: clamp(1rem, 3vh, 1.75rem) 2rem;
+}
+
+.fbt__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+
+.fbt__title {
+  font-size: clamp(2.2rem, 6vw, 3rem);
+}
+
+.fbt__intro {
+  margin-top: 0.35rem;
+  color: var(--color-text-muted);
+}
+
+/* Botões de opção (modo, trecho do braço) */
+.fbt__modes,
+.fbt__range {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+.fbt__range span {
+  padding-inline: 0.6rem 0.2rem;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.fbt__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-weight: 700;
+  transition: background-color 0.2s;
+}
+
+.fbt__chip[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+@media (hover: hover) {
+  .fbt__chip:not([aria-pressed='true']):hover {
+    background: color-mix(in srgb, var(--color-surface) 75%, transparent);
+  }
+}
+
+/* O braço: deitado ocupa a largura; em pé (celular) é limitado pela altura da tela */
+.fbt__board {
+  display: grid;
+  justify-items: center;
+}
+
+.fbt__board .fretboard--vertical {
+  width: auto;
+  max-width: 100%;
+  height: min(62svh, 34rem);
+}
+
+.fbt__prompt {
+  min-height: 1.3em;
+  font-family: var(--font-title);
+  font-size: clamp(1.8rem, 4.5vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.fbt__prompt[data-tone='correct'] {
+  color: var(--color-primary);
+}
+
+.fbt__prompt[data-tone='wrong'] {
+  color: var(--color-accent-light);
+}
+
+/* As 12 (ou 7) notas: grandes, para tocar com o dedo */
+.fbt__answers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(3.6rem, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 52rem;
+  margin-inline: auto;
+}
+
+.fbt__note {
+  display: grid;
+  place-content: center;
+  gap: 0.1rem;
+  min-height: 3.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--color-surface) 40%, transparent);
+  line-height: 1;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    transform 0.15s var(--ease-out);
+}
+
+.fbt__note:active:not([aria-disabled='true']) {
+  transform: scale(0.95);
+}
+
+.fbt__note-name {
+  font-family: var(--font-title);
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.fbt__note-alt {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .fbt__note:hover:not([aria-disabled='true']) {
+    border-color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  }
+}
+
+.fbt__note[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.fbt__note[data-state] {
+  opacity: 1;
+}
+
+.fbt__note[data-state='correct'] {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 22%, transparent);
+}
+
+.fbt__note[data-state='wrong'] {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+
+/* Modo no violão */
+.fbt__listen,
+.fbt__mic {
+  display: grid;
+  justify-items: center;
+  gap: 0.85rem;
+  text-align: center;
+}
+
+.fbt__mic {
+  max-width: 28rem;
+  margin-inline: auto;
+  color: var(--color-text-muted);
+}
+
+.fbt__heard {
+  min-height: 1.5em;
+  color: var(--color-text-muted);
+  font-size: 1.1rem;
+}
+
+.fbt__heard[data-kind] {
+  color: var(--color-accent-light);
+  font-weight: 700;
+}
+
+.fbt__error {
+  color: var(--color-accent-light);
+}
+
+.fbt__next,
+.fbt__mic-off {
+  justify-self: center;
+}
+
+/* Rodapé: placar e opções */
+.fbt__footer {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  text-align: center;
+}
+
+.fbt__stats {
+  color: var(--color-text-muted);
+}
+
+.fbt__options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.fbt__toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.fbt__toggle input {
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: var(--color-primary);
+}
+
+.fbt__hint {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+@media (hover: none) {
+  .fbt__hint {
+    display: none;
+  }
+}
+
+/* Pergunta + respostas: no computador ficam empilhadas no meio */
+.fbt__pad {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(0.85rem, 2vh, 1.25rem);
+}
+
+/* Celular (em pé ou deitado): o painel fica preso no rodapé, logo acima da barra de abas,
+   para o braço e os botões caberem na mesma tela */
+@media (max-width: 599px), (max-height: 480px) and (max-width: 1079px) {
+  .fbt__pad[data-sticky='true'] {
+    position: sticky;
+    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+    z-index: 5;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'prompt next'
+      'body body';
+    align-items: center;
+    gap: 0.6rem 0.75rem;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 0.7rem var(--gutter);
+    border-top: 1px solid var(--color-border);
+    background: var(--color-bg);
+  }
+
+  .fbt__pad[data-sticky='true'] .fbt__prompt {
+    grid-area: prompt;
+    font-size: 1.45rem;
+    text-align: start;
+  }
+
+  .fbt__pad[data-sticky='true'] .fbt__next {
+    grid-area: next;
+  }
+
+  .fbt__pad[data-sticky='true'] .fbt__answers,
+  .fbt__pad[data-sticky='true'] .fbt__listen {
+    grid-area: body;
+  }
+
+  /* No violão: "Escutando…" e "Mostrar onde fica" na mesma linha */
+  .fbt__pad[data-sticky='true'] .fbt__listen {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    justify-items: start;
+    gap: 0.75rem;
+    text-align: start;
+  }
+
+  /* Todas as notas numa linha (12 notas: duas linhas de 6) */
+  .fbt__answers {
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+
+  .fbt__note {
+    min-height: 3rem;
+    border-radius: 12px;
+  }
+
+  .fbt__note-name {
+    font-size: 1.3rem;
+  }
+
+  .fbt__note-alt {
+    font-size: 0.7rem;
+  }
+}
+
+/* Celular deitado: pergunta, notas e botão lado a lado, numa faixa baixa */
+@media (max-height: 480px) and (min-width: 600px) and (max-width: 1079px) {
+  .fbt__pad[data-sticky='true'] {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'prompt body next';
+    column-gap: 1rem;
+  }
+
+  .fbt__answers {
+    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  }
+
+  .fbt__note {
+    min-height: 2.75rem;
+  }
+
+  .fbt__note-name {
+    font-size: 1.15rem;
+  }
+}

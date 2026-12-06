@@ -1,0 +1,121 @@
+/* ---------- Braço do instrumento (componente FretboardView) ----------
+   Madeira escura, trastes de metal, pestana de osso; os marcadores brilham em ciano como luzes da cidade. */
+.fretboard {
+  --wood-edge: #160f0c;
+  --wood-mid: #2a1d17;
+  --fret-metal: #b9c1c8;
+  --nut-bone: #d6cdbb;
+  --string-plain: #d3dae0;
+  --string-wound: #a8916b;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.fretboard__wood-edge {
+  stop-color: var(--wood-edge);
+}
+
+.fretboard__wood-mid {
+  stop-color: var(--wood-mid);
+}
+
+.fretboard__board {
+  stroke: rgb(0 0 0 / 0.6);
+  stroke-width: 1;
+}
+
+.fretboard__grain {
+  stroke: #6b4a3a;
+  stroke-width: 1.2;
+}
+
+.fretboard__nut {
+  fill: var(--nut-bone);
+}
+
+.fretboard__fret {
+  stroke: var(--fret-metal);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.fretboard__inlay {
+  fill: var(--color-primary);
+  opacity: 0.75;
+}
+
+.fretboard__number {
+  fill: var(--color-text-muted);
+  font-family: var(--font-text);
+  font-size: 17px;
+  font-weight: 600;
+  opacity: 0.55;
+}
+
+.fretboard__number.is-marker {
+  fill: var(--color-text);
+  opacity: 0.9;
+}
+
+.fretboard__string {
+  fill: none;
+  stroke: var(--string-plain);
+  stroke-linecap: round;
+  opacity: 0.85;
+  transition: stroke 0.25s;
+}
+
+.fretboard__string.is-wound {
+  stroke: var(--string-wound);
+}
+
+/* Corda pedida no modo "no violão" */
+.fretboard__string.is-active {
+  stroke: var(--color-accent-light);
+  opacity: 1;
+  filter: drop-shadow(0 0 4px var(--color-accent-light));
+}
+
+/* Casas marcadas */
+.fretboard__mark circle {
+  fill: var(--mark-color);
+  stroke: var(--color-bg);
+  stroke-width: 2;
+}
+
+.fretboard__mark text {
+  fill: var(--color-on-primary);
+  font-family: var(--font-text);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.fretboard__mark--ask {
+  --mark-color: var(--color-accent-light);
+}
+
+.fretboard__mark--correct {
+  --mark-color: var(--color-primary);
+}
+
+.fretboard__mark--wrong {
+  --mark-color: var(--color-accent);
+}
+
+/* A pergunta "respira" devagar para chamar o olho (parada com menos movimento) */
+@media (prefers-reduced-motion: no-preference) {
+  .fretboard__mark--ask circle {
+    animation: mark-breathe 1.6s ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+
+@keyframes mark-breathe {
+  to {
+    scale: 1.15;
+  }
+}
