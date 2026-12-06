@@ -118,7 +118,8 @@ Uma por vez, na ordem. Cada etapa termina com o site rodando e um commit.
 - **Projeto separado:** repositório próprio em `C:\dev\treino`, com as mesmas cores e fontes do teaser.
 - **Estilo visual:** interface limpa e funcional com o clima do DEAF, mas com um hero bem apresentável. O fundo do hero é desenhado em código (SVG) a partir do moodboard (`C:\dev\teaser\docs\referencias\`: cidade-alta.jpg e cidade-baixa.jpg). Mais tarde o autor troca por uma pixel art própria (PixelLab).
 - **Ferramentas (mudou a lista da seção 3):** as habilidades de treino agora são **notas no braço, escalas, treino de ouvido, progressões e teoria musical**. A página inicial mostra um **radar** com uma ponta para cada uma, que se enche conforme o nível sobe (0 a 1, salvo em `localStorage`). **Metrônomo e afinador** viram ferramentas de apoio (sem nível, fora do radar). O **ritmo** saiu da navegação por enquanto. As etapas T5 a T8 precisam ser replanejadas para as ferramentas novas.
-- **Metrônomo (visual):** a corda do loader "afinando" leva um puxão a cada tempo (âmbar no acento), com uma bolinha por tempo do compasso e o BPM grande. No 6/8 são 6 cliques, com o 1º forte e o 4º meio forte. Configurações salvas no aparelho.
+- **Metrônomo (visual):** a corda do loader "afinando" leva um puxão a cada tempo (âmbar no acento), com uma bolinha por tempo do compasso e o BPM grande. No 6/8 são 6 cliques, com o 1º forte e o 4º meio forte. Configurações salvas no aparelho. BPM digitável e compasso livre (1 a 16 sobre 2, 4, 8 ou 16).
+- **Afinador (visual):** as cordas do instrumento na horizontal (como a corda do loader); a corda tocada vibra com o som do microfone e acende quando afina. Funciona para qualquer número de cordas. Vários instrumentos e afinações (padrão, meio tom abaixo, drops, livre).
 
 **Ainda em aberto:**
 
