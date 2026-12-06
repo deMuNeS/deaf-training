@@ -9,27 +9,33 @@ import { noteToMidi } from '../music/notes.js'
 
 const ALONG = 1000 // comprimento do desenho deitado
 const FRET_ALONG = 64 // em pé, o comprimento cresce com o número de casas (5 casas não viram um braço gigante)
-const ACROSS = { horizontal: 230, vertical: 330 } // largura do braço
-const HEAD = 70 // espaço antes da pestana, onde ficam as cordas soltas (casa 0)
+const ACROSS = { horizontal: 250, vertical: 330 } // largura do braço
+const HEAD = 84 // espaço antes da pestana: nome das cordas e cordas soltas (casa 0)
+const LABEL_AT = 16 // onde fica o nome de cada corda
+const STRING_START = 32 // as cordas começam depois dos nomes
 const END_PAD = 14
 const EDGE = 26 // da borda do braço até a primeira e a última corda
 const NUMBERS = 30 // faixa dos números das casas
 const POINTS = 70 // pontos de cada corda (para ela poder vibrar)
-const GRAIN = Array.from({ length: 16 }, (_, i) => ({
+const MARK_R = 17
+const GRAIN = Array.from({ length: 12 }, (_, i) => ({
   // veios da madeira: posições fixas (parecem aleatórias, mas não mudam a cada render)
   at: 0.06 + ((i * 0.618) % 1) * 0.88,
   drift: Math.sin(i * 2.4) * 0.03,
-  opacity: 0.05 + ((i * 0.37) % 1) * 0.07,
+  opacity: 0.25 + ((i * 0.37) % 1) * 0.5,
 }))
+
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export default function FretboardView({
   openNotes,
   frets = 12,
   vertical = false,
   leftHanded = false,
+  stringLabels = null, // nome de cada corda solta (null numa posição = esconde aquele nome)
   marks = [], // [{ string, fret, tone: 'ask' | 'correct' | 'wrong', text }]
   activeString = null, // corda em destaque (âmbar)
-  pluck = null, // { string, at }: muda "at" para fazer a corda vibrar
+  pluck = null, // { string, at }: muda "at" para fazer a corda vibrar (e brilhar em verde)
   label,
 }) {
   const id = useId()
@@ -42,7 +48,7 @@ export default function FretboardView({
   // Espaçamento real dos trastes: cada casa é 2^(1/12) vezes menor que a anterior
   const fretPos = (n) => HEAD + ((boardEnd - HEAD) * (1 - 2 ** (-n / 12))) / (1 - 2 ** (-frets / 12))
   // Onde o dedo fica: um pouco antes do traste. Casa 0 = antes da pestana.
-  const cellPos = (n) => (n === 0 ? HEAD / 2 : fretPos(n - 1) + (fretPos(n) - fretPos(n - 1)) * 0.55)
+  const cellPos = (n) => (n === 0 ? HEAD * 0.62 : fretPos(n - 1) + (fretPos(n) - fretPos(n - 1)) * 0.55)
   const gap = (across - EDGE * 2) / (count - 1)
   const acrossOf = (string) => EDGE + (vertical ? string : count - 1 - string) * gap
 
@@ -73,7 +79,7 @@ export default function FretboardView({
   // Corda: reta, ou balançando entre a pestana e o fim do braço (amp = quanto balança)
   const stringPath = (string, amp = 0, sec = 0) => {
     const c = acrossOf(string)
-    let d = `M${pt(0, c).join(',')} `
+    let d = `M${pt(stringLabels ? STRING_START : 0, c).join(',')} `
     for (let i = 0; i <= POINTS; i++) {
       const x = i / POINTS
       const wave = Math.sin(Math.PI * x) * Math.cos(sec * 42) + 0.35 * Math.sin(2 * Math.PI * x) * Math.cos(sec * 67 + 1)
@@ -86,27 +92,39 @@ export default function FretboardView({
   // Espessura: cordas graves mais grossas; as 3 mais graves (enroladas) em bronze
   const minMidi = Math.min(...midis)
   const maxMidi = Math.max(...midis)
-  const thickness = (midi) => 1.1 + (2.4 * (maxMidi - midi)) / (maxMidi - minMidi || 1)
+  const thickness = (midi) => 1.3 + (2.6 * (maxMidi - midi)) / (maxMidi - minMidi || 1)
 
-  // Vibração ao acertar (fora do React, direto no SVG)
+  // Acerto: a corda vibra e brilha em verde (fora do React, direto no SVG)
   const pathRefs = useRef([])
   useEffect(() => {
-    if (!pluck) return
+    // Só puxões novos: ao montar o desenho de novo (ex.: trocando de modo), um puxão antigo não repete
+    if (!pluck || performance.now() - pluck.at > 300) return
     const path = pathRefs.current[pluck.string]
-    if (!path || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const start = performance.now()
+    if (!path) return
+    path.classList.add('is-plucked')
     let frame = 0
-    const tick = (now) => {
-      const sec = (now - start) / 1000
-      const amp = 7 * Math.exp(-sec * 3.2)
-      path.setAttribute('d', stringPath(pluck.string, amp, sec))
-      if (amp > 0.05) frame = requestAnimationFrame(tick)
-      else path.setAttribute('d', stringPath(pluck.string))
+    let timer = 0
+    const reset = () => {
+      path.classList.remove('is-plucked')
+      path.setAttribute('d', stringPath(pluck.string))
     }
-    frame = requestAnimationFrame(tick)
+    if (reducedMotion()) {
+      timer = setTimeout(reset, 700) // sem balanço: só a cor
+    } else {
+      const start = performance.now()
+      const tick = (now) => {
+        const sec = (now - start) / 1000
+        const amp = 7 * Math.exp(-sec * 3.2)
+        path.setAttribute('d', stringPath(pluck.string, amp, sec))
+        if (amp > 0.05) frame = requestAnimationFrame(tick)
+        else reset()
+      }
+      frame = requestAnimationFrame(tick)
+    }
     return () => {
       cancelAnimationFrame(frame)
-      path.setAttribute('d', stringPath(pluck.string))
+      clearTimeout(timer)
+      reset()
     }
   }, [pluck?.at]) // roda só quando chega um novo "puxão"
 
@@ -128,7 +146,7 @@ export default function FretboardView({
           <stop offset="1" className="fretboard__wood-edge" />
         </linearGradient>
         <filter id={glowId} x="-100%" y="-100%" width="300%" height="300%">
-          <feGaussianBlur stdDeviation="4" result="blur" />
+          <feGaussianBlur stdDeviation="5" result="blur" />
           <feMerge>
             <feMergeNode in="blur" />
             <feMergeNode in="SourceGraphic" />
@@ -136,7 +154,7 @@ export default function FretboardView({
         </filter>
       </defs>
 
-      {/* Madeira, veios e pestana */}
+      {/* Madeira, veios, filetes das bordas e pestana */}
       <rect {...rect(HEAD, 6, boardEnd, across - 6)} rx="6" fill={`url(#${woodId})`} className="fretboard__board" />
       {GRAIN.map((g, i) => (
         <line
@@ -146,15 +164,17 @@ export default function FretboardView({
           style={{ opacity: g.opacity }}
         />
       ))}
+      <line {...line(HEAD, 6, boardEnd, 6)} className="fretboard__binding" />
+      <line {...line(HEAD, across - 6, boardEnd, across - 6)} className="fretboard__binding" />
       <rect {...rect(HEAD - 7, 4, HEAD, across - 4)} rx="2" className="fretboard__nut" />
 
-      {/* Marcadores (bolinhas de referência), brilhando como as luzes da cidade */}
+      {/* Marcadores de madrepérola: discretos, só para se localizar */}
       {markerFrets.map((n) => {
         const a = (fretPos(n - 1) + fretPos(n)) / 2
         const dots = DOUBLE_MARKERS.includes(n) ? [0.3, 0.7] : [0.5]
         return dots.map((f) => {
           const [cx, cy] = pt(a, across * f)
-          return <circle key={`${n}-${f}`} cx={cx} cy={cy} r="6" className="fretboard__inlay" filter={`url(#${glowId})`} />
+          return <circle key={`${n}-${f}`} cx={cx} cy={cy} r="6" className="fretboard__inlay" />
         })
       })}
 
@@ -181,6 +201,17 @@ export default function FretboardView({
         )
       })}
 
+      {/* Nome de cada corda solta */}
+      {stringLabels?.map((name, string) => {
+        if (!name) return null
+        const [x, y] = pt(LABEL_AT, acrossOf(string))
+        return (
+          <text key={string} x={x} y={y} className="fretboard__label" textAnchor="middle" dominantBaseline="central">
+            {name}
+          </text>
+        )
+      })}
+
       {/* Cordas */}
       {openNotes.map((note, string) => (
         <path
@@ -196,12 +227,16 @@ export default function FretboardView({
         />
       ))}
 
-      {/* Casas marcadas: pergunta, acerto, erro */}
+      {/* Casas marcadas: pergunta (âmbar, com halo), acerto (verde) e erro (vermelho), com uma onda que se abre */}
       {marks.map((mark) => {
         const [cx, cy] = pt(cellPos(mark.fret), acrossOf(mark.string))
         return (
-          <g key={`${mark.string}-${mark.fret}`} className={`fretboard__mark fretboard__mark--${mark.tone}`}>
-            <circle cx={cx} cy={cy} r="15" filter={`url(#${glowId})`} />
+          <g
+            key={`${mark.string}-${mark.fret}-${mark.tone}`} // a chave muda com o tom: a onda recomeça
+            className={`fretboard__mark fretboard__mark--${mark.tone}`}
+          >
+            <circle cx={cx} cy={cy} r={MARK_R} className="fretboard__mark-wave" />
+            <circle cx={cx} cy={cy} r={MARK_R} className="fretboard__mark-dot" filter={`url(#${glowId})`} />
             {mark.text && (
               <text x={cx} y={cy} textAnchor="middle" dominantBaseline="central">
                 {mark.text}

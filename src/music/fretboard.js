@@ -1,13 +1,12 @@
 import { noteToMidi } from './notes.js'
 
-// Lógica do braço: que nota fica em cada casa, quais casas perguntar e quanto do braço a pessoa já domina.
+// Lógica do braço: que nota fica em cada casa e quais casas perguntar.
 // Uma "casa" é { string, fret }: string = índice da corda na afinação (0 = a mais grave), fret = número da casa.
 
 export const STANDARD_GUITAR = ['E2', 'A2', 'D3', 'G3', 'B3', 'E4']
 export const NATURAL_PCS = [0, 2, 4, 5, 7, 9, 11] // C D E F G A B (sem sustenido nem bemol)
 export const SINGLE_MARKERS = [3, 5, 7, 9, 15, 17, 19, 21] // casas com bolinha no braço
 export const DOUBLE_MARKERS = [12, 24] // casas com duas bolinhas
-export const MASTERED = 3 // acertos seguidos para uma casa contar como dominada
 export const FULL_NECK = 12 // o nível da habilidade conta as casas de 0 a 12
 
 export const pcOf = (midi) => ((midi % 12) + 12) % 12
@@ -33,24 +32,11 @@ export function fretsOf(openNotes, string, pc, maxFret) {
   return frets
 }
 
-// Acertou: a casa ganha um ponto (até MASTERED). Errou: volta para zero e precisa reaprender.
-export function recordAnswer(progress, cell, correct) {
-  const key = cellKey(cell)
-  const score = progress[key] ?? 0
-  return { ...progress, [key]: correct ? Math.min(MASTERED, score + 1) : 0 }
-}
-
-// Nível da habilidade (0 a 1): quanto das casas 0 a 12 já está dominado
-export function masteryLevel(progress, openNotes = STANDARD_GUITAR) {
-  const cells = cellsInRange(openNotes, FULL_NECK)
-  const total = cells.reduce((sum, cell) => sum + Math.min(MASTERED, progress[cellKey(cell)] ?? 0), 0)
-  return total / (cells.length * MASTERED)
-}
-
-// Sorteia a próxima casa: as que a pessoa domina menos aparecem mais. Nunca repete a última.
-export function pickCell(cells, progress, last = null, rand = Math.random) {
+// Sorteia a próxima casa. weightOf(casa) diz o peso de cada uma (ex.: as menos dominadas pesam mais).
+// Nunca repete a última.
+export function pickCell(cells, weightOf = () => 1, last = null, rand = Math.random) {
   const options = cells.length > 1 && last ? cells.filter((c) => cellKey(c) !== cellKey(last)) : cells
-  const weights = options.map((c) => MASTERED + 1 - Math.min(MASTERED, progress[cellKey(c)] ?? 0))
+  const weights = options.map(weightOf)
   let roll = rand() * weights.reduce((a, b) => a + b, 0)
   for (let i = 0; i < options.length; i++) {
     roll -= weights[i]

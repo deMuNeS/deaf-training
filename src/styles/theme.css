@@ -6,6 +6,8 @@
   --color-accent: #c2652e; /* âmbar/ferrugem: música, destaque */
   --color-accent-light: #f0a35e; /* âmbar claro: luzes quentes, foco do teclado */
   --color-text: #d9e4ec;
+  --color-success: #4cc38a; /* verde: acertou */
+  --color-danger: #e5534b; /* vermelho: errou */
 
   /* derivadas */
   --color-text-muted: color-mix(in srgb, var(--color-text) 74%, var(--color-bg));

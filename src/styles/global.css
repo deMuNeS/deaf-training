@@ -72,6 +72,16 @@ svg {
   padding-inline: var(--gutter);
 }
 
+/* Só para leitor de tela: some da tela, mas continua sendo lido */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .skip-link {
   position: fixed;
   top: 0.75rem;

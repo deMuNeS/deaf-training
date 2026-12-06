@@ -1,14 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  cellsInRange,
-  fretsOf,
-  masteryLevel,
-  MASTERED,
-  midiAt,
-  pickCell,
-  recordAnswer,
-  STANDARD_GUITAR,
-} from './fretboard.js'
+import { cellsInRange, fretsOf, midiAt, pickCell, STANDARD_GUITAR } from './fretboard.js'
 
 describe('braço', () => {
   it('sabe a nota de cada casa', () => {
@@ -32,27 +23,15 @@ describe('braço', () => {
     expect(fretsOf(STANDARD_GUITAR, 0, 6, 1)).toEqual([])
   })
 
-  it('guarda acertos e calcula o nível', () => {
-    let progress = {}
-    const cell = { string: 0, fret: 3 }
-    for (let i = 0; i < 5; i++) progress = recordAnswer(progress, cell, true)
-    expect(progress['0-3']).toBe(MASTERED)
-    progress = recordAnswer(progress, cell, false)
-    expect(progress['0-3']).toBe(0)
-    expect(masteryLevel({})).toBe(0)
-    const all = Object.fromEntries(cellsInRange(STANDARD_GUITAR, 12).map((c) => [`${c.string}-${c.fret}`, MASTERED]))
-    expect(masteryLevel(all)).toBe(1)
-  })
-
-  it('sorteia mais as casas menos dominadas e não repete a última', () => {
+  it('sorteia mais as casas de peso maior e não repete a última', () => {
     const cells = [
       { string: 0, fret: 0 },
       { string: 0, fret: 1 },
     ]
-    expect(pickCell(cells, {}, cells[0], () => 0)).toEqual(cells[1])
-    const progress = { '0-0': MASTERED } // peso 1 contra peso 4
+    expect(pickCell(cells, () => 1, cells[0], () => 0)).toEqual(cells[1])
+    const weightOf = (c) => (c.fret === 0 ? 1 : 4) // peso 1 contra peso 4
     const counts = [0, 0]
-    for (let i = 0; i < 100; i++) counts[pickCell(cells, progress, null, () => i / 100).fret]++
+    for (let i = 0; i < 100; i++) counts[pickCell(cells, weightOf, null, () => i / 100).fret]++
     expect(counts[1]).toBeGreaterThan(counts[0] * 3)
   })
 })

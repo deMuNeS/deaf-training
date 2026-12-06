@@ -88,14 +88,6 @@
   text-align: center;
 }
 
-.fbt__prompt[data-tone='correct'] {
-  color: var(--color-primary);
-}
-
-.fbt__prompt[data-tone='wrong'] {
-  color: var(--color-accent-light);
-}
-
 /* As 12 (ou 7) notas: grandes, para tocar com o dedo */
 .fbt__answers {
   display: grid;
@@ -153,23 +145,85 @@
   opacity: 1;
 }
 
+/* Acerto: a nota escolhida fica verde e dá um pulinho. Erro: fica vermelha e treme;
+   a nota certa ganha um contorno verde para mostrar qual era. */
 .fbt__note[data-state='correct'] {
-  border-color: var(--color-primary);
-  background: color-mix(in srgb, var(--color-primary) 22%, transparent);
+  border-color: var(--color-success);
+  background: color-mix(in srgb, var(--color-success) 26%, transparent);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--color-success) 35%, transparent);
 }
 
 .fbt__note[data-state='wrong'] {
-  border-color: var(--color-accent);
-  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  border-color: var(--color-danger);
+  background: color-mix(in srgb, var(--color-danger) 24%, transparent);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--color-danger) 30%, transparent);
 }
 
-/* Modo no violão */
-.fbt__listen,
+.fbt__note[data-state='answer'] {
+  border: 2px solid var(--color-success);
+  color: var(--color-success);
+}
+
+/* Brilho rápido em volta do braço: verde no acerto, vermelho no erro */
+.fbt__board[data-flash='correct'] {
+  --flash: var(--color-success);
+}
+
+.fbt__board[data-flash='wrong'] {
+  --flash: var(--color-danger);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fbt__note[data-state='correct'] {
+    animation: note-pop 0.35s var(--ease-out);
+  }
+
+  .fbt__note[data-state='wrong'] {
+    animation: note-shake 0.35s ease-in-out;
+  }
+
+  .fbt__board[data-flash] .fretboard {
+    animation: board-flash 0.8s ease-out;
+  }
+}
+
+@keyframes note-pop {
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes note-shake {
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
+}
+
+@keyframes board-flash {
+  from {
+    filter: drop-shadow(0 0 18px color-mix(in srgb, var(--flash) 65%, transparent));
+  }
+  to {
+    filter: drop-shadow(0 0 0 transparent);
+  }
+}
+
+/* ---------- Modo no violão: sem desenho, a nota pedida em destaque ---------- */
+.fbt__guitar,
 .fbt__mic {
   display: grid;
   justify-items: center;
-  gap: 0.85rem;
+  gap: 1rem;
   text-align: center;
+}
+
+.fbt__guitar {
+  padding-block: clamp(0.5rem, 3vh, 2rem);
 }
 
 .fbt__mic {
@@ -178,15 +232,183 @@
   color: var(--color-text-muted);
 }
 
-.fbt__heard {
-  min-height: 1.5em;
-  color: var(--color-text-muted);
-  font-size: 1.1rem;
+.fbt__target {
+  display: grid;
+  justify-items: center;
+  --tone: var(--color-text);
 }
 
-.fbt__heard[data-kind] {
+.fbt__target[data-tone='correct'] {
+  --tone: var(--color-success);
+}
+
+.fbt__target[data-tone='wrong'] {
+  --tone: var(--color-danger);
+}
+
+.fbt__target-label {
+  color: var(--color-text-muted);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.fbt__target-note {
+  color: var(--tone);
+  font-family: var(--font-title);
+  font-size: clamp(6rem, 20vw, 9.5rem);
+  font-weight: 700;
+  line-height: 0.95;
+  transition:
+    color 0.2s,
+    text-shadow 0.2s;
+}
+
+.fbt__target[data-tone='correct'] .fbt__target-note,
+.fbt__target[data-tone='wrong'] .fbt__target-note {
+  text-shadow: 0 0 36px color-mix(in srgb, var(--tone) 45%, transparent);
+}
+
+.fbt__target-string {
+  font-size: clamp(1.15rem, 3vw, 1.4rem);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fbt__target[data-tone='correct'] .fbt__target-note {
+    animation: note-pop 0.4s var(--ease-out);
+  }
+
+  /* Nota errada tocada: a nota pedida pisca em vermelho e treme */
+  .fbt__target-note[data-missed] {
+    animation:
+      note-shake 0.35s ease-in-out,
+      missed 0.6s ease-out;
+  }
+}
+
+@keyframes missed {
+  from {
+    color: var(--color-danger);
+  }
+}
+
+/* Barra de proximidade: o centro é a nota pedida. Laranja = longe; verde = é essa. */
+.fbt__meter {
+  --pos: 0;
+  --meter-color: var(--color-accent-light);
+  width: min(100%, 34rem);
+}
+
+.fbt__meter[data-state='near'] {
+  --meter-color: var(--color-success);
+}
+
+.fbt__meter-track {
+  position: relative;
+  height: 0.6rem;
+  margin-block: 1.4rem 0.9rem;
+  border-radius: 999px;
+  background: var(--color-surface-raised);
+  transition: box-shadow 0.2s;
+}
+
+.fbt__meter[data-state='near'] .fbt__meter-track {
+  box-shadow: 0 0 0 1px var(--color-success), 0 0 24px color-mix(in srgb, var(--color-success) 35%, transparent);
+}
+
+.fbt__meter-fill {
+  position: absolute;
+  inset-block: 0;
+  left: var(--fill-left, 50%);
+  width: var(--fill-width, 0%);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--meter-color) 55%, transparent);
+}
+
+.fbt__meter-center {
+  position: absolute;
+  left: 50%;
+  top: -0.6rem;
+  bottom: -0.6rem;
+  width: 2px;
+  translate: -50% 0;
+  background: var(--color-text);
+  opacity: 0.6;
+}
+
+.fbt__meter-chip {
+  position: absolute;
+  top: 50%;
+  left: calc(50% + var(--pos) * 50%);
+  display: grid;
+  place-items: center;
+  min-width: 2.6rem;
+  height: 2.6rem;
+  padding-inline: 0.4rem;
+  translate: -50% -50%;
+  border-radius: 999px;
+  background: var(--meter-color);
+  color: var(--color-on-primary);
+  font-weight: 800;
+}
+
+.fbt__meter-scale {
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.fbt__meter-idle {
+  visibility: hidden;
+}
+
+/* Sem som (ou antes do primeiro som): bolinha escondida e "Escutando…" no meio */
+.fbt__meter:not([data-state]) .fbt__meter-chip,
+.fbt__meter[data-state='idle'] .fbt__meter-chip,
+.fbt__meter:not([data-state]) .fbt__meter-fill,
+.fbt__meter[data-state='idle'] .fbt__meter-fill {
+  opacity: 0;
+}
+
+.fbt__meter:not([data-state]) .fbt__meter-idle,
+.fbt__meter[data-state='idle'] .fbt__meter-idle {
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fbt__meter-chip {
+    transition:
+      left 0.08s linear,
+      background-color 0.15s,
+      opacity 0.2s;
+  }
+
+  .fbt__meter-fill {
+    transition:
+      left 0.08s linear,
+      width 0.08s linear,
+      background-color 0.15s,
+      opacity 0.2s;
+  }
+}
+
+.fbt__line {
   color: var(--color-accent-light);
   font-weight: 700;
+}
+
+.fbt__line--where {
+  color: var(--color-text);
+  font-size: 1.25rem;
+}
+
+.fbt__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
 }
 
 .fbt__error {
@@ -280,18 +502,8 @@
     grid-area: next;
   }
 
-  .fbt__pad[data-sticky='true'] .fbt__answers,
-  .fbt__pad[data-sticky='true'] .fbt__listen {
+  .fbt__pad[data-sticky='true'] .fbt__answers {
     grid-area: body;
-  }
-
-  /* No violão: "Escutando…" e "Mostrar onde fica" na mesma linha */
-  .fbt__pad[data-sticky='true'] .fbt__listen {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    justify-items: start;
-    gap: 0.75rem;
-    text-align: start;
   }
 
   /* Todas as notas numa linha (12 notas: duas linhas de 6) */

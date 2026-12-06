@@ -1,12 +1,14 @@
 /* ---------- Braço do instrumento (componente FretboardView) ----------
-   Madeira escura, trastes de metal, pestana de osso; os marcadores brilham em ciano como luzes da cidade. */
+   Madeira escura, trastes de metal, pestana de osso, marcadores de madrepérola discretos.
+   Só a casa perguntada brilha: nada no desenho compete com ela. */
 .fretboard {
-  --wood-edge: #160f0c;
-  --wood-mid: #2a1d17;
-  --fret-metal: #b9c1c8;
-  --nut-bone: #d6cdbb;
-  --string-plain: #d3dae0;
-  --string-wound: #a8916b;
+  --wood-edge: #1a120e;
+  --wood-mid: #2e2019;
+  --fret-metal: #c3cad1;
+  --nut-bone: #e2d9c6;
+  --pearl: #e9e2d4;
+  --string-plain: #e8edf1;
+  --string-wound: #c9a978;
   display: block;
   width: 100%;
   height: auto;
@@ -27,8 +29,15 @@
 }
 
 .fretboard__grain {
-  stroke: #6b4a3a;
+  stroke: #3d2a21;
   stroke-width: 1.2;
+}
+
+/* Filetes claros nas bordas: deixam o contorno do braço nítido sobre o fundo escuro */
+.fretboard__binding {
+  stroke: var(--nut-bone);
+  stroke-width: 1.5;
+  opacity: 0.3;
 }
 
 .fretboard__nut {
@@ -39,12 +48,11 @@
   stroke: var(--fret-metal);
   stroke-width: 3;
   stroke-linecap: round;
-  opacity: 0.85;
 }
 
 .fretboard__inlay {
-  fill: var(--color-primary);
-  opacity: 0.75;
+  fill: var(--pearl);
+  opacity: 0.22;
 }
 
 .fretboard__number {
@@ -52,19 +60,28 @@
   font-family: var(--font-text);
   font-size: 17px;
   font-weight: 600;
-  opacity: 0.55;
+  opacity: 0.7;
 }
 
 .fretboard__number.is-marker {
   fill: var(--color-text);
-  opacity: 0.9;
+  font-weight: 800;
+  opacity: 1;
 }
 
+.fretboard__label {
+  fill: var(--color-text-muted);
+  font-family: var(--font-text);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* Cordas com uma sombra fina embaixo, para se destacarem da madeira */
 .fretboard__string {
   fill: none;
   stroke: var(--string-plain);
   stroke-linecap: round;
-  opacity: 0.85;
+  filter: drop-shadow(0 1.5px 0 rgb(0 0 0 / 0.7));
   transition: stroke 0.25s;
 }
 
@@ -72,50 +89,100 @@
   stroke: var(--string-wound);
 }
 
-/* Corda pedida no modo "no violão" */
+/* Corda pedida (âmbar) e corda que acabou de acertar (verde) */
 .fretboard__string.is-active {
   stroke: var(--color-accent-light);
-  opacity: 1;
   filter: drop-shadow(0 0 4px var(--color-accent-light));
 }
 
+.fretboard__string.is-plucked {
+  stroke: var(--color-success);
+  filter: drop-shadow(0 0 5px var(--color-success));
+  transition: none;
+}
+
 /* Casas marcadas */
-.fretboard__mark circle {
-  fill: var(--mark-color);
-  stroke: var(--color-bg);
-  stroke-width: 2;
-}
-
-.fretboard__mark text {
-  fill: var(--color-on-primary);
-  font-family: var(--font-text);
-  font-size: 15px;
-  font-weight: 800;
-}
-
 .fretboard__mark--ask {
   --mark-color: var(--color-accent-light);
 }
 
 .fretboard__mark--correct {
-  --mark-color: var(--color-primary);
+  --mark-color: var(--color-success);
 }
 
 .fretboard__mark--wrong {
-  --mark-color: var(--color-accent);
+  --mark-color: var(--color-danger);
 }
 
-/* A pergunta "respira" devagar para chamar o olho (parada com menos movimento) */
+.fretboard__mark-dot {
+  fill: var(--mark-color);
+  stroke: var(--color-bg);
+  stroke-width: 2.5;
+}
+
+.fretboard__mark-wave {
+  fill: none;
+  stroke: var(--mark-color);
+  stroke-width: 3;
+  opacity: 0;
+}
+
+.fretboard__mark text {
+  fill: var(--color-on-primary);
+  font-family: var(--font-text);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+/* Pergunta: um halo sai da casa sem parar. Acerto e erro: uma onda única que se abre.
+   Com "menos movimento", só as cores mudam. */
 @media (prefers-reduced-motion: no-preference) {
-  .fretboard__mark--ask circle {
-    animation: mark-breathe 1.6s ease-in-out infinite alternate;
+  .fretboard__mark-wave {
     transform-box: fill-box;
     transform-origin: center;
   }
+
+  .fretboard__mark--ask .fretboard__mark-wave {
+    animation: mark-halo 1.8s ease-out infinite;
+  }
+
+  .fretboard__mark--correct .fretboard__mark-wave,
+  .fretboard__mark--wrong .fretboard__mark-wave {
+    animation: mark-wave 0.75s var(--ease-out) both;
+  }
+
+  .fretboard__mark--correct .fretboard__mark-dot,
+  .fretboard__mark--wrong .fretboard__mark-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: mark-pop 0.35s var(--ease-out);
+  }
 }
 
-@keyframes mark-breathe {
+@keyframes mark-halo {
+  from {
+    opacity: 0.8;
+    scale: 1;
+  }
   to {
-    scale: 1.15;
+    opacity: 0;
+    scale: 2.1;
+  }
+}
+
+@keyframes mark-wave {
+  from {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 3.4;
+  }
+}
+
+@keyframes mark-pop {
+  50% {
+    scale: 1.18;
   }
 }
