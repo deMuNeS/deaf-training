@@ -151,3 +151,19 @@ describe('progressões', () => {
     }
   })
 })
+
+describe('desenhos da progressão', () => {
+  it('perto um do outro: em Lá maior, nenhum salto maior que 5 casas', async () => {
+    const { progressionVoicings } = await import('./chords.js')
+    const chords = progressionChords(9, 'major', [0, 4, 5, 3])
+    const voicings = progressionVoicings(chords, 'near')
+    const centers = voicings.map((v) => voicingPosition(v))
+    for (let i = 1; i < centers.length; i++) expect(Math.abs(centers[i] - centers[i - 1])).toBeLessThanOrEqual(5)
+  })
+
+  it('abertos: G D Em C saem todos abertos', async () => {
+    const { progressionVoicings } = await import('./chords.js')
+    const voicings = progressionVoicings(progressionChords(7, 'major', [0, 4, 5, 3]), 'open')
+    expect(voicings.map((v) => v.shape)).toEqual(['open', 'open', 'open', 'open'])
+  })
+})

@@ -633,6 +633,101 @@
       "t4": "O X quer dizer: não toque essa corda. Comece a batida pela corda certa, ou abafe a corda encostando um dedo nela.",
       "t5": "Os desenhos de Mi, Lá e Ré são móveis: aprenda um desenho de cada tipo e você toca o acorde em qualquer tom.",
       "t6": "Treine as trocas entre os acordes, não só os acordes parados: é na troca que a música trava."
+    },
+    "prog": {
+      "key": "Tom",
+      "mode": "Modo",
+      "major": "Maior",
+      "minor": "Menor",
+      "chords": "Acordes",
+      "triads": "Tríades",
+      "sevenths": "Com sétima",
+      "field": "Campo harmônico de {key} {mode}",
+      "fieldHint": "Os 7 acordes que nascem da escala do tom. Quase toda música fica dentro deles. Clique para ouvir.",
+      "fieldAdd": "Clique num acorde do campo harmônico para colocá-lo no fim da sua progressão.",
+      "addChord": "Pôr {chord} na progressão",
+      "hearChord": "Ouvir {chord}",
+      "progression": "Progressão",
+      "inMajor": "Tom maior",
+      "inMinor": "Tom menor",
+      "custom": "Montar a minha",
+      "clear": "Limpar",
+      "empty": "Sua progressão está vazia. Clique nos acordes do campo harmônico acima para montar.",
+      "stepN": "Acorde {n}: {chord}",
+      "remove": "Tirar {chord}",
+      "then": "depois: {chord}",
+      "legendNext": "Próximo acorde",
+      "presets": {
+        "pop": "Pop",
+        "fifties": "Anos 50",
+        "threeChords": "Três acordes",
+        "sad": "Pop melancólica",
+        "twoFiveOne": "ii–V–I do jazz",
+        "turnaround": "Volta para a tônica",
+        "canon": "Cânone de Pachelbel",
+        "blues": "Blues de 12 compassos",
+        "minorPop": "Menor épica",
+        "minorThree": "Menor clássica",
+        "andalusian": "Cadência andaluza",
+        "minorTwoFiveOne": "ii–V–i menor"
+      },
+      "about": {
+        "pop": "A progressão mais usada do pop: milhares de músicas cabem nesses quatro acordes.",
+        "fifties": "A dos anos 50 e das baladas: a mesma ideia do pop, começando pelo vi depois da tônica.",
+        "threeChords": "Tônica, IV e V: a base do rock, do country e do forró. Com eles dá para tocar muita coisa.",
+        "sad": "Os mesmos acordes do pop começando pelo vi: soa mais melancólica.",
+        "twoFiveOne": "O caminho mais forte de volta para a tônica, a base da harmonia do jazz e da bossa nova.",
+        "turnaround": "Uma volta que sempre chega de novo na tônica. Ótima para treinar trocas no ciclo.",
+        "canon": "Do Cânone de Pachelbel (século XVII, domínio público): oito acordes que viraram base de muita música.",
+        "blues": "Doze compassos, um acorde por compasso, todos com sétima. Use 4 tempos por acorde para ficar no tempo certo.",
+        "minorPop": "Tom menor com o VI e o VII maiores: soa épica e é muito usada no rock e na música de cinema.",
+        "minorThree": "i, iv e V: o V vira maior (emprestado da menor harmônica) para puxar com força a volta para a tônica.",
+        "andalusian": "Descendo do i até o V maior: o som do flamenco, e de muito rock também.",
+        "minorTwoFiveOne": "O ii–V–i do tom menor, com o meio diminuto e o V com sétima."
+      },
+      "train": "Tocar junto",
+      "trainHint": "Escolha o andamento e o ritmo. Em Tocar junto vêm {n} cliques antes, e a progressão repete até você parar.",
+      "beats": "Tempos por acorde",
+      "pattern": "Ritmo",
+      "patterns": {
+        "whole": "Uma batida",
+        "quarters": "Em cada tempo",
+        "pop": "Pop",
+        "eighths": "Colcheias"
+      },
+      "patternHints": {
+        "whole": "Uma batida para baixo no começo de cada acorde, e deixa soar. O melhor para começar.",
+        "quarters": "Uma batida para baixo em cada tempo do metrônomo.",
+        "pop": "Baixo, baixo-cima, cima-baixo-cima: a batida mais usada no violão. A mão não para de ir e vir, e só encosta nas cordas na hora certa.",
+        "eighths": "Baixo e cima em todos os tempos: baixo no clique, cima entre um clique e outro."
+      },
+      "listen": "Ouvir",
+      "playAlong": "Tocar junto",
+      "voicing": "Desenhos",
+      "voicings": {
+        "open": "Abertos",
+        "near": "Perto um do outro",
+        "E": "Pestana de Mi",
+        "A": "Pestana de Lá"
+      },
+      "voicingHints": {
+        "open": "Acordes abertos sempre que der (os mais fáceis); os outros com pestana.",
+        "near": "Cada acorde no desenho mais perto do anterior: a mão anda pouco e a troca fica mais curta.",
+        "E": "Desenho de Mi (tônica na 6ª corda) sempre que der.",
+        "A": "Desenho de Lá (tônica na 5ª corda) sempre que der."
+      },
+      "clicks": "Clique do metrônomo",
+      "guide": "Violão tocando junto",
+      "ghost": "Mostrar o próximo acorde (apagado)",
+      "shortcuts": "Atalhos: Espaço toca junto e para, O ouve, ↑ ↓ mudam o andamento.",
+      "howTo": "Como treinar progressões",
+      "tips": {
+        "t1": "Comece devagar (60 BPM ou menos) com Uma batida e 4 tempos por acorde. Só acelere quando todas as trocas saírem no tempo.",
+        "t2": "Olhe o próximo acorde (apagado no braço) e comece a trocar no último tempo do acorde atual.",
+        "t3": "Procure dedos que não saem do lugar entre dois acordes (o dedo guia) e deixe-os parados.",
+        "t4": "Se uma troca trava, treine só ela: monte a sua progressão com esses dois acordes.",
+        "t5": "Troque de tom: a progressão continua a mesma (os mesmos graus), só muda de lugar no braço."
+      }
     }
   }
 }

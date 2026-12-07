@@ -132,6 +132,14 @@ export const CHORD_TOOL = {
   strum: 0.035, // segundos entre uma corda e a próxima na batida
   arpeggio: 0.3, // segundos entre as notas no arpejo
   sections: ['dictionary', 'progressions', 'practice'],
+  minBpm: 40,
+  maxBpm: 200,
+  bpmStep: 5,
+  countIn: 4, // cliques antes do primeiro acorde
+  beats: [1, 2, 4, 8], // tempos por acorde
+  patterns: ['whole', 'quarters', 'pop', 'eighths'], // ritmos de batida (audio/chordPlayer.js)
+  voicings: ['open', 'near', 'E', 'A'], // como escolher o desenho de cada acorde da progressão
+  maxSteps: 16, // acordes numa progressão montada à mão
   defaults: {
     section: 'dictionary',
     root: 0,
@@ -140,5 +148,19 @@ export const CHORD_TOOL = {
     view: 'shape', // 'shape' = um desenho; 'all' = todas as notas do acorde no braço
     labels: 'notes', // 'notes' | 'degrees' | 'fingers'
     leftHanded: false,
+    prog: {
+      root: 0,
+      mode: 'major',
+      sevenths: false,
+      preset: 'pop', // id em PROGRESSIONS (music/chords.js) ou 'custom'
+      custom: [0, 3, 4, 0], // graus da progressão montada à mão
+      voicing: 'open',
+      bpm: 80,
+      beats: 4,
+      pattern: 'quarters',
+      clicks: true,
+      guide: true, // o violão toca junto
+      ghost: true, // mostra o próximo acorde apagado no braço
+    },
   },
 }

@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { CHORD_TOOL, STORAGE_KEYS } from '../../config.js'
 import { useI18n } from '../../i18n/I18nContext.jsx'
-import { CHORD_TYPES } from '../../music/chords.js'
+import { CHORD_TYPES, PROGRESSIONS } from '../../music/chords.js'
 import ChordDictionary from './ChordDictionary.jsx'
+import ChordProgressions from './ChordProgressions.jsx'
 
 // Acordes: dicionário (desenhos no braço), progressões (campo harmônico e tocar junto) e treino.
 // As opções ficam salvas no aparelho.
 
-const SECTIONS = { dictionary: ChordDictionary }
+const SECTIONS = { dictionary: ChordDictionary, progressions: ChordProgressions }
 
 function readSettings() {
   let saved = {}
@@ -27,6 +28,28 @@ function readSettings() {
     view: s.view === 'all' ? 'all' : 'shape',
     labels: ['notes', 'degrees', 'fingers'].includes(s.labels) ? s.labels : d.labels,
     leftHanded: Boolean(s.leftHanded),
+    prog: readProg(s.prog),
+  }
+}
+
+// Opções das progressões: confere cada uma (um valor estranho volta ao padrão)
+function readProg(saved) {
+  const d = CHORD_TOOL.defaults.prog
+  const p = { ...d, ...(saved && typeof saved === 'object' ? saved : {}) }
+  const degrees = Array.isArray(p.custom) ? p.custom.filter((n) => Number.isInteger(n) && n >= 0 && n < 7) : d.custom
+  return {
+    root: Number.isInteger(p.root) && p.root >= 0 && p.root < 12 ? p.root : d.root,
+    mode: p.mode === 'minor' ? 'minor' : 'major',
+    sevenths: Boolean(p.sevenths),
+    preset: p.preset === 'custom' || PROGRESSIONS.some((x) => x.id === p.preset) ? p.preset : d.preset,
+    custom: degrees.slice(0, CHORD_TOOL.maxSteps),
+    voicing: CHORD_TOOL.voicings.includes(p.voicing) ? p.voicing : d.voicing,
+    bpm: Number.isFinite(p.bpm) ? Math.min(CHORD_TOOL.maxBpm, Math.max(CHORD_TOOL.minBpm, Math.round(p.bpm))) : d.bpm,
+    beats: CHORD_TOOL.beats.includes(p.beats) ? p.beats : d.beats,
+    pattern: CHORD_TOOL.patterns.includes(p.pattern) ? p.pattern : d.pattern,
+    clicks: p.clicks !== false,
+    guide: p.guide !== false,
+    ghost: p.ghost !== false,
   }
 }
 

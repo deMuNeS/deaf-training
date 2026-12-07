@@ -300,3 +300,14 @@ export function progressionChords(rootPc, mode, steps, { sevenths = false, domin
     return { degree: d, root: chord.root, type, roman: romanNumeral(d, type) }
   })
 }
+
+// Um desenho para cada acorde da progressão. 'near' escolhe cada um perto do anterior (trocas curtas);
+// o primeiro sai aberto se der.
+export function progressionVoicings(chords, preference = 'open') {
+  let previous = null
+  return chords.map(({ root, type }) => {
+    const voicing = pickVoicing(chordVoicings(root, type), preference, previous)
+    previous = voicing
+    return voicing
+  })
+}

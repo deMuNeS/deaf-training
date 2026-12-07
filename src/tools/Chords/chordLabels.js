@@ -14,3 +14,7 @@ export const chordSymbol = (t, pc, type, spelled = null) => pretty(rootName(pc, 
 // Nome por extenso: "A menor com sétima"
 export const chordTitle = (t, pc, type, spelled = null) =>
   t('chords.title', { root: pretty(rootName(pc, spelled)), type: t(`chords.types.${type}`) })
+
+// Grau em algarismo romano com o sinal do tipo: ii, V7, vii°, iiø7, IVΔ7
+const ROMAN_SUFFIX = { dim: '°', dim7: '°7', m7b5: 'ø7', aug: '+', dom7: '7', maj7: 'Δ7', min7: '7' }
+export const romanLabel = (chord) => chord.roman + (ROMAN_SUFFIX[chord.type] ?? '')

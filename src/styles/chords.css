@@ -84,3 +84,173 @@
     flex: none;
   }
 }
+
+/* ---------- Progressões ---------- */
+.chp__field,
+.chp__prog {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.chp__label {
+  color: var(--color-text-muted);
+  font-family: var(--font-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.chp__prog-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem 1rem;
+}
+
+/* Fila de acordes: grau em romano em cima, cifra embaixo */
+.chp__chords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chp__step {
+  position: relative;
+}
+
+.chp__chord {
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  min-width: 4.4rem;
+  min-height: 3.6rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-surface) 40%, transparent);
+  color: var(--color-text);
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+@media (hover: hover) {
+  .chp__chord:hover {
+    border-color: var(--color-primary);
+  }
+}
+
+.chp__roman {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.chp__symbol {
+  font-family: var(--font-title);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* Acorde da vez (ciano) e o próximo (contorno âmbar tracejado) */
+.chp__step[data-now] .chp__chord {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 20%, transparent);
+}
+
+.chp__step[data-next] .chp__chord {
+  border: 1px dashed var(--color-accent-light);
+}
+
+/* Tirar um acorde da progressão montada à mão */
+.chp__remove {
+  position: absolute;
+  top: -0.45rem;
+  right: -0.45rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* Área de toque maior que o desenho do botão */
+.chp__remove::after {
+  content: '';
+  position: absolute;
+  inset: -0.6rem;
+}
+
+@media (hover: hover) {
+  .chp__remove:hover {
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+  }
+}
+
+.chp__empty {
+  color: var(--color-text-muted);
+}
+
+/* Acima do braço: o acorde da vez, o próximo e os tempos */
+.chp__now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 1rem;
+  justify-self: start;
+}
+
+.chp__count {
+  color: var(--color-accent-light);
+}
+
+.chp__next {
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.chp__beats {
+  display: flex;
+  gap: 0.35rem;
+  align-self: center;
+}
+
+.chp__beats span {
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+}
+
+.chp__beats span[data-on] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+
+.chp__train {
+  max-width: 44rem;
+}
+
+.chp__pattern-hint {
+  margin-top: -0.3rem;
+}
+
+@media (max-width: 599px) {
+  .chp__chord {
+    min-width: 3.9rem;
+    padding-inline: 0.5rem;
+  }
+
+  .chp__symbol {
+    font-size: 1.15rem;
+  }
+}

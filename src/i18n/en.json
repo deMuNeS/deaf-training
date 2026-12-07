@@ -633,6 +633,101 @@
       "t4": "The X means: don't play that string. Start the strum on the right string, or mute it by resting a finger on it.",
       "t5": "The E, A and D shapes are movable: learn one shape of each type and you can play the chord in any key.",
       "t6": "Practice the changes between chords, not just the chords on their own: the change is where the song gets stuck."
+    },
+    "prog": {
+      "key": "Key",
+      "mode": "Mode",
+      "major": "Major",
+      "minor": "Minor",
+      "chords": "Chords",
+      "triads": "Triads",
+      "sevenths": "Sevenths",
+      "field": "Chords in {key} {mode}",
+      "fieldHint": "The 7 chords that come from the key's scale. Almost every song stays inside them. Click to hear.",
+      "fieldAdd": "Click a chord of the key to add it to the end of your progression.",
+      "addChord": "Add {chord} to the progression",
+      "hearChord": "Hear {chord}",
+      "progression": "Progression",
+      "inMajor": "Major key",
+      "inMinor": "Minor key",
+      "custom": "Build my own",
+      "clear": "Clear",
+      "empty": "Your progression is empty. Click the chords of the key above to build it.",
+      "stepN": "Chord {n}: {chord}",
+      "remove": "Remove {chord}",
+      "then": "next: {chord}",
+      "legendNext": "Next chord",
+      "presets": {
+        "pop": "Pop",
+        "fifties": "Fifties",
+        "threeChords": "Three chords",
+        "sad": "Melancholy pop",
+        "twoFiveOne": "Jazz ii–V–I",
+        "turnaround": "Turnaround",
+        "canon": "Pachelbel's Canon",
+        "blues": "12-bar blues",
+        "minorPop": "Epic minor",
+        "minorThree": "Classic minor",
+        "andalusian": "Andalusian cadence",
+        "minorTwoFiveOne": "Minor ii–V–i"
+      },
+      "about": {
+        "pop": "The most used progression in pop: thousands of songs fit in these four chords.",
+        "fifties": "The one from the fifties and ballads: the same idea as pop, going to the vi right after the root.",
+        "threeChords": "Root, IV and V: the base of rock, country and folk. With them you can play a lot of songs.",
+        "sad": "The same chords as pop, starting on the vi: it sounds more melancholy.",
+        "twoFiveOne": "The strongest way back to the root, the core of jazz and bossa nova harmony.",
+        "turnaround": "A loop that always lands back on the root. Great for practicing changes in a cycle.",
+        "canon": "From Pachelbel's Canon (17th century, public domain): eight chords that became the base of many songs.",
+        "blues": "Twelve bars, one chord per bar, all dominant sevenths. Use 4 beats per chord to keep the right timing.",
+        "minorPop": "Minor key with major VI and VII: it sounds epic and is used a lot in rock and film music.",
+        "minorThree": "i, iv and V: the V becomes major (borrowed from harmonic minor) to pull strongly back to the root.",
+        "andalusian": "Stepping down from the i to a major V: the sound of flamenco, and of plenty of rock too.",
+        "minorTwoFiveOne": "The ii–V–i of the minor key, with the half-diminished ii and the dominant V."
+      },
+      "train": "Play along",
+      "trainHint": "Choose the tempo and the rhythm. Play along gives {n} clicks first, and the progression repeats until you stop.",
+      "beats": "Beats per chord",
+      "pattern": "Rhythm",
+      "patterns": {
+        "whole": "One strum",
+        "quarters": "Every beat",
+        "pop": "Pop",
+        "eighths": "Eighths"
+      },
+      "patternHints": {
+        "whole": "One down strum at the start of each chord, then let it ring. The best way to start.",
+        "quarters": "One down strum on every metronome beat.",
+        "pop": "Down, down-up, up-down-up: the most common acoustic strum. Your hand keeps moving and only touches the strings at the right time.",
+        "eighths": "Down and up on every beat: down on the click, up between clicks."
+      },
+      "listen": "Listen",
+      "playAlong": "Play along",
+      "voicing": "Shapes",
+      "voicings": {
+        "open": "Open",
+        "near": "Close together",
+        "E": "E-shape barre",
+        "A": "A-shape barre"
+      },
+      "voicingHints": {
+        "open": "Open chords whenever possible (the easiest); the others with a barre.",
+        "near": "Each chord in the shape closest to the previous one: your hand moves less and the change gets shorter.",
+        "E": "E shape (root on the 6th string) whenever possible.",
+        "A": "A shape (root on the 5th string) whenever possible."
+      },
+      "clicks": "Metronome click",
+      "guide": "Guitar playing along",
+      "ghost": "Show the next chord (faded)",
+      "shortcuts": "Shortcuts: Space plays along and stops, O listens, ↑ ↓ change the tempo.",
+      "howTo": "How to practice progressions",
+      "tips": {
+        "t1": "Start slow (60 BPM or less) with One strum and 4 beats per chord. Only speed up when every change lands on time.",
+        "t2": "Look at the next chord (faded on the neck) and start changing on the last beat of the current one.",
+        "t3": "Look for fingers that stay in place between two chords (anchor fingers) and keep them still.",
+        "t4": "If one change gets stuck, practice only that one: build your own progression with those two chords.",
+        "t5": "Change the key: the progression stays the same (the same degrees), it just moves on the neck."
+      }
     }
   }
 }
