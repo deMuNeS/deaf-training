@@ -33,9 +33,9 @@ export default function FretboardView({
   vertical = false,
   leftHanded = false,
   stringLabels = null, // nome de cada corda solta (null numa posição = esconde aquele nome)
-  marks = [], // [{ string, fret, tone: 'ask' | 'correct' | 'wrong', text }]
+  marks = [], // [{ string, fret, tone: 'ask' | 'correct' | 'wrong' | 'root' | 'note' | 'color' | 'dim' | 'play', text }]
   activeString = null, // corda em destaque (âmbar)
-  pluck = null, // { string, at }: muda "at" para fazer a corda vibrar (e brilhar em verde)
+  pluck = null, // { string, at, tone }: muda "at" para a corda vibrar (verde; ciano com tone 'play')
   label,
 }) {
   const id = useId()
@@ -101,11 +101,12 @@ export default function FretboardView({
     if (!pluck || performance.now() - pluck.at > 300) return
     const path = pathRefs.current[pluck.string]
     if (!path) return
-    path.classList.add('is-plucked')
+    const glow = pluck.tone === 'play' ? 'is-sounding' : 'is-plucked'
+    path.classList.add(glow)
     let frame = 0
     let timer = 0
     const reset = () => {
-      path.classList.remove('is-plucked')
+      path.classList.remove(glow)
       path.setAttribute('d', stringPath(pluck.string))
     }
     if (reducedMotion()) {

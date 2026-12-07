@@ -1,0 +1,433 @@
+/* ---------- Escalas ----------
+   O mesmo esqueleto da página de notas no braço: título, opções, o braço como estrela e,
+   embaixo, dois painéis (sobre a escala e treino). */
+.scl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(0.85rem, 2vh, 1.25rem);
+  max-width: 68rem;
+  padding-block: clamp(1rem, 3vh, 1.75rem) 2rem;
+}
+
+.scl__title {
+  font-size: clamp(2.2rem, 6vw, 3rem);
+}
+
+.scl__intro {
+  margin-top: 0.35rem;
+  color: var(--color-text-muted);
+}
+
+/* Tom, escala e notas/graus */
+.scl__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem 1rem;
+}
+
+.scl__field {
+  display: grid;
+  gap: 0.3rem;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.scl__field select {
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: 0 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-surface) 45%, transparent);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.scl__field select :is(option, optgroup) {
+  background: var(--color-bg);
+}
+
+.scl__field--scale select {
+  min-width: 13rem;
+}
+
+/* Grupos de botões (a pílula que desliza vem de motion.css, classe .seg) */
+.scl__seg {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: fit-content;
+  padding: 0.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+.scl__chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0 0.95rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  transition: background-color 0.2s;
+}
+
+.scl__chip--num {
+  min-width: 2.5rem;
+  padding: 0 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.scl__chip[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+@media (hover: hover) {
+  .scl__chip:not([aria-pressed='true']):hover {
+    background: color-mix(in srgb, var(--color-surface) 75%, transparent);
+  }
+}
+
+/* Desenhos: no celular os números quebram linha em vez de sair da tela */
+.scl__positions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.scl__positions .scl__seg {
+  flex-wrap: wrap;
+  border-radius: 1.6rem;
+}
+
+/* O braço: deitado ocupa a largura; em pé (celular) desce a página inteira, com rolagem */
+.scl__board {
+  display: grid;
+  justify-items: center;
+}
+
+.scl__board .fretboard--vertical {
+  width: min(100%, 24rem);
+  height: auto;
+}
+
+.scl__under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+}
+
+.scl__where {
+  max-width: 40rem;
+  color: var(--color-text-muted);
+}
+
+/* Legenda das cores do braço */
+.scl__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.scl__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.scl__legend li::before {
+  content: '';
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+
+.scl__legend [data-tone='root']::before {
+  background: var(--color-accent-light);
+}
+
+.scl__legend [data-tone='color']::before {
+  box-shadow: 0 0 0 2px var(--color-text);
+}
+
+.scl__legend [data-tone='dim']::before {
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-inline: 0.2rem;
+  background: color-mix(in srgb, var(--color-primary) 40%, transparent);
+}
+
+.scl__toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.scl__toggle input {
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: var(--color-primary);
+}
+
+/* Os dois painéis: sobre a escala (esquerda) e treino (direita); no celular, um embaixo do outro */
+.scl__panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+@media (min-width: 860px) {
+  .scl__panels {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+    align-items: start;
+  }
+}
+
+.scl__panel {
+  display: grid;
+  gap: 0.8rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--radius) + 4px);
+  background: color-mix(in srgb, var(--color-surface) 25%, transparent);
+}
+
+.scl__panel-title {
+  font-size: clamp(1.6rem, 4vw, 2rem);
+  line-height: 1.1;
+}
+
+/* As notas da escala: nome grande, grau embaixo. Clicar toca a nota. */
+.scl__notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scl__note {
+  display: grid;
+  justify-items: center;
+  min-width: 3.4rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-surface) 45%, transparent);
+  color: var(--color-text);
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+.scl__note-name {
+  font-family: var(--font-title);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.scl__note-degree {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.scl__note[data-tone='root'] {
+  border-color: color-mix(in srgb, var(--color-accent-light) 60%, transparent);
+}
+
+.scl__note[data-tone='root'] .scl__note-name {
+  color: var(--color-accent-light);
+}
+
+.scl__note[data-tone='color'] {
+  border-color: color-mix(in srgb, var(--color-text) 60%, transparent);
+}
+
+@media (hover: hover) {
+  .scl__note:hover {
+    background: color-mix(in srgb, var(--color-surface) 85%, transparent);
+  }
+}
+
+.scl__formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.scl__label {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.scl__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.scl__steps span {
+  min-width: 1.75rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  color: var(--color-primary);
+  font-weight: 800;
+  text-align: center;
+}
+
+.scl__hint {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.scl__text {
+  line-height: 1.55;
+}
+
+/* Treino */
+.scl__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.scl__stepper {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-surface) 45%, transparent);
+}
+
+.scl__stepper button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--color-text);
+}
+
+.scl__stepper output {
+  min-width: 5.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.scl__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.25rem;
+}
+
+.scl__actions .btn {
+  flex: 1 1 auto;
+  padding-inline: 1.25rem;
+  white-space: nowrap;
+}
+
+/* A nota da vez, grande (ou a contagem antes do treino) */
+.scl__now {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 3.4rem;
+}
+
+.scl__now-big {
+  color: var(--color-primary);
+  font-family: var(--font-title);
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.scl__now-big[data-tone='root'] {
+  color: var(--color-accent-light);
+}
+
+.scl__now[data-state='count'] .scl__now-big {
+  color: var(--color-text);
+}
+
+.scl__now-where {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scl__now-big {
+    animation: now-in 0.25s var(--ease-out);
+  }
+}
+
+@keyframes now-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.9);
+  }
+}
+
+.scl__error {
+  color: var(--color-danger);
+}
+
+/* Como praticar (abre e fecha) */
+.scl__tips {
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--radius) + 4px);
+}
+
+.scl__tips summary {
+  padding-block: 0.6rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.scl__tips ol {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.25rem 0 0.75rem;
+  padding-left: 1.25rem;
+  line-height: 1.55;
+}

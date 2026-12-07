@@ -76,7 +76,8 @@ export function createScalePlayer() {
       return timer !== 0 && ctx.currentTime > endTime
     },
 
-    // midis: notas na ordem; bpm: cliques por minuto; perBeat: notas por clique (1, 2 ou 4)
+    // midis: notas na ordem; bpm: cliques por minuto; perBeat: notas por clique (1, 2 ou 4).
+    // Devolve true se começou, false se as gravações não carregaram, null se foi interrompido antes.
     async start({ midis, bpm, perBeat = 1, countIn = 0, clicks = false, guide = true, loop = false, instrumentId = 'guitar' }) {
       this.stop()
       const mine = ++session
@@ -85,7 +86,7 @@ export function createScalePlayer() {
       // Carrega as gravações antes de começar, para não haver buraco no meio
       const unique = [...new Set(midis)]
       const loaded = await Promise.all(unique.map((midi) => loadSample(instrumentId, midi).catch(() => null)))
-      if (mine !== session) return false // pararam enquanto carregava
+      if (mine !== session) return null // pararam (ou começaram outra) enquanto carregava
       if (guide && loaded.includes(null)) return false // sem internet na primeira vez: não dá para tocar
       const beat = 60 / bpm
       plan = { midis, samples: new Map(unique.map((m, i) => [m, loaded[i]])), beat, step: beat / perBeat, countIn, clicks, guide, perBeat, loop }

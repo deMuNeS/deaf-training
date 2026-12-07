@@ -29,12 +29,34 @@ export const STORAGE_KEYS = {
   tuner: 'deaf-treino.tuner',
   fretboard: 'deaf-treino.fretboard', // configurações do treino de notas no braço
   fretboardProgress: 'deaf-treino.fretboard-memory', // memória e rapidez de cada casa (modelo de domínio)
+  scales: 'deaf-treino.scales', // tom, escala, desenho e opções do treino de escalas
 }
 
 // Notas no braço: modo de resposta, trecho do braço e opções. Começa só com as notas naturais (mais fácil).
 export const FRETBOARD = {
   ranges: [5, 12],
   defaults: { mode: 'screen', maxFret: 12, naturalOnly: true, leftHanded: false },
+}
+
+// Escalas: começa na Lá pentatônica menor, desenho 1 (o primeiro desenho que quase todo guitarrista aprende).
+// Treino: 80 BPM com uma nota por clique é o ponto de partida recomendado; depois 2 e 4 notas por clique.
+export const SCALE_TOOL = {
+  minBpm: 40,
+  maxBpm: 200,
+  bpmStep: 5,
+  perBeat: [1, 2, 4],
+  countIn: 4, // cliques de contagem antes da primeira nota
+  defaults: {
+    root: 9,
+    scale: 'minorPentatonic',
+    labels: 'notes',
+    position: 1,
+    bpm: 80,
+    perBeat: 1,
+    pattern: 'updown',
+    guide: true,
+    leftHanded: false,
+  },
 }
 
 // Afinador: Lá de referência (A4) e quando a corda conta como "afinada"

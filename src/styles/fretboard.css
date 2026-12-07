@@ -95,6 +95,13 @@
   filter: drop-shadow(0 0 4px var(--color-accent-light));
 }
 
+/* Corda da nota que a escala está tocando */
+.fretboard__string.is-sounding {
+  stroke: var(--color-primary);
+  filter: drop-shadow(0 0 4px var(--color-primary));
+  transition: none;
+}
+
 .fretboard__string.is-plucked {
   stroke: var(--color-success);
   filter: drop-shadow(0 0 5px var(--color-success));
@@ -114,10 +121,41 @@
   --mark-color: var(--color-danger);
 }
 
+/* Escalas: tônica (âmbar), nota da escala (ciano), nota característica (ciano com anel claro),
+   nota fora do desenho (pontinho apagado) e a nota tocando agora (clara, com onda) */
+.fretboard__mark--root {
+  --mark-color: var(--color-accent-light);
+}
+
+.fretboard__mark--note,
+.fretboard__mark--color {
+  --mark-color: var(--color-primary);
+}
+
+.fretboard__mark--dim {
+  --mark-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+}
+
+.fretboard__mark--play {
+  --mark-color: var(--color-text);
+}
+
 .fretboard__mark-dot {
   fill: var(--mark-color);
   stroke: var(--color-bg);
   stroke-width: 2.5;
+}
+
+.fretboard__mark--color .fretboard__mark-dot {
+  stroke: var(--color-text);
+  stroke-width: 3;
+}
+
+.fretboard__mark--dim .fretboard__mark-dot {
+  transform: scale(0.42);
+  transform-box: fill-box;
+  transform-origin: center;
+  stroke: none;
 }
 
 .fretboard__mark-wave {
@@ -147,12 +185,14 @@
   }
 
   .fretboard__mark--correct .fretboard__mark-wave,
-  .fretboard__mark--wrong .fretboard__mark-wave {
+  .fretboard__mark--wrong .fretboard__mark-wave,
+  .fretboard__mark--play .fretboard__mark-wave {
     animation: mark-wave 0.75s var(--ease-out) both;
   }
 
   .fretboard__mark--correct .fretboard__mark-dot,
-  .fretboard__mark--wrong .fretboard__mark-dot {
+  .fretboard__mark--wrong .fretboard__mark-dot,
+  .fretboard__mark--play .fretboard__mark-dot {
     transform-box: fill-box;
     transform-origin: center;
     animation: mark-pop 0.35s var(--ease-out);
