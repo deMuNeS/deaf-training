@@ -26,7 +26,7 @@ const OPEN = STANDARD_GUITAR
 const STRING_LABELS = ['E', 'A', 'D', 'G', 'B', 'E']
 const ROOTS = Array.from({ length: 12 }, (_, pc) => pc)
 
-export default function ChordChanges({ options, setOptions, leftHanded }) {
+export default function ChordChanges({ options, setOptions, leftHanded, simple = false }) {
   const { t } = useI18n()
   const { a, b, seconds } = options
   const [phase, setPhase] = useState('idle') // idle | ready (contagem) | run | done
@@ -135,6 +135,7 @@ export default function ChordChanges({ options, setOptions, leftHanded }) {
         {['a', 'b'].map((which, i) => {
           const [root, type] = which === 'a' ? a : b
           return (
+            !simple && (
             <fieldset key={which} className="chc__chord" disabled={running}>
               <legend>{t('chords.practice.chordN', { n: i + 1 })}</legend>
               <select aria-label={t('chords.root')} value={root} onChange={(e) => setChord(which, { root: Number(e.target.value) })}>
@@ -156,6 +157,7 @@ export default function ChordChanges({ options, setOptions, leftHanded }) {
                 ))}
               </select>
             </fieldset>
+            )
           )
         })}
         <div className="scl__field">
@@ -178,13 +180,14 @@ export default function ChordChanges({ options, setOptions, leftHanded }) {
       </div>
 
       <div className="ear__presets chc__presets">
-        <span>{t('chords.practice.suggestions')}</span>
+        <span>{t(simple ? 'chords.simple.pairs' : 'chords.practice.suggestions')}</span>
         {BEGINNER_PAIRS.map(([x, y]) => (
           <button
             key={pairKey(x, y)}
             type="button"
             className="ear__preset"
             disabled={running}
+            aria-pressed={pairKey(x, y) === pair}
             onClick={() => setOptions({ a: x, b: y })}
             aria-label={t('chords.practice.pairLabel', {
               a: chordTitle(t, x[0], x[1]),

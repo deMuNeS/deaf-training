@@ -143,7 +143,18 @@ export const CHORD_TOOL = {
   choices: 4, // opções no "que acorde é esse?"
   changeSeconds: [30, 60], // duração das trocas
   changeGetReady: 3, // contagem antes de começar as trocas
+  // Modo iniciante: os primeiros acordes e as sequências em tom fácil (só acordes abertos)
+  easyChords: [[0, 'maj'], [2, 'maj'], [4, 'maj'], [7, 'maj'], [9, 'maj'], [9, 'min'], [4, 'min'], [2, 'min']],
+  easySongs: [
+    { id: 'pop', root: 7 }, // G D Em C
+    { id: 'threeChords', root: 2 }, // D G A D
+    { id: 'fifties', root: 7 }, // G Em C D
+    { id: 'sad', root: 7 }, // Em C G D
+    { id: 'blues', root: 9 }, // A7 D7 E7
+  ],
   defaults: {
+    level: 'beginner', // 'beginner' | 'advanced'
+    easySong: 'pop',
     section: 'dictionary',
     root: 0,
     type: 'maj',

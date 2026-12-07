@@ -774,6 +774,65 @@
       "best": "Seu recorde neste par: {best} trocas por minuto.",
       "noBest": "Ainda sem recorde neste par.",
       "changesHint": "Toque uma batida em cada acorde e aperte Troquei (ou Espaço) a cada troca. Só conta a troca que soou limpa: velocidade vem depois. 30 por minuto já é muito bom; 60 é uma por segundo."
+    },
+    "simple": {
+      "level": "Nível",
+      "levels": {
+        "beginner": "Iniciante",
+        "advanced": "Avançado"
+      },
+      "levelHint": "Avançado mostra todos os tipos de acorde, a teoria e mais opções.",
+      "sections": {
+        "dictionary": "Aprender",
+        "progressions": "Tocar junto",
+        "practice": "Treinar"
+      },
+      "pick": "Escolha um acorde",
+      "notes": {
+        "C": "Dó",
+        "D": "Ré",
+        "E": "Mi",
+        "F": "Fá",
+        "G": "Sol",
+        "A": "Lá",
+        "B": "Si"
+      },
+      "kinds": {
+        "maj": "maior",
+        "min": "menor",
+        "dom7": "com sétima"
+      },
+      "chordName": "{note} {kind}",
+      "letters": "As letras são os nomes das notas: C = Dó, D = Ré, E = Mi, F = Fá, G = Sol, A = Lá, B = Si. O m depois da letra quer dizer menor (Am = Lá menor).",
+      "about": {
+        "maj": "Acorde maior: som alegre e firme.",
+        "min": "Acorde menor: som mais triste.",
+        "dom7": "Acorde com sétima: som de quem quer ir para outro acorde. Muito usado no blues."
+      },
+      "legendFingers": "Número = dedo (1 indicador, 2 médio, 3 anelar, 4 mindinho)",
+      "legendOpen": "Bolinha sem número = corda solta (toque sem apertar)",
+      "legendMuted": "X = não toque esta corda",
+      "listen": "Ouvir",
+      "listenSlow": "Ouvir corda por corda",
+      "more": "Quer outros acordes? Mude para Avançado lá em cima.",
+      "tips": {
+        "t1": "Aperte com a ponta dos dedos, bem perto do metal (o traste), sem encostar nas outras cordas.",
+        "t2": "Toque corda por corda: se alguma soar abafada, ajuste o dedo antes de seguir.",
+        "t3": "Comece a batida na corda certa: as cordas com X ficam de fora.",
+        "t4": "Doer a ponta dos dedos no começo é normal. Treine pouco e todo dia."
+      },
+      "songsTitle": "Escolha uma sequência",
+      "songsHint": "Sequências de acordes muito usadas em músicas, num tom fácil, só com acordes abertos.",
+      "strum": "Batida",
+      "strums": {
+        "whole": "Uma por acorde",
+        "quarters": "Uma por tempo"
+      },
+      "speed": "Velocidade",
+      "playHint": "Vêm 4 cliques e o violão começa. Cada acorde dura 4 cliques, e o próximo aparece apagado no braço para você já ir mudando a mão.",
+      "quizHint": "Acordes maiores e menores, só os abertos.",
+      "pairs": "Escolha dois acordes",
+      "intro": "Aprenda os primeiros acordes no violão, toque junto com sequências usadas em músicas e treine as trocas."
     }
   }
 }

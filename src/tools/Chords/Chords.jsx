@@ -5,6 +5,7 @@ import { CHORD_TYPES, PROGRESSIONS } from '../../music/chords.js'
 import ChordDictionary from './ChordDictionary.jsx'
 import ChordPractice from './ChordPractice.jsx'
 import ChordProgressions from './ChordProgressions.jsx'
+import SimpleDictionary from './SimpleDictionary.jsx'
 
 // Acordes: dicionário (desenhos no braço), progressões (campo harmônico e tocar junto) e treino.
 // As opções ficam salvas no aparelho.
@@ -22,6 +23,8 @@ function readSettings() {
   const s = { ...d, ...saved }
   return {
     ...s,
+    level: s.level === 'advanced' ? 'advanced' : 'beginner',
+    easySong: CHORD_TOOL.easySongs.some((x) => x.id === s.easySong) ? s.easySong : d.easySong,
     section: s.section in SECTIONS ? s.section : d.section,
     root: Number.isInteger(s.root) && s.root >= 0 && s.root < 12 ? s.root : d.root,
     type: s.type in CHORD_TYPES ? s.type : d.type,
@@ -93,16 +96,19 @@ export default function Chords() {
   }, [settings])
 
   const sections = CHORD_TOOL.sections.filter((id) => id in SECTIONS)
-  const Section = SECTIONS[settings.section]
+  // Iniciante: só o essencial, com palavras simples. Avançado: tudo (tipos, teoria e opções)
+  const simple = settings.level === 'beginner'
+  const Section = simple && settings.section === 'dictionary' ? SimpleDictionary : SECTIONS[settings.section]
+  const words = simple ? 'chords.simple.sections' : 'chords.sections'
 
   return (
     <section className="container scl chd">
       <header className="scl__head">
         <h1 className="scl__title">{t('tools.chords.name')}</h1>
-        <p className="scl__intro">{t('chords.intro')}</p>
+        <p className="scl__intro">{t(simple ? 'chords.simple.intro' : 'chords.intro')}</p>
       </header>
 
-      {sections.length > 1 && (
+      <div className="chd__top">
         <div className="chd__sections" role="group" aria-label={t('tools.chords.name')}>
           {sections.map((id) => (
             <button
@@ -112,13 +118,29 @@ export default function Chords() {
               aria-pressed={settings.section === id}
               onClick={() => update({ section: id })}
             >
-              {t(`chords.sections.${id}`)}
+              {t(`${words}.${id}`)}
             </button>
           ))}
         </div>
-      )}
+        <div className="chd__level">
+          <span id="chd-level">{t('chords.simple.level')}</span>
+          <div className="scl__seg seg" role="group" aria-labelledby="chd-level" title={t('chords.simple.levelHint')}>
+            {['beginner', 'advanced'].map((level) => (
+              <button
+                key={level}
+                type="button"
+                className="scl__chip"
+                aria-pressed={settings.level === level}
+                onClick={() => update({ level })}
+              >
+                {t(`chords.simple.levels.${level}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
 
-      <Section settings={settings} update={update} />
+      <Section key={settings.level} settings={settings} update={update} simple={simple} />
     </section>
   )
 }

@@ -21,11 +21,13 @@ import { chordSymbol, chordTitle, fretsFor, pretty } from './chordLabels.js'
 const OPEN = STANDARD_GUITAR
 const STRING_LABELS = ['E', 'A', 'D', 'G', 'B', 'E']
 const SHAPES = ['open', 'movable', 'all']
+// Iniciante: maiores e menores abertos, com som (sem escolher nada)
+const SIMPLE_QUIZ = { types: ['maj', 'min'], shapes: 'open', sound: true }
 const NEXT_MS = 1100 // acertou: a próxima vem sozinha depois disso
 
-export default function ChordQuiz({ options, setOptions, leftHanded }) {
+export default function ChordQuiz({ options, setOptions, leftHanded, simple = false }) {
   const { t } = useI18n()
-  const { types, shapes, sound } = options
+  const { types, shapes, sound } = simple ? SIMPLE_QUIZ : options
   const [question, setQuestion] = useState(null) // { root, type, voicing, choices, at }
   const [answer, setAnswer] = useState(null) // { pick, correct }
   const [stats, setStats] = useState({ right: 0, total: 0, streak: 0 })
@@ -118,6 +120,8 @@ export default function ChordQuiz({ options, setOptions, leftHanded }) {
 
   return (
     <>
+      {simple && <p className="scl__hint">{t('chords.simple.quizHint')}</p>}
+      {!simple && (
       <details className="scl__more chq__setup">
         <summary>
           {t('chords.practice.quizSetup')}
@@ -169,6 +173,7 @@ export default function ChordQuiz({ options, setOptions, leftHanded }) {
           </label>
         </div>
       </details>
+      )}
 
       {pool.length < 2 ? (
         <p className="scl__error">{t('chords.practice.emptyPool')}</p>
@@ -236,7 +241,7 @@ export default function ChordQuiz({ options, setOptions, leftHanded }) {
             {t('chords.practice.stats', { right: stats.right, total: stats.total })}
             {stats.streak >= 3 && <span> {t('chords.practice.streak', { n: stats.streak })}</span>}
           </p>
-          <p className="scl__hint scl__keys chq__keys">{t('chords.practice.quizKeys')}</p>
+          {!simple && <p className="scl__hint scl__keys chq__keys">{t('chords.practice.quizKeys')}</p>}
         </>
       )}
     </>

@@ -7,7 +7,7 @@ import ChordQuiz from './ChordQuiz.jsx'
 
 const EXERCISES = { quiz: ChordQuiz, changes: ChordChanges }
 
-export default function ChordPractice({ settings, update }) {
+export default function ChordPractice({ settings, update, simple = false }) {
   const { t } = useI18n()
   const practice = settings.practice
   const updatePractice = (changes) => update({ practice: { ...practice, ...changes } })
@@ -38,6 +38,7 @@ export default function ChordPractice({ settings, update }) {
         options={practice[practice.exercise]}
         setOptions={(changes) => updatePractice({ [practice.exercise]: { ...practice[practice.exercise], ...changes } })}
         leftHanded={settings.leftHanded}
+        simple={simple}
       />
     </>
   )

@@ -503,3 +503,117 @@
     width: 100%;
   }
 }
+
+/* ---------- Nível (Iniciante / Avançado) e modo iniciante ---------- */
+.chd__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.chd__level {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+/* Botões de acorde e de sequência: o escolhido fica ciano */
+.chp__chord[aria-pressed='true'],
+.chs__song[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 20%, transparent);
+}
+
+.chs__pick {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.chs__chords {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0.5rem;
+  max-width: 52rem;
+}
+
+.chs__chords .chp__chord {
+  min-width: 0;
+}
+
+.chs__chords .chp__roman {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chs__legend {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  list-style: none;
+}
+
+.chs__about {
+  text-align: center;
+}
+
+/* Sequências prontas: nome em cima, acordes embaixo */
+.chs__songs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.5rem;
+}
+
+.chs__song {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-surface) 40%, transparent);
+  color: var(--color-text);
+  text-align: start;
+}
+
+@media (hover: hover) {
+  .chs__song:hover {
+    border-color: var(--color-primary);
+  }
+}
+
+.chs__song-name {
+  font-weight: 700;
+}
+
+.chs__song-chords {
+  color: var(--color-text-muted);
+  font-family: var(--font-title);
+  font-size: 1.15rem;
+  font-weight: 700;
+  white-space: pre;
+}
+
+@media (max-width: 599px) {
+  .chs__chords {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .chs__songs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Par de acordes escolhido nas sugestões das trocas */
+.chc__presets .ear__preset[aria-pressed='true'] {
+  padding-inline: 0.6rem;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  text-decoration: none;
+}

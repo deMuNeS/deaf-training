@@ -30,11 +30,28 @@ const OPEN = STANDARD_GUITAR
 const STRING_LABELS = ['E', 'A', 'D', 'G', 'B', 'E']
 const ROOTS = Array.from({ length: 12 }, (_, pc) => pc)
 const TIPS = ['t1', 't2', 't3', 't4', 't5']
+const SIMPLE_PATTERNS = ['whole', 'quarters']
 const clampBpm = (bpm) => Math.min(CHORD_TOOL.maxBpm, Math.max(CHORD_TOOL.minBpm, Math.round(bpm)))
 
-export default function ChordProgressions({ settings, update: updateAll }) {
+export default function ChordProgressions({ settings, update: updateAll, simple = false }) {
   const { t } = useI18n()
-  const prog = settings.prog
+  // Iniciante: a sequência escolhida num tom fácil, só acordes abertos, 4 tempos e duas batidas simples
+  const easy = CHORD_TOOL.easySongs.find((x) => x.id === settings.easySong) ?? CHORD_TOOL.easySongs[0]
+  const prog = simple
+    ? {
+        ...settings.prog,
+        root: easy.root,
+        mode: PROGRESSIONS.find((p) => p.id === easy.id).mode,
+        sevenths: false,
+        preset: easy.id,
+        voicing: 'open',
+        beats: 4,
+        clicks: true,
+        guide: true,
+        ghost: true,
+        pattern: SIMPLE_PATTERNS.includes(settings.prog.pattern) ? settings.prog.pattern : 'whole',
+      }
+    : settings.prog
   const { root, mode, sevenths, preset, custom, voicing: voicingPref, bpm, beats, pattern, clicks, guide, ghost } = prog
   const [play, setPlay] = useState(null) // null | 'listen' | 'along'
   const [now, setNow] = useState({ chord: -1, beat: -1 }) // acorde e tempo tocando agora
@@ -72,7 +89,7 @@ export default function ChordProgressions({ settings, update: updateAll }) {
   // Mudanças: parar o que está tocando quando a música muda (o andamento muda na próxima vez)
   const update = (changes) => {
     if (play && Object.keys(changes).some((k) => !['ghost', 'voicing'].includes(k))) stopPlaying()
-    updateAll({ prog: { ...prog, ...changes } })
+    updateAll({ prog: { ...settings.prog, ...changes } }) // no iniciante, só o andamento e a batida são da pessoa
   }
 
   function choosePreset(id) {
@@ -227,8 +244,45 @@ export default function ChordProgressions({ settings, update: updateAll }) {
     return t(`chords.prog.presets.${p.id}`) + short
   }
 
+  // Iniciante: escolher uma sequência pronta (nome e acordes), no lugar do tom, campo harmônico e lista
+  const easyChoices = simple && (
+    <section className="chp__prog" aria-labelledby="chs-songs">
+      <h2 id="chs-songs" className="chp__label">
+        {t('chords.simple.songsTitle')}
+      </h2>
+      <div className="chs__songs">
+        {CHORD_TOOL.easySongs.map((song) => {
+          const p = PROGRESSIONS.find((x) => x.id === song.id)
+          const songNames = spellScale(song.root, KEY_MODES[p.mode])
+          const list = progressionChords(song.root, p.mode, p.steps, { dominant: p.dominant })
+          const unique = list.filter((c, i) => p.steps.length <= 8 || list.findIndex((x) => x.root === c.root) === i)
+          return (
+            <button
+              key={song.id}
+              type="button"
+              className="chs__song"
+              aria-pressed={easy.id === song.id}
+              onClick={() => {
+                stopPlaying()
+                setSelected(0)
+                updateAll({ easySong: song.id })
+              }}
+            >
+              <span className="chs__song-name">{t(`chords.prog.presets.${song.id}`)}</span>
+              <span className="chs__song-chords">{unique.map((c) => chordSymbol(t, c.root, c.type, songNames[c.degree])).join('  ')}</span>
+            </button>
+          )
+        })}
+      </div>
+      <p className="scl__hint">{t('chords.simple.songsHint')}</p>
+    </section>
+  )
+
   return (
     <>
+      {easyChoices}
+      {!simple && (
+      <>
       <div className="scl__controls">
         <label className="scl__field">
           <span>{t('chords.prog.key')}</span>
@@ -327,6 +381,11 @@ export default function ChordProgressions({ settings, update: updateAll }) {
           )}
         </div>
         {presetDef && <p className="scl__hint">{t(`chords.prog.about.${presetDef.id}`)}</p>}
+      </section>
+      </>
+      )}
+
+      <section className="chp__prog" aria-label={t('chords.prog.progression')}>
 
         {chords.length === 0 ? (
           <p className="chp__empty">{t('chords.prog.empty')}</p>
@@ -341,10 +400,10 @@ export default function ChordProgressions({ settings, update: updateAll }) {
                   aria-current={shown === i ? 'step' : undefined}
                   aria-label={t('chords.prog.stepN', { n: i + 1, chord: chordTitle(t, c.root, c.type, names[c.degree]) })}
                 >
-                  <span className="chp__roman">{romanLabel(c)}</span>
+                  {!simple && <span className="chp__roman">{romanLabel(c)}</span>}
                   <span className="chp__symbol">{symbolOf(c)}</span>
                 </button>
-                {preset === 'custom' && (
+                {preset === 'custom' && !simple && (
                   <button
                     type="button"
                     className="chp__remove"
@@ -414,11 +473,11 @@ export default function ChordProgressions({ settings, update: updateAll }) {
         <h2 id="chp-train" className="scl__panel-title">
           {t('chords.prog.train')}
         </h2>
-        <p className="scl__hint">{t('chords.prog.trainHint', { n: CHORD_TOOL.countIn })}</p>
+        <p className="scl__hint">{simple ? t('chords.simple.playHint') : t('chords.prog.trainHint', { n: CHORD_TOOL.countIn })}</p>
 
         <div className="scl__row">
           <span id="chp-tempo" className="scl__label">
-            {t('scales.tempo')}
+            {t(simple ? 'chords.simple.speed' : 'scales.tempo')}
           </span>
           <div className="scl__stepper" role="group" aria-labelledby="chp-tempo">
             <button type="button" onClick={() => update({ bpm: clampBpm(bpm - CHORD_TOOL.bpmStep) })} aria-label={t('scales.slower')}>
@@ -431,6 +490,7 @@ export default function ChordProgressions({ settings, update: updateAll }) {
           </div>
         </div>
 
+        {!simple && (
         <div className="scl__row">
           <span id="chp-beats" className="scl__label">
             {t('chords.prog.beats')}
@@ -443,20 +503,21 @@ export default function ChordProgressions({ settings, update: updateAll }) {
             ))}
           </div>
         </div>
+        )}
 
         <div className="scl__row">
           <span id="chp-pattern" className="scl__label">
-            {t('chords.prog.pattern')}
+            {t(simple ? 'chords.simple.strum' : 'chords.prog.pattern')}
           </span>
           <div className="scl__seg chd__shape-list" role="group" aria-labelledby="chp-pattern">
-            {CHORD_TOOL.patterns.map((p) => (
+            {(simple ? SIMPLE_PATTERNS : CHORD_TOOL.patterns).map((p) => (
               <button key={p} type="button" className="scl__chip" aria-pressed={pattern === p} onClick={() => update({ pattern: p })}>
-                {t(`chords.prog.patterns.${p}`)}
+                {t(simple ? `chords.simple.strums.${p}` : `chords.prog.patterns.${p}`)}
               </button>
             ))}
           </div>
         </div>
-        <p className="scl__hint chp__pattern-hint">{t(`chords.prog.patternHints.${pattern}`)}</p>
+        {!simple && <p className="scl__hint chp__pattern-hint">{t(`chords.prog.patternHints.${pattern}`)}</p>}
 
         <div className="scl__actions">
           <button type="button" className="btn btn--ghost" onClick={() => startPlaying('listen')} disabled={!chords.length}>
@@ -477,6 +538,7 @@ export default function ChordProgressions({ settings, update: updateAll }) {
           </p>
         )}
 
+        {!simple && (
         <details className="scl__more">
           <summary>
             {t('scales.more')}
@@ -510,7 +572,8 @@ export default function ChordProgressions({ settings, update: updateAll }) {
             </label>
           </div>
         </details>
-        <p className="scl__hint scl__keys">{t('chords.prog.shortcuts')}</p>
+        )}
+        {!simple && <p className="scl__hint scl__keys">{t('chords.prog.shortcuts')}</p>}
       </section>
 
       <details className="scl__tips">

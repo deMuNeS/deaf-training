@@ -774,6 +774,65 @@
       "best": "Your record for this pair: {best} changes per minute.",
       "noBest": "No record for this pair yet.",
       "changesHint": "Strum once on each chord and press Changed (or Space) on every change. Only count changes that sound clean: speed comes later. 30 per minute is already very good; 60 is one per second."
+    },
+    "simple": {
+      "level": "Level",
+      "levels": {
+        "beginner": "Beginner",
+        "advanced": "Advanced"
+      },
+      "levelHint": "Advanced shows every chord type, the theory and more options.",
+      "sections": {
+        "dictionary": "Learn",
+        "progressions": "Play along",
+        "practice": "Practice"
+      },
+      "pick": "Pick a chord",
+      "notes": {
+        "C": "C",
+        "D": "D",
+        "E": "E",
+        "F": "F",
+        "G": "G",
+        "A": "A",
+        "B": "B"
+      },
+      "kinds": {
+        "maj": "major",
+        "min": "minor",
+        "dom7": "seventh"
+      },
+      "chordName": "{note} {kind}",
+      "letters": "The small m after the letter means minor (Am = A minor).",
+      "about": {
+        "maj": "Major chord: a happy, solid sound.",
+        "min": "Minor chord: a sadder sound.",
+        "dom7": "Seventh chord: it sounds like it wants to move to another chord. Used a lot in blues."
+      },
+      "legendFingers": "Number = finger (1 index, 2 middle, 3 ring, 4 pinky)",
+      "legendOpen": "Dot without a number = open string (play it without pressing)",
+      "legendMuted": "X = don't play this string",
+      "listen": "Listen",
+      "listenSlow": "Listen string by string",
+      "more": "Want other chords? Switch to Advanced at the top.",
+      "tips": {
+        "t1": "Press with your fingertips, close to the metal bar (the fret), without touching the other strings.",
+        "t2": "Play string by string: if one sounds muted, fix that finger before moving on.",
+        "t3": "Start the strum on the right string: strings with an X stay out.",
+        "t4": "Sore fingertips at first are normal. Practice a little every day."
+      },
+      "songsTitle": "Pick a sequence",
+      "songsHint": "Chord sequences used in lots of songs, in an easy key, with open chords only.",
+      "strum": "Strum",
+      "strums": {
+        "whole": "Once per chord",
+        "quarters": "On every beat"
+      },
+      "speed": "Speed",
+      "playHint": "You get 4 clicks and then the guitar starts. Each chord lasts 4 clicks, and the next one shows faded on the neck so you can get your hand ready.",
+      "quizHint": "Major and minor chords, open shapes only.",
+      "pairs": "Pick two chords",
+      "intro": "Learn your first guitar chords, play along with sequences used in songs, and practice the changes."
     }
   }
 }
