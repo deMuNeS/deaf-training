@@ -53,6 +53,7 @@ export const EAR_TOOL = {
     // pick: 'auto' = começa com poucos itens e vai liberando; 'custom' = a pessoa escolhe quais (custom)
     note: { mode: 'reference', pick: 'auto', custom: [0, 2, 4, 5, 7, 9, 11] },
     find: { octave: 'any', pick: 'auto', custom: [0, 2, 4, 5, 7, 9, 11] },
+    interval: { direction: 'up', pick: 'auto', custom: [4, 7, 12] },
   },
 }
 

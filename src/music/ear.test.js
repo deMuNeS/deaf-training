@@ -1,5 +1,23 @@
 import { describe, expect, it } from 'vitest'
-import { canUnlock, EAR_ORDER, EAR_RANGE, inPlay, midisOf, nextItem, nextNote, notesInPlay, pickItem, pickQuestion } from './ear.js'
+import {
+  canUnlock,
+  chordNotes,
+  CHORD_ORDER,
+  CHORDS,
+  EAR_ORDER,
+  EAR_RANGE,
+  inPlay,
+  INTERVAL_ORDER,
+  INTERVAL_RANGE,
+  intervalNotes,
+  INTERVALS,
+  midisOf,
+  nextItem,
+  nextNote,
+  notesInPlay,
+  pickItem,
+  pickQuestion,
+} from './ear.js'
 
 // Sequência fixa no lugar de Math.random, para o teste dar sempre o mesmo resultado
 const fixed = (...values) => {
@@ -54,5 +72,28 @@ describe('itens genéricos (intervalos, acordes…)', () => {
     expect(inPlay(['a', 'b', 'c'], 2)).toEqual(['a', 'b'])
     expect(nextItem(['a', 'b'], 2)).toBe(null)
     for (let i = 0; i < 30; i++) expect(pickItem({ items: ['a', 'b'], prev: 'a' })).toBe('b')
+  })
+})
+
+describe('intervalos e acordes', () => {
+  it('cada intervalo entra uma vez, e as notas cabem nas gravações', () => {
+    expect([...INTERVAL_ORDER].sort((a, b) => a - b)).toEqual(INTERVALS)
+    for (const r of [0, 0.5, 0.999]) {
+      const { notes } = intervalNotes(12, 'up', () => r)
+      expect(notes[0]).toBeGreaterThanOrEqual(INTERVAL_RANGE.low)
+      expect(notes[1]).toBeLessThanOrEqual(INTERVAL_RANGE.high)
+    }
+  })
+
+  it('subindo, descendo e juntas', () => {
+    expect(intervalNotes(7, 'up', Math.random, 48).notes).toEqual([48, 55])
+    expect(intervalNotes(7, 'down', Math.random, 48).notes).toEqual([55, 48])
+    expect(intervalNotes(7, 'together', Math.random, 48).notes).toEqual([[48, 55]])
+  })
+
+  it('acordes: Dó maior, Lá menor com sétima', () => {
+    expect(chordNotes('maj', 48)).toEqual([48, 52, 55])
+    expect(chordNotes('min7', 45)).toEqual([45, 48, 52, 55])
+    expect([...CHORD_ORDER].sort()).toEqual(Object.keys(CHORDS).sort())
   })
 })

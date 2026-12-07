@@ -63,3 +63,46 @@ export function pickQuestion({ pcs, weights = {}, prev = null, rand = Math.rando
   const pc = pickItem({ items: pcs, weights, prev: prev != null ? prev % 12 : null, rand })
   return pickHeight(pc, rand, range)
 }
+
+// ---------- Intervalos ----------
+// Um intervalo é a distância entre duas notas, em semitons (= casas no violão: 7 casas = 5ª justa).
+export const INTERVALS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+// Ordem de entrada: 5ª justa, 3ª maior e oitava (bem diferentes entre si), depois os outros
+export const INTERVAL_ORDER = [7, 4, 12, 3, 5, 2, 9, 1, 8, 10, 11, 6]
+export const INTERVAL_DIRECTIONS = ['up', 'down', 'together', 'mixed']
+// Nota de baixo entre A2 e E4, para a de cima (até uma oitava acima) caber nas gravações do violão
+export const INTERVAL_RANGE = { low: 45, high: 76 }
+
+// As notas de um intervalo: { dir, notes } para o playNotes. dir 'together' = as duas juntas;
+// 'mixed' sorteia subindo, descendo ou juntas. low: a nota de baixo (sorteada se não vier)
+export function intervalNotes(semitones, direction, rand = Math.random, low = null) {
+  const span = INTERVAL_RANGE.high - 12 - INTERVAL_RANGE.low + 1
+  const bottom = low ?? INTERVAL_RANGE.low + Math.floor(rand() * span)
+  const dir = direction === 'mixed' ? ['up', 'down', 'together'][Math.floor(rand() * 3)] : direction
+  const top = bottom + semitones
+  const notes = dir === 'up' ? [bottom, top] : dir === 'down' ? [top, bottom] : [[bottom, top]]
+  return { dir, low: bottom, notes }
+}
+
+// ---------- Acordes ----------
+// Cada tipo de acorde: as distâncias de cada nota até a tônica, em semitons
+export const CHORDS = {
+  maj: [0, 4, 7],
+  min: [0, 3, 7],
+  dim: [0, 3, 6],
+  aug: [0, 4, 8],
+  sus4: [0, 5, 7],
+  sus2: [0, 2, 7],
+  dom7: [0, 4, 7, 10],
+  maj7: [0, 4, 7, 11],
+  min7: [0, 3, 7, 10],
+}
+// Ordem de entrada: maior e menor primeiro (a diferença mais importante), depois os outros
+export const CHORD_ORDER = ['maj', 'min', 'dim', 'aug', 'sus4', 'sus2', 'dom7', 'maj7', 'min7']
+export const CHORD_START = 2
+// Tônica entre A2 e A3: o acorde soa cheio, sem ficar embolado no grave
+export const CHORD_ROOTS = { low: 45, high: 57 }
+
+export const chordNotes = (id, root) => CHORDS[id].map((i) => root + i)
+export const pickRoot = (rand = Math.random) =>
+  CHORD_ROOTS.low + Math.floor(rand() * (CHORD_ROOTS.high - CHORD_ROOTS.low + 1))

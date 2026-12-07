@@ -142,6 +142,71 @@
         "t4": "Quando ficar fácil, use Mesma altura: aí você também precisa achar a oitava certa.",
         "t5": "Treine num lugar quieto: outros sons confundem o microfone."
       }
+    },
+    "interval": {
+      "directionLabel": "Como as notas vêm",
+      "directions": {
+        "up": "Subindo",
+        "down": "Descendo",
+        "together": "Juntas",
+        "mixed": "Misturado"
+      },
+      "short": {
+        "1": "2ªm",
+        "2": "2ªM",
+        "3": "3ªm",
+        "4": "3ªM",
+        "5": "4ªJ",
+        "6": "4ªA",
+        "7": "5ªJ",
+        "8": "6ªm",
+        "9": "6ªM",
+        "10": "7ªm",
+        "11": "7ªM",
+        "12": "8ª"
+      },
+      "names": {
+        "1": "2ª menor",
+        "2": "2ª maior",
+        "3": "3ª menor",
+        "4": "3ª maior",
+        "5": "4ª justa",
+        "6": "trítono (4ª aumentada)",
+        "7": "5ª justa",
+        "8": "6ª menor",
+        "9": "6ª maior",
+        "10": "7ª menor",
+        "11": "7ª maior",
+        "12": "oitava"
+      },
+      "fret": "1 casa",
+      "frets": "{n} casas",
+      "wait": "Ouça…",
+      "ask": "Que intervalo é esse?",
+      "correct": "Isso, {item}!",
+      "wrong": "Era {item} (você disse {chosen}).",
+      "answers": "Intervalos",
+      "compare": "Comparar os dois",
+      "pickLabel": "Intervalos",
+      "presets": {
+        "basic": "3ªM, 5ªJ e 8ª",
+        "upToFifth": "Até a 5ª",
+        "all": "Todos"
+      },
+      "customHint": "Você escolheu os intervalos. Neste modo as respostas não liberam intervalos novos.",
+      "inPlay": "Intervalos em jogo: {items}",
+      "nextUp": "Próximo a entrar: {item}, quando você acertar {need} dos últimos {window}.",
+      "allIn": "Todos os intervalos já estão em jogo.",
+      "newItem": "Intervalo novo liberado: {item}",
+      "hearNew": "Ouvir o intervalo novo",
+      "keyboardHint": "Teclado: os números escolhem os botões, na ordem. Espaço ouve de novo, Enter passa para o próximo.",
+      "tips": {
+        "t1": "Cada intervalo é um número de casas no violão: a 5ª justa fica 7 casas acima, na mesma corda. Toque no violão para conferir.",
+        "t2": "Ligue cada intervalo ao começo de uma música que você conhece bem e que comece com esse salto.",
+        "t3": "Subindo é o mais fácil. Depois treine descendo, e por último juntas (as duas notas ao mesmo tempo).",
+        "t4": "Cante as duas notas antes de responder.",
+        "t5": "Errou? Aperte Comparar os dois: toca o que você respondeu e depois o certo, saindo da mesma nota."
+      }
     }
   },
   "fretboard": {

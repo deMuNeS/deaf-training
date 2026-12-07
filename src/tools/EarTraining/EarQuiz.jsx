@@ -33,6 +33,7 @@ export default function EarQuiz({
   settings,
   update,
   presets,
+  wordy = false, // nomes compridos nos botões (ex.: 3ªM): letra menor
   autoStart,
   onStart,
 }) {
@@ -182,7 +183,7 @@ export default function EarQuiz({
       <EarStage started={started} waiting={waiting} tone={tone} prompt={prompt} onPlay={() => liveRef.current.replay()} />
 
       <div
-        className="fbt__answers ear__answers"
+        className={`fbt__answers ear__answers${wordy ? ' ear__answers--words' : ''}`}
         role="group"
         aria-label={t(`ear.${prefix}.answers`)}
         style={{ '--count': items.length, '--cols': cols }}

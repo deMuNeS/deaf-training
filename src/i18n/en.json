@@ -142,6 +142,71 @@
         "t4": "When it gets easy, use Same pitch: then you also have to find the right octave.",
         "t5": "Practice somewhere quiet: other sounds confuse the microphone."
       }
+    },
+    "interval": {
+      "directionLabel": "How the notes come",
+      "directions": {
+        "up": "Up",
+        "down": "Down",
+        "together": "Together",
+        "mixed": "Mixed"
+      },
+      "short": {
+        "1": "m2",
+        "2": "M2",
+        "3": "m3",
+        "4": "M3",
+        "5": "P4",
+        "6": "TT",
+        "7": "P5",
+        "8": "m6",
+        "9": "M6",
+        "10": "m7",
+        "11": "M7",
+        "12": "P8"
+      },
+      "names": {
+        "1": "minor 2nd",
+        "2": "major 2nd",
+        "3": "minor 3rd",
+        "4": "major 3rd",
+        "5": "perfect 4th",
+        "6": "tritone",
+        "7": "perfect 5th",
+        "8": "minor 6th",
+        "9": "major 6th",
+        "10": "minor 7th",
+        "11": "major 7th",
+        "12": "octave"
+      },
+      "fret": "1 fret",
+      "frets": "{n} frets",
+      "wait": "Listen…",
+      "ask": "What interval is this?",
+      "correct": "Yes, {item}!",
+      "wrong": "The answer was {item} (you said {chosen}).",
+      "answers": "Intervals",
+      "compare": "Compare both",
+      "pickLabel": "Intervals",
+      "presets": {
+        "basic": "M3, P5 and P8",
+        "upToFifth": "Up to the 5th",
+        "all": "All"
+      },
+      "customHint": "You picked the intervals. In this mode answers don't unlock new intervals.",
+      "inPlay": "Intervals in play: {items}",
+      "nextUp": "Next to unlock: {item}, when you get {need} of the last {window} right.",
+      "allIn": "All intervals are in play.",
+      "newItem": "New interval unlocked: {item}",
+      "hearNew": "Hear the new interval",
+      "keyboardHint": "Keyboard: numbers pick the buttons, in order. Space plays again, Enter goes to the next one.",
+      "tips": {
+        "t1": "Each interval is a number of frets on the guitar: a perfect 5th is 7 frets up on the same string. Play it on the guitar to check.",
+        "t2": "Link each interval to the start of a song you know well that begins with that jump.",
+        "t3": "Going up is easiest. Then practice going down, and finally together (both notes at once).",
+        "t4": "Sing both notes before answering.",
+        "t5": "Missed one? Press Compare both: it plays your answer and then the right one, from the same note."
+      }
     }
   },
   "fretboard": {

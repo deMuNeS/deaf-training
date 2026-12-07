@@ -23,3 +23,9 @@ export function letterToPc(e) {
   if (letter.length !== 1 || !'CDEFGAB'.includes(letter)) return undefined
   return (SHARP_NAMES.indexOf(letter) + (e.shiftKey ? 1 : 0)) % 12
 }
+
+// Teclado nos outros exercícios: os números escolhem os botões na ordem em que aparecem (0 = o 10º)
+export function numberKey(e, items) {
+  const i = '1234567890'.indexOf(e.key)
+  return i >= 0 ? items[i] : undefined
+}

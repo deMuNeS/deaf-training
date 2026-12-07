@@ -250,3 +250,15 @@
     opacity: 0.35;
   }
 }
+
+/* Nomes compridos nos botões (3ªM, 5ªJ…): letra menor para caber */
+.ear__answers--words .fbt__note-name {
+  font-family: var(--font-text);
+  font-size: 1.1rem;
+}
+
+/* Grupo de opções que pode quebrar linha no celular (4 opções; sem a pílula que desliza, que não sabe quebrar linha) */
+.ear__seg-wrap {
+  flex-wrap: wrap;
+  border-radius: 1.6rem;
+}
