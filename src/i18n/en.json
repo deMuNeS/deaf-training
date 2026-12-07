@@ -223,6 +223,8 @@
     "countIn": "Get ready: {n}",
     "nowAt": "String {string}, fret {fret}",
     "loadError": "Could not load the guitar sound. Check your connection and try again.",
+    "more": "More options",
+    "moreNow": "{n} per click, {order}",
     "shortcuts": "Keyboard: Space plays along and stops · O plays the scale · ↑ ↓ change the tempo · ← → change the shape",
     "micText": "Want the site to check your notes? Turn on the microphone: in Play along, every note you play is compared with the one shown, and clean rounds raise your scales level. The sound is analyzed here on your device: nothing is recorded or sent.",
     "micOn": "Microphone on. In Play along the guide stays silent, so the microphone hears only your guitar.",

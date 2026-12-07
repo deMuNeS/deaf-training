@@ -503,47 +503,25 @@ export default function Scales() {
             </div>
           </div>
 
-          <div className="scl__row">
-            <span id="scl-per" className="scl__label">
-              {t('scales.perBeat')}
-            </span>
-            <div className="scl__seg seg" role="group" aria-labelledby="scl-per">
-              {SCALE_TOOL.perBeat.map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  className="scl__chip scl__chip--num"
-                  aria-pressed={perBeat === n}
-                  onClick={() => update({ perBeat: n })}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
+          <div className="scl__actions">
+            <button type="button" className="btn btn--ghost" onClick={() => startPlaying('listen')}>
+              <Icon name={play === 'listen' ? 'stop' : 'sound'} size={20} />
+              {play === 'listen' ? t('scales.stop') : t('scales.listen')}
+            </button>
+            <button type="button" className="btn btn--primary" onClick={() => startPlaying('along')}>
+              <Icon name={play === 'along' ? 'stop' : 'metronome'} size={20} />
+              {play === 'along' ? t('scales.stop') : t('scales.playAlong')}
+            </button>
           </div>
 
-          <div className="scl__row">
-            <span id="scl-order" className="scl__label">
-              {t('scales.order')}
-            </span>
-            <div className="scl__seg seg" role="group" aria-labelledby="scl-order">
-              {PATTERNS.map((p) => (
-                <button key={p} type="button" className="scl__chip" aria-pressed={pattern === p} onClick={() => update({ pattern: p })}>
-                  {t(`scales.${p}`)}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <label className="scl__toggle">
-            <input
-              type="checkbox"
-              checked={guide && !micOn}
-              disabled={micOn}
-              onChange={(e) => update({ guide: e.target.checked })}
-            />
-            {t('scales.guide')}
-          </label>
+          <p className="sr-only" aria-live="polite">
+            {count > 0 ? t('scales.countIn', { n: count }) : score?.last != null ? t('scales.lastPass', { pct: score.last }) : ''}
+          </p>
+          {loadError && (
+            <p className="scl__error" role="alert">
+              {t('scales.loadError')}
+            </p>
+          )}
 
           {/* Conferir com o microfone: só liga quando a pessoa pede, com a explicação antes */}
           <div className="scl__mic">
@@ -559,26 +537,59 @@ export default function Scales() {
             )}
           </div>
 
-          <div className="scl__actions">
-            <button type="button" className="btn btn--ghost" onClick={() => startPlaying('listen')}>
-              <Icon name={play === 'listen' ? 'stop' : 'sound'} size={20} />
-              {play === 'listen' ? t('scales.stop') : t('scales.listen')}
-            </button>
-            <button type="button" className="btn btn--primary" onClick={() => startPlaying('along')}>
-              <Icon name={play === 'along' ? 'stop' : 'metronome'} size={20} />
-              {play === 'along' ? t('scales.stop') : t('scales.playAlong')}
-            </button>
-          </div>
+          {/* O que quase ninguém muda no começo fica guardado aqui (já vem com valores bons) */}
+          <details className="scl__more">
+            <summary>
+              {t('scales.more')}
+              <span className="scl__more-now">
+                {t('scales.moreNow', { n: perBeat, order: t(`scales.${pattern}`).toLowerCase() })}
+              </span>
+            </summary>
+            <div className="scl__more-body">
+              <div className="scl__row">
+                <span id="scl-per" className="scl__label">
+                  {t('scales.perBeat')}
+                </span>
+                <div className="scl__seg seg" role="group" aria-labelledby="scl-per">
+                  {SCALE_TOOL.perBeat.map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      className="scl__chip scl__chip--num"
+                      aria-pressed={perBeat === n}
+                      onClick={() => update({ perBeat: n })}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-          <p className="sr-only" aria-live="polite">
-            {count > 0 ? t('scales.countIn', { n: count }) : score?.last != null ? t('scales.lastPass', { pct: score.last }) : ''}
-          </p>
+              <div className="scl__row">
+                <span id="scl-order" className="scl__label">
+                  {t('scales.order')}
+                </span>
+                <div className="scl__seg seg" role="group" aria-labelledby="scl-order">
+                  {PATTERNS.map((p) => (
+                    <button key={p} type="button" className="scl__chip" aria-pressed={pattern === p} onClick={() => update({ pattern: p })}>
+                      {t(`scales.${p}`)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <label className="scl__toggle">
+                <input
+                  type="checkbox"
+                  checked={guide && !micOn}
+                  disabled={micOn}
+                  onChange={(e) => update({ guide: e.target.checked })}
+                />
+                {t('scales.guide')}
+              </label>
+            </div>
+          </details>
           <p className="scl__hint scl__keys">{t('scales.shortcuts')}</p>
-          {loadError && (
-            <p className="scl__error" role="alert">
-              {t('scales.loadError')}
-            </p>
-          )}
         </section>
       </div>
 
