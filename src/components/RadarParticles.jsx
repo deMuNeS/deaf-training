@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { COLORS } from '../config.js'
-import { CX, CY, R, W } from './radarGeometry.js'
+import { COLORS, SKILLS } from '../config.js'
+import { angleOf, CX, CY, R, W } from './radarGeometry.js'
 import { sampleRadarPoints, TONE } from './radarPoints.js'
 
 // O radar feito de pontinhos. Cada ponto é preso à sua "casa" por uma mola:
@@ -17,6 +17,13 @@ const DRAG = 0.3 // quanto do movimento do mouse os pontos acompanham
 const SPLASH = 5 // empurrão de um clique ou toque
 const MAX_MOUSE_SPEED = 14
 const FADE_MS = 350 // cada ponto aparece em 0,35 s na entrada
+// Apontar um rótulo "toca" o eixo daquela habilidade: os pontos dele vibram como uma corda presa
+// no centro e na ponta (forma de seno), e a vibração some aos poucos
+const AXIS_NEAR = 6 // pontos a até 6 unidades da linha do eixo vibram com ele
+const PLUCK_AMP = 7 // afastamento máximo da linha (unidades do viewBox)
+const PLUCK_HZ = 7 // vibrações por segundo: devagar o bastante para o olho acompanhar
+const PLUCK_DECAY = 0.3 // segundos para a vibração cair a ~37%
+const PLUCK_MS = 1500 // depois disso a vibração é invisível
 const TONES = { [TONE.PRIMARY]: COLORS.primary, [TONE.TEXT]: COLORS.text }
 
 const clamp = (v, max) => Math.max(-max, Math.min(max, v))
@@ -30,6 +37,26 @@ export default function RadarParticles({ levels }) {
     const host = canvas.parentElement // .radar: recebe o mouse, inclusive em cima dos rótulos
     const points = sampleRadarPoints(levels).map((p) => ({ ...p, x: p.hx, y: p.hy, vx: 0, vy: 0, delay: 0 }))
     const pointer = { x: 0, y: 0, px: 0, py: 0, active: false }
+
+    // De qual eixo cada ponto faz parte (along: 0 no centro, 1 na ponta; nx/ny: direção da vibração)
+    for (const p of points) {
+      p.axis = -1
+      for (let i = 0; i < SKILLS.length; i++) {
+        const ux = Math.cos(angleOf(i))
+        const uy = Math.sin(angleOf(i))
+        const along = (p.hx - CX) * ux + (p.hy - CY) * uy
+        const across = -(p.hx - CX) * uy + (p.hy - CY) * ux
+        if (along > 0 && along < R + 4 && Math.abs(across) < AXIS_NEAR) {
+          Object.assign(p, { axis: i, along: Math.min(1, along / R), nx: -uy, ny: ux })
+        }
+      }
+    }
+    let pluck = null // { axis, at }: eixo vibrando agora
+    const pluckOffset = (now) => {
+      const t = (now - pluck.at) / 1000
+      return PLUCK_AMP * Math.sin(2 * Math.PI * PLUCK_HZ * t) * Math.exp(-t / PLUCK_DECAY)
+    }
+    const plucking = (now) => pluck !== null && now - pluck.at < PLUCK_MS
 
     let scale = 1 // px de tela por unidade do viewBox
     let dpr = 1
@@ -100,6 +127,7 @@ export default function RadarParticles({ levels }) {
       if (introAt === null) return // ainda não entrou: canvas vazio
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       let tone = -1
+      const wave = plucking(now) ? pluckOffset(now) : 0
       for (const p of points) {
         const vis = Math.min(1, (now - introAt - p.delay) / FADE_MS)
         if (vis <= 0) continue
@@ -109,9 +137,11 @@ export default function RadarParticles({ levels }) {
         }
         // Pontos em movimento brilham mais: o rastro do mouse fica visível
         const speed = Math.abs(p.vx) + Math.abs(p.vy)
-        ctx.globalAlpha = Math.min(1, p.alpha * vis + speed * 0.08)
+        // Ponto do eixo tocado: sai da linha conforme a vibração (e brilha um pouco mais)
+        const w = wave && p.axis === pluck.axis ? wave * Math.sin(Math.PI * p.along) : 0
+        ctx.globalAlpha = Math.min(1, p.alpha * vis + speed * 0.08 + Math.abs(w) * 0.12)
         const s = p.size
-        ctx.fillRect(PAD + p.x * scale - s / 2, PAD + p.y * scale - s / 2, s, s)
+        ctx.fillRect(PAD + (p.x + (w && p.nx * w)) * scale - s / 2, PAD + (p.y + (w && p.ny * w)) * scale - s / 2, s, s)
       }
     }
 
@@ -138,7 +168,7 @@ export default function RadarParticles({ levels }) {
       for (let k = 0; k < steps; k++) fastest = Math.max(fastest, step(now, mvx, mvy))
 
       // Tudo parado? Encaixa os pontos e dorme até o próximo movimento do mouse (economiza bateria)
-      if (steps && now > introEnd && fastest < 0.01) {
+      if (steps && now > introEnd && fastest < 0.01 && !plucking(now)) {
         if (!pointer.active) for (const p of points) Object.assign(p, { x: p.hx, y: p.hy, vx: 0, vy: 0 })
         draw(now)
         running = false
@@ -203,8 +233,29 @@ export default function RadarParticles({ levels }) {
     }
     const onLeave = () => {
       pointer.active = false
+      pointed = -1
       wake()
     }
+
+    // Rótulo apontado (mouse) ou focado (teclado): toca o eixo dele
+    let pointed = -1
+    const labelIndex = (target) => {
+      const label = target.closest?.('.radar__label')
+      return label ? [...host.querySelectorAll('.radar__label')].indexOf(label) : -1
+    }
+    const pluckAxis = (i) => {
+      if (i < 0 || introAt === null) return
+      pluck = { axis: i, at: performance.now() }
+      wake()
+    }
+    const onOver = (e) => {
+      const i = labelIndex(e.target)
+      if (i !== pointed) {
+        pointed = i // só toca de novo quando o mouse muda de rótulo
+        pluckAxis(i)
+      }
+    }
+    const onFocus = (e) => pluckAxis(labelIndex(e.target))
     // Clique ou toque: uma onda que empurra os pontos em volta
     const onDown = (e) => {
       if (introAt === null) return
@@ -226,6 +277,8 @@ export default function RadarParticles({ levels }) {
     host.addEventListener('pointerleave', onLeave)
     host.addEventListener('pointercancel', onLeave) // no celular, quando o dedo começa a rolar a página
     host.addEventListener('pointerdown', onDown)
+    host.addEventListener('pointerover', onOver)
+    host.addEventListener('focusin', onFocus)
 
     return () => {
       cancelAnimationFrame(frame)
@@ -236,6 +289,8 @@ export default function RadarParticles({ levels }) {
       host.removeEventListener('pointerleave', onLeave)
       host.removeEventListener('pointercancel', onLeave)
       host.removeEventListener('pointerdown', onDown)
+      host.removeEventListener('pointerover', onOver)
+      host.removeEventListener('focusin', onFocus)
     }
   }, [levels])
 

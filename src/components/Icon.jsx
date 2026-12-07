@@ -4,13 +4,13 @@ const PATHS = {
     <>
       <path d="M8.5 21 10.6 3.5h2.8L15.5 21Z" />
       <path d="M6.5 21h11" />
-      <path d="m12 16.5 3.4-8.2" />
+      <path className="icon__arm" d="m12 16.5 3.4-8.2" />
     </>
   ),
   tuner: (
     <>
       <path d="M3.5 17a8.5 8.5 0 0 1 17 0" />
-      <path d="m12 17 3.6-7.6" />
+      <path className="icon__needle" d="m12 17 3.6-7.6" />
       <path d="M12 6v1.8M5.4 9.6l1.3 1.3M18.6 9.6l-1.3 1.3" />
       <circle cx="12" cy="17" r="1.2" />
     </>
