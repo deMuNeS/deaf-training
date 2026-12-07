@@ -218,12 +218,13 @@ export default function FretboardView({
           key={string}
           ref={(el) => (pathRefs.current[string] = el)}
           d={stringPath(string)}
+          pathLength={1} // comprimento "1": a animação de entrada desenha a corda de ponta a ponta
           className={[
             'fretboard__string',
             midis[string] < 55 ? 'is-wound' : '',
             activeString === string ? 'is-active' : '',
           ].join(' ')}
-          style={{ strokeWidth: thickness(midis[string]) }}
+          style={{ strokeWidth: thickness(midis[string]), '--s': string }}
         />
       ))}
 

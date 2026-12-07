@@ -373,6 +373,12 @@
   transition: stroke 0.2s;
 }
 
+/* Corda tocada pelo botão de ouvir: brilha enquanto vibra */
+.tuner__string[data-ringing] {
+  --line-color: var(--color-primary);
+}
+
+.tuner__string[data-ringing] .tuner__line path,
 .tuner__string[data-active] .tuner__line path {
   filter: drop-shadow(0 0 5px var(--line-color));
 }

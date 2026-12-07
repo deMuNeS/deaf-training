@@ -172,6 +172,22 @@ export default function Metronome() {
     else if (clampBpm(typed) === bpm) setBpmDraft(String(bpm)) // fora do limite e já no limite: só mostra de novo
     else setBpm(typed)
   }
+  // O número desliza um pouco na direção da mudança: vem de baixo ao acelerar, de cima ao desacelerar
+  const bpmInputRef = useRef(null)
+  const lastBpm = useRef(bpm)
+  useEffect(() => {
+    const el = bpmInputRef.current
+    const dir = Math.sign(bpm - lastBpm.current)
+    lastBpm.current = bpm
+    if (!el || !dir || document.activeElement === el) return // digitando: nada de animação
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    el.getAnimations().forEach((a) => a.cancel()) // arrastando o controle: só a última vale
+    el.animate([{ transform: `translateY(${dir * 0.14}em)`, opacity: 0.35 }, { transform: 'none', opacity: 1 }], {
+      duration: 220,
+      easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+    })
+  }, [bpm])
+
   const onBpmKey = (e) => {
     if (e.key === 'Enter') e.currentTarget.blur()
     if (e.key === 'Escape') {
@@ -203,6 +219,7 @@ export default function Metronome() {
         <p className="metro__bpm">
           {/* O número grande também é um campo: clique e digite o BPM */}
           <input
+            ref={bpmInputRef}
             className="metro__bpm-value"
             type="text"
             inputMode="numeric"
@@ -230,7 +247,8 @@ export default function Metronome() {
           onClick={togglePlay}
           aria-label={playing ? t('metronome.stop') : t('metronome.play')}
         >
-          <Icon name={playing ? 'stop' : 'play'} size={34} />
+          {/* key: o ícone novo monta de novo e entra girando (ver motion.css) */}
+          <Icon key={playing ? 'stop' : 'play'} name={playing ? 'stop' : 'play'} size={34} />
         </button>
         <button type="button" className="metro__step" onClick={() => setBpm(bpm + 1)} aria-label={t('metronome.faster')}>
           <Icon name="plus" size={26} />

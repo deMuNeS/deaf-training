@@ -52,6 +52,21 @@ function wavePath(buffer, level) {
   return d
 }
 
+// A corda vibrando sozinha (depois do botão de ouvir): modo fundamental e um pouco do 2º harmônico,
+// apagando com o tempo como uma corda de verdade
+const RING_SECONDS = 2.4
+function ringPath(t, hz) {
+  const amp = ROW_H * 0.36 * Math.exp(-t / 0.7)
+  const phase = 2 * Math.PI * hz * t
+  let d = ''
+  for (let i = 0; i <= POINTS; i++) {
+    const x = i / POINTS
+    const shape = Math.sin(Math.PI * x) * Math.sin(phase) + 0.3 * Math.sin(2 * Math.PI * x) * Math.sin(2 * phase + 1)
+    d += `${i ? 'L' : 'M'}${(x * ROW_W).toFixed(1)},${(ROW_H / 2 + amp * shape).toFixed(2)} `
+  }
+  return d
+}
+
 export default function Tuner() {
   const { t } = useI18n()
   const [settings, setSettings] = useState(readSettings)
@@ -66,6 +81,7 @@ export default function Tuner() {
   const needleRef = useRef(null)
   const centsRef = useRef(null)
   const liveRef = useRef(null) // o que o loop precisa saber, sem depender de re-render
+  const ringRef = useRef(null) // corda vibrando depois do botão de ouvir: { path, row, frame }
 
   const instrument = getInstrument(settings.instrumentId)
   const isCustom = settings.tuningId === CUSTOM_TUNING
@@ -95,6 +111,7 @@ export default function Tuner() {
     return () => {
       mountedRef.current = false
       cancelAnimationFrame(loopRef.current)
+      cancelAnimationFrame(ringRef.current?.frame)
       micRef.current?.close()
       micRef.current = null
     }
@@ -169,7 +186,36 @@ export default function Tuner() {
     loopRef.current = requestAnimationFrame(frame)
   }
 
+  // Ao ouvir a nota de referência, a corda desenhada vibra junto. Com o microfone ligado não precisa:
+  // as linhas já mostram o som que ele capta.
+  function stopRing() {
+    const ring = ringRef.current
+    if (!ring) return
+    cancelAnimationFrame(ring.frame)
+    ring.path.setAttribute('d', FLAT)
+    ring.row.removeAttribute('data-ringing')
+    ringRef.current = null
+  }
+  function ringString(i) {
+    stopRing()
+    const path = pathRefs.current[i]
+    if (!path || micRef.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const ring = { path, row: path.closest('li'), frame: 0 }
+    const hz = 4 + (midis[i] - 24) / 8 // cordas graves balançam mais devagar (só para o olho)
+    const start = performance.now()
+    const frame = (now) => {
+      const t = (now - start) / 1000
+      if (t > RING_SECONDS) return stopRing()
+      path.setAttribute('d', ringPath(t, hz))
+      ring.frame = requestAnimationFrame(frame)
+    }
+    ring.row.setAttribute('data-ringing', '')
+    ring.frame = requestAnimationFrame(frame)
+    ringRef.current = ring
+  }
+
   async function startMic() {
+    stopRing()
     setMic('starting')
     try {
       const reader = await openMicrophone({ windowSize })
@@ -389,7 +435,10 @@ export default function Tuner() {
                     <button
                       type="button"
                       className="tuner__listen"
-                      onClick={() => playReference(midiToFrequency(midis[i], settings.a4), instrument.id)}
+                      onClick={() => {
+                        playReference(midiToFrequency(midis[i], settings.a4), instrument.id)
+                        ringString(i)
+                      }}
                       aria-label={t('tuner.listen', { note })}
                     >
                       <Icon name="sound" size={20} />

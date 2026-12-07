@@ -322,3 +322,46 @@ html:not(.is-ready) .app *::after {
     transform: translateY(-4px) scale(1.12);
   }
 }
+
+/* ---------- Ferramentas ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* Metrônomo: play e stop trocam girando */
+  .metro__play svg {
+    animation: icon-swap 0.3s var(--ease-out);
+  }
+
+  /* Afinador: chegou na afinação, a nota dá um brilho rápido (uma vez a cada chegada) */
+  .tuner__display[data-status='inTune'] .tuner__target {
+    animation: in-tune 0.6s var(--ease-out);
+  }
+}
+@keyframes icon-swap {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+}
+@keyframes in-tune {
+  35% {
+    transform: scale(1.08);
+    text-shadow: 0 0 28px var(--color-primary);
+  }
+}
+
+/* Braço: ao aparecer, cada corda se estende da pestana até o fim, uma depois da outra */
+@media (prefers-reduced-motion: no-preference) {
+  .fretboard__string {
+    animation: string-draw 0.7s var(--ease-out) backwards;
+    animation-delay: calc(var(--s, 0) * 70ms + 120ms);
+  }
+}
+@keyframes string-draw {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
