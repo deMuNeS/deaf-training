@@ -214,6 +214,22 @@
   transition: background-color 0.2s;
 }
 
+/* Celular: os 6 compassos cabem numa linha só (e, se a tela for ainda menor, quebram linha em vez de vazar) */
+@media (max-width: 479px) {
+  .metro__meters {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.2rem;
+    max-width: 100%;
+    border-radius: 1.6rem;
+  }
+
+  .metro__chip {
+    min-width: 2.75rem;
+    padding: 0 0.55rem;
+  }
+}
+
 .metro__chip[aria-pressed='true'] {
   background: var(--color-primary);
   color: var(--color-on-primary);
