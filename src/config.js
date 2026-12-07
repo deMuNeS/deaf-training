@@ -140,6 +140,9 @@ export const CHORD_TOOL = {
   patterns: ['whole', 'quarters', 'pop', 'eighths'], // ritmos de batida (audio/chordPlayer.js)
   voicings: ['open', 'near', 'E', 'A'], // como escolher o desenho de cada acorde da progressão
   maxSteps: 16, // acordes numa progressão montada à mão
+  choices: 4, // opções no "que acorde é esse?"
+  changeSeconds: [30, 60], // duração das trocas
+  changeGetReady: 3, // contagem antes de começar as trocas
   defaults: {
     section: 'dictionary',
     root: 0,
@@ -161,6 +164,11 @@ export const CHORD_TOOL = {
       clicks: true,
       guide: true, // o violão toca junto
       ghost: true, // mostra o próximo acorde apagado no braço
+    },
+    practice: {
+      exercise: 'quiz', // 'quiz' (que acorde é esse?) | 'changes' (trocas de 1 minuto)
+      quiz: { types: ['maj', 'min', 'dom7'], shapes: 'open', sound: true },
+      changes: { a: [9, 'min'], b: [4, 'maj'], seconds: 60 }, // [tônica, tipo] de cada acorde
     },
   },
 }

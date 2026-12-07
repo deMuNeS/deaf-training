@@ -167,3 +167,21 @@ describe('desenhos da progressão', () => {
     expect(voicings.map((v) => v.shape)).toEqual(['open', 'open', 'open', 'open'])
   })
 })
+
+describe('treino', () => {
+  it('opções: a resposta e mais 3, sem repetir', async () => {
+    const { chordChoices } = await import('./chords.js')
+    const answer = { root: 9, type: 'min' }
+    const choices = chordChoices(answer, ['maj', 'min', 'dom7'], 4)
+    expect(choices).toHaveLength(4)
+    expect(choices).toContainEqual(answer)
+    expect(new Set(choices.map((c) => `${c.root}-${c.type}`)).size).toBe(4)
+  })
+
+  it('só abertos: os acordes abertos clássicos estão no sorteio', async () => {
+    const { quizPool } = await import('./chords.js')
+    const pool = quizPool(['maj', 'min'], 'open').map((c) => `${c.root}-${c.type}`)
+    for (const key of ['0-maj', '2-maj', '4-maj', '7-maj', '9-maj', '9-min', '4-min', '2-min']) expect(pool).toContain(key)
+    expect(pool).not.toContain('1-maj') // C♯ não tem acorde aberto
+  })
+})

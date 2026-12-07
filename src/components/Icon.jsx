@@ -38,14 +38,6 @@ const PATHS = {
       <circle cx="18" cy="12" r="1.5" />
     </>
   ),
-  progressions: (
-    <>
-      <path d="m5.8 15.6 4.9-7.4M13.3 8.4l4.2 5.4" />
-      <circle cx="4.8" cy="17.2" r="1.9" />
-      <circle cx="12" cy="6.6" r="1.9" />
-      <circle cx="19" cy="15.4" r="1.9" />
-    </>
-  ),
   theory: (
     <>
       <path d="M9 17.5V5.5l10-2v12" />

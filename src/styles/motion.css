@@ -389,21 +389,6 @@ html:not(.is-ready) .app *::after {
     animation-delay: 1.9s;
   }
 
-  /* Progressões: os três acordes acendem em sequência (I, IV, V) e repetem uma vez */
-  .placeholder--progressions .placeholder__icon circle {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation:
-      icon-draw 1.1s var(--ease-out) 0.35s backwards,
-      chord-hit 1.35s ease-out 1.5s 2;
-  }
-  .placeholder--progressions .placeholder__icon circle:nth-of-type(2) {
-    animation-delay: 0.35s, 1.95s;
-  }
-  .placeholder--progressions .placeholder__icon circle:nth-of-type(3) {
-    animation-delay: 0.35s, 2.4s;
-  }
-
   /* Teoria musical: a nota pula no tempo, quatro vezes */
   .placeholder--theory .placeholder__icon svg {
     transform-origin: 50% 85%;
@@ -429,16 +414,6 @@ html:not(.is-ready) .app *::after {
   to {
     opacity: 0;
     scale: 1.7;
-  }
-}
-@keyframes chord-hit {
-  12% {
-    transform: scale(1.5);
-    fill: currentColor;
-  }
-  35% {
-    transform: none;
-    fill: transparent;
   }
 }
 @keyframes note-bounce {

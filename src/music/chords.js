@@ -311,3 +311,46 @@ export function progressionVoicings(chords, preference = 'open') {
     return voicing
   })
 }
+
+// ---------- Treino ----------
+// Opções do "que acorde é esse?": a resposta e outras parecidas (mesma tônica com outro tipo, mesmo tipo
+// com outra tônica). Nunca a mesma tônica a 3 casas num diminuto com sétima (seria o mesmo acorde).
+export function chordChoices(answer, types, count = 4, rand = Math.random) {
+  const shuffle = (list) => {
+    const out = [...list]
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1))
+      ;[out[i], out[j]] = [out[j], out[i]]
+    }
+    return out
+  }
+  const sameRoot = types.filter((type) => type !== answer.type).map((type) => ({ root: answer.root, type }))
+  const sameType = [-2, -1, 1, 2, 5, 7].map((d) => ({ root: (answer.root + d + 12) % 12, type: answer.type }))
+  // Metade de cada lado, quando der: assim a pessoa precisa olhar a tônica e o desenho
+  const picked = [...shuffle(sameRoot).slice(0, Math.ceil((count - 1) / 2)), ...shuffle(sameType)]
+  const seen = new Set([`${answer.root}-${answer.type}`])
+  const others = []
+  for (const c of [...picked, ...shuffle(sameRoot)]) {
+    const key = `${c.root}-${c.type}`
+    if (others.length < count - 1 && !seen.has(key)) {
+      seen.add(key)
+      others.push(c)
+    }
+  }
+  return shuffle([answer, ...others])
+}
+
+// Os acordes que o "que acorde é esse?" pode mostrar: cada tônica de cada tipo escolhido que tenha
+// um desenho do jeito pedido ('open' = só abertos, 'movable' = só com pestana/móveis, 'all' = todos)
+export function quizPool(types, shapes = 'open') {
+  const pool = []
+  for (const type of types) {
+    for (let root = 0; root < 12; root++) {
+      const voicings = chordVoicings(root, type).filter((v) =>
+        shapes === 'open' ? v.shape === 'open' : shapes === 'movable' ? v.shape !== 'open' : true,
+      )
+      if (voicings.length) pool.push({ root, type, voicings })
+    }
+  }
+  return pool
+}

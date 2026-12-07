@@ -254,3 +254,252 @@
     font-size: 1.15rem;
   }
 }
+
+/* ---------- Treino ---------- */
+.chq__types {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.chq__group {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.chq__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.chq__chip {
+  justify-content: center;
+  min-width: 3.25rem;
+  border: 1px solid var(--color-border);
+  font-weight: 700;
+}
+
+.chq__start {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  padding-block: 1.5rem;
+}
+
+.chq__prompt {
+  text-align: center;
+}
+
+.chq__prompt[data-tone='correct'] {
+  color: var(--color-success);
+}
+
+.chq__prompt[data-tone='wrong'] {
+  color: var(--color-danger);
+}
+
+/* As 4 respostas: cifra grande e o nome por extenso embaixo */
+.chq__choices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+  width: 100%;
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+.chq__choice {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  min-height: 4.5rem;
+  padding: 0.6rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--color-surface) 40%, transparent);
+  color: var(--color-text);
+}
+
+@media (hover: hover) {
+  .chq__choice:not(:disabled):hover {
+    border-color: var(--color-primary);
+  }
+}
+
+.chq__choice:disabled {
+  cursor: default;
+}
+
+.chq__choice[data-state='right'] {
+  border-color: var(--color-success);
+  background: color-mix(in srgb, var(--color-success) 24%, transparent);
+}
+
+.chq__choice[data-state='wrong'] {
+  border-color: var(--color-danger);
+  background: color-mix(in srgb, var(--color-danger) 22%, transparent);
+}
+
+.chq__choice-name {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.chq__actions,
+.chq__stats,
+.chq__keys {
+  justify-content: center;
+  text-align: center;
+}
+
+/* Trocas: os dois acordes, o tempo e a contagem */
+.chc__pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.8rem 1.2rem;
+}
+
+.chc__chord {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.chc__chord legend {
+  margin-bottom: 0.35rem;
+  padding: 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.chc__presets {
+  justify-content: start;
+}
+
+.chc__presets span {
+  color: var(--color-text-muted);
+}
+
+.chc__stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem 2.5rem;
+}
+
+.chc__clock {
+  display: grid;
+  justify-items: center;
+}
+
+.chc__big {
+  font-family: var(--font-title);
+  font-size: clamp(2.75rem, 7vw, 4rem);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.chc__unit {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.chc__now {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+}
+
+.chc__actions {
+  justify-content: center;
+}
+
+/* O botão de contar fica grande: é apertado sem olhar */
+.chc__tap {
+  min-width: min(100%, 16rem);
+  min-height: 3.75rem;
+  font-size: 1.15rem;
+}
+
+.chc__result {
+  color: var(--color-text-muted);
+  font-weight: 600;
+  text-align: center;
+}
+
+.chc__result[data-tone='correct'] {
+  color: var(--color-success);
+}
+
+@media (max-width: 599px) {
+  .chq__choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .chc__stage {
+    gap: 0.75rem 1.5rem;
+  }
+}
+
+/* Botões do treino: do tamanho do texto, no centro */
+.chq__actions,
+.chc__actions {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.chq__actions .btn,
+.chc__actions .btn {
+  flex: none;
+}
+
+/* Campos dos dois acordes das trocas: o mesmo visual dos campos da página */
+.chc__chord select {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-surface) 45%, transparent);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chc__chord select :is(option, optgroup) {
+  background: var(--color-bg);
+}
+
+.chc__chord:disabled select {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Os campos dos acordes encolhem no celular (o fieldset não encolhe sozinho) */
+.chc__chord {
+  min-inline-size: 0;
+  max-width: 100%;
+}
+
+.chc__chord select:last-of-type {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+@media (max-width: 599px) {
+  .chd__sections .fbt__chip {
+    padding-inline: 0.75rem;
+  }
+
+  .chc__chord {
+    width: 100%;
+  }
+}

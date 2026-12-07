@@ -2,12 +2,13 @@ import { SKILLS, STORAGE_KEYS } from '../config.js'
 import { fretboardLevel } from './fretboardProgress.js'
 import { scalesLevel } from './scalesProgress.js'
 import { earLevel } from './earProgress.js'
+import { chordsLevel } from './chordsProgress.js'
 
 // Nível de cada habilidade, de 0 (começando) a 1 (dominada), salvo só no aparelho (localStorage).
 // Cada exercício grava o próprio nível com writeSkillLevel; o radar da página inicial lê com readSkillLevels.
 // Algumas habilidades calculam o nível na hora (LIVE), porque a memória enfraquece com o tempo.
 
-const LIVE = { fretboard: fretboardLevel, scales: scalesLevel, ear: earLevel }
+const LIVE = { fretboard: fretboardLevel, scales: scalesLevel, ear: earLevel, chords: chordsLevel }
 
 const clamp01 = (value) => Math.min(1, Math.max(0, value))
 

@@ -728,6 +728,52 @@
         "t4": "If one change gets stuck, practice only that one: build your own progression with those two chords.",
         "t5": "Change the key: the progression stays the same (the same degrees), it just moves on the neck."
       }
+    },
+    "practice": {
+      "exercise": "Exercise",
+      "exercises": {
+        "quiz": "Name that chord",
+        "changes": "One-minute changes"
+      },
+      "about": {
+        "quiz": "The neck shows a shape and you pick the chord's name. The ones you miss most come up more.",
+        "changes": "Pick two chords and switch between them as many times as you can. Your record is saved."
+      },
+      "quizSetup": "Which chords",
+      "quizNow": "{n} types, {shapes}",
+      "typesHint": "Tap the types to turn them on or off (at least one).",
+      "shapesLabel": "Shapes",
+      "shapes": {
+        "open": "Open",
+        "movable": "Barre and movable",
+        "all": "All"
+      },
+      "sound": "Play the chord's sound with each question",
+      "emptyPool": "There are no shapes like that for these types. Turn on more types or choose All in Shapes.",
+      "start": "Start",
+      "poolSize": "{n} chords in the draw.",
+      "boardAsk": "A chord shape on the guitar fretboard",
+      "ask": "Which chord is this?",
+      "right": "Yes! {chord}.",
+      "wrong": "It was {chord}. Look at the notes on the neck.",
+      "next": "Next",
+      "stats": "Correct: {right} of {total}.",
+      "streak": "{n} in a row!",
+      "quizKeys": "Shortcuts: 1 to 4 pick the answer, Enter or Space goes to the next one.",
+      "chordN": "Chord {n}",
+      "time": "Time",
+      "seconds": "{n} s",
+      "suggestions": "Suggestions:",
+      "pairLabel": "{a} and {b}",
+      "secondsLeft": "seconds",
+      "changes": "changes",
+      "tap": "Changed",
+      "again": "Again",
+      "result": "{count} changes in {seconds} s: {perMinute} per minute. Your record is {best}.",
+      "record": "New record! {count} changes in {seconds} s: {perMinute} per minute.",
+      "best": "Your record for this pair: {best} changes per minute.",
+      "noBest": "No record for this pair yet.",
+      "changesHint": "Strum once on each chord and press Changed (or Space) on every change. Only count changes that sound clean: speed comes later. 30 per minute is already very good; 60 is one per second."
     }
   }
 }

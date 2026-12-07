@@ -728,6 +728,52 @@
         "t4": "Se uma troca trava, treine só ela: monte a sua progressão com esses dois acordes.",
         "t5": "Troque de tom: a progressão continua a mesma (os mesmos graus), só muda de lugar no braço."
       }
+    },
+    "practice": {
+      "exercise": "Exercício",
+      "exercises": {
+        "quiz": "Que acorde é esse?",
+        "changes": "Trocas de 1 minuto"
+      },
+      "about": {
+        "quiz": "O braço mostra um desenho e você escolhe o nome do acorde. Os que você mais erra aparecem mais.",
+        "changes": "Escolha dois acordes e troque de um para o outro o máximo de vezes que conseguir. Seu recorde fica salvo."
+      },
+      "quizSetup": "Quais acordes",
+      "quizNow": "{n} tipos, {shapes}",
+      "typesHint": "Toque nos tipos para ligar ou desligar (pelo menos um).",
+      "shapesLabel": "Desenhos",
+      "shapes": {
+        "open": "Abertos",
+        "movable": "Com pestana e móveis",
+        "all": "Todos"
+      },
+      "sound": "Tocar o som do acorde a cada pergunta",
+      "emptyPool": "Não há desenhos assim para esses tipos. Ligue mais tipos ou escolha Todos em Desenhos.",
+      "start": "Começar",
+      "poolSize": "{n} acordes no sorteio.",
+      "boardAsk": "Um desenho de acorde no braço do violão",
+      "ask": "Que acorde é esse?",
+      "right": "Isso! {chord}.",
+      "wrong": "Era {chord}. Veja as notas no braço.",
+      "next": "Próximo",
+      "stats": "Acertos: {right} de {total}.",
+      "streak": "{n} seguidos!",
+      "quizKeys": "Atalhos: 1 a 4 escolhem a resposta, Enter ou Espaço vai para o próximo.",
+      "chordN": "Acorde {n}",
+      "time": "Tempo",
+      "seconds": "{n} s",
+      "suggestions": "Sugestões:",
+      "pairLabel": "{a} e {b}",
+      "secondsLeft": "segundos",
+      "changes": "trocas",
+      "tap": "Troquei",
+      "again": "De novo",
+      "result": "{count} trocas em {seconds} s: {perMinute} por minuto. Seu recorde é {best}.",
+      "record": "Novo recorde! {count} trocas em {seconds} s: {perMinute} por minuto.",
+      "best": "Seu recorde neste par: {best} trocas por minuto.",
+      "noBest": "Ainda sem recorde neste par.",
+      "changesHint": "Toque uma batida em cada acorde e aperte Troquei (ou Espaço) a cada troca. Só conta a troca que soou limpa: velocidade vem depois. 30 por minuto já é muito bom; 60 é uma por segundo."
     }
   }
 }

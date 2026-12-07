@@ -3,12 +3,13 @@ import { CHORD_TOOL, STORAGE_KEYS } from '../../config.js'
 import { useI18n } from '../../i18n/I18nContext.jsx'
 import { CHORD_TYPES, PROGRESSIONS } from '../../music/chords.js'
 import ChordDictionary from './ChordDictionary.jsx'
+import ChordPractice from './ChordPractice.jsx'
 import ChordProgressions from './ChordProgressions.jsx'
 
 // Acordes: dicionário (desenhos no braço), progressões (campo harmônico e tocar junto) e treino.
 // As opções ficam salvas no aparelho.
 
-const SECTIONS = { dictionary: ChordDictionary, progressions: ChordProgressions }
+const SECTIONS = { dictionary: ChordDictionary, progressions: ChordProgressions, practice: ChordPractice }
 
 function readSettings() {
   let saved = {}
@@ -29,6 +30,7 @@ function readSettings() {
     labels: ['notes', 'degrees', 'fingers'].includes(s.labels) ? s.labels : d.labels,
     leftHanded: Boolean(s.leftHanded),
     prog: readProg(s.prog),
+    practice: readPractice(s.practice),
   }
 }
 
@@ -50,6 +52,30 @@ function readProg(saved) {
     clicks: p.clicks !== false,
     guide: p.guide !== false,
     ghost: p.ghost !== false,
+  }
+}
+
+// Opções do treino
+function readPractice(saved) {
+  const d = CHORD_TOOL.defaults.practice
+  const p = saved && typeof saved === 'object' ? saved : {}
+  const q = { ...d.quiz, ...p.quiz }
+  const c = { ...d.changes, ...p.changes }
+  const chord = (x, fallback) =>
+    Array.isArray(x) && Number.isInteger(x[0]) && x[0] >= 0 && x[0] < 12 && x[1] in CHORD_TYPES ? x : fallback
+  const types = Array.isArray(q.types) ? q.types.filter((t) => t in CHORD_TYPES) : []
+  return {
+    exercise: p.exercise === 'changes' ? 'changes' : 'quiz',
+    quiz: {
+      types: types.length ? types : d.quiz.types,
+      shapes: ['open', 'movable', 'all'].includes(q.shapes) ? q.shapes : d.quiz.shapes,
+      sound: q.sound !== false,
+    },
+    changes: {
+      a: chord(c.a, d.changes.a),
+      b: chord(c.b, d.changes.b),
+      seconds: CHORD_TOOL.changeSeconds.includes(c.seconds) ? c.seconds : d.changes.seconds,
+    },
   }
 }
 
