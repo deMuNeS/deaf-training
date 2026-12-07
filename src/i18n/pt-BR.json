@@ -270,7 +270,30 @@
         "screen": "Na tela"
       },
       "lengthLabel": "Notas",
-      "hint": "Frases em Dó maior que sempre começam no Dó.",
+      "fewer": "Menos notas",
+      "more": "Mais notas",
+      "moreOptions": "Tom e mais opções",
+      "random": "Aleatório",
+      "randomKey": "tom aleatório a cada frase",
+      "keyNow": "Tom desta frase: {key}",
+      "motionLabel": "Movimento",
+      "motions": {
+        "steps": "Notas vizinhas",
+        "leaps": "Com saltos"
+      },
+      "startLabel": "Primeira nota",
+      "starts": {
+        "tonic": "A tônica",
+        "any": "Qualquer uma"
+      },
+      "speedLabel": "Velocidade",
+      "speeds": {
+        "slow": "Devagar",
+        "normal": "Normal",
+        "fast": "Rápido"
+      },
+      "startTonicHint": "A frase começa na tônica do tom (em Dó maior, o Dó).",
+      "startAnyHint": "A tônica toca antes, sozinha, para você ouvir o tom. Depois vem a frase, que pode começar em qualquer nota.",
       "micText": "Neste exercício o site toca uma frase curta e você repete no violão. O microfone confere nota por nota. O som é analisado aqui no seu aparelho: nada é gravado nem enviado. Sem violão por perto? Escolha Na tela.",
       "wait": "Ouça a frase…",
       "askGuitar": "Agora toque a frase no violão.",
@@ -280,12 +303,12 @@
       "slots": "Notas da frase",
       "retry": "Tentar de novo",
       "keyboardGuitar": "Teclado: Espaço ouve de novo, Enter passa para a próxima frase.",
-      "keyboardScreen": "Teclado: as letras de A a G respondem. Espaço ouve de novo, Enter passa para a próxima frase.",
+      "keyboardScreen": "Teclado: as letras de A a G respondem; com Shift, sustenido. Espaço ouve de novo, Enter passa para a próxima frase.",
       "tips": {
         "t1": "Cante a frase antes de tocar: se você consegue cantar, consegue achar no violão.",
-        "t2": "A primeira nota é sempre o Dó: comece por ele (3ª casa da 5ª corda) e procure as outras perto.",
+        "t2": "Comece pela tônica do tom (em Dó maior, 3ª casa da 5ª corda) e procure as outras notas perto dela.",
         "t3": "Preste atenção se cada nota sobe ou desce e se o salto é pequeno ou grande.",
-        "t4": "Comece com 2 ou 3 notas e aumente quando estiver acertando quase sempre."
+        "t4": "Comece com 2 ou 3 notas vizinhas e devagar. Quando acertar quase sempre, aumente as notas, depois os saltos e a velocidade, e por último o tom aleatório."
       }
     }
   },

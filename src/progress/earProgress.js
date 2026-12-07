@@ -1,5 +1,5 @@
 import { STORAGE_KEYS } from '../config.js'
-import { canUnlock, CHORD_ORDER, INTERVALS, MELODY_LENGTHS, START_COUNT } from '../music/ear.js'
+import { canUnlock, CHORD_ORDER, INTERVALS, START_COUNT } from '../music/ear.js'
 import { averageMastery, itemMastery, reviewItem } from './mastery.js'
 
 // Progresso do treino de ouvido, salvo só no aparelho:
@@ -18,7 +18,7 @@ const LEVEL_PARTS = [
   { tracks: ['find'], items: PCS }, // ache no violão
   { tracks: ['interval'], items: INTERVALS },
   { tracks: ['chord'], items: CHORD_ORDER },
-  { tracks: ['melody'], items: MELODY_LENGTHS }, // repita a melodia: cada tamanho de frase
+  { tracks: ['melody'], items: [2, 3, 4, 5] }, // repita a melodia: frases de até 5 notas já enchem o nível
 ]
 
 export function readEarProgress() {

@@ -270,7 +270,30 @@
         "screen": "On screen"
       },
       "lengthLabel": "Notes",
-      "hint": "Phrases in C major that always start on C.",
+      "fewer": "Fewer notes",
+      "more": "More notes",
+      "moreOptions": "Key and more options",
+      "random": "Random",
+      "randomKey": "random key for each phrase",
+      "keyNow": "Key of this phrase: {key}",
+      "motionLabel": "Movement",
+      "motions": {
+        "steps": "Neighbor notes",
+        "leaps": "With leaps"
+      },
+      "startLabel": "First note",
+      "starts": {
+        "tonic": "The tonic",
+        "any": "Any note"
+      },
+      "speedLabel": "Speed",
+      "speeds": {
+        "slow": "Slow",
+        "normal": "Normal",
+        "fast": "Fast"
+      },
+      "startTonicHint": "The phrase starts on the tonic of the key (in C major, on C).",
+      "startAnyHint": "The tonic plays first, on its own, so you hear the key. Then comes the phrase, which can start on any note.",
       "micText": "In this exercise the site plays a short phrase and you play it back on the guitar. The microphone checks each note. Sound is analyzed right here on your device: nothing is recorded or sent. No guitar nearby? Choose On screen.",
       "wait": "Listen to the phrase…",
       "askGuitar": "Now play the phrase on the guitar.",
@@ -280,12 +303,12 @@
       "slots": "Notes of the phrase",
       "retry": "Try again",
       "keyboardGuitar": "Keyboard: Space plays again, Enter goes to the next phrase.",
-      "keyboardScreen": "Keyboard: letters A to G answer. Space plays again, Enter goes to the next phrase.",
+      "keyboardScreen": "Keyboard: letters A to G answer, add Shift for sharp. Space plays again, Enter goes to the next phrase.",
       "tips": {
         "t1": "Sing the phrase before playing: if you can sing it, you can find it on the guitar.",
-        "t2": "The first note is always C: start there (3rd fret of the 5th string) and look for the others nearby.",
+        "t2": "Start from the tonic of the key (in C major, 3rd fret of the 5th string) and look for the other notes near it.",
         "t3": "Notice whether each note goes up or down, and whether the jump is small or big.",
-        "t4": "Start with 2 or 3 notes and add more when you get it right almost every time."
+        "t4": "Start with 2 or 3 neighbor notes, slowly. When you get it right almost every time, add notes, then leaps and speed, and finally the random key."
       }
     }
   },

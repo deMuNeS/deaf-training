@@ -6,25 +6,37 @@ import { EAR_TOOL } from '../../config.js'
 import useMicNote from '../../hooks/useMicNote.js'
 import useNoteOnsets from '../../hooks/useNoteOnsets.js'
 import { useI18n } from '../../i18n/I18nContext.jsx'
-import { makeMelody, MELODY_LENGTHS, MELODY_SCALE } from '../../music/ear.js'
+import { makeMelody, MELODY_LENGTHS, MELODY_MOTIONS, melodyTonic } from '../../music/ear.js'
+import { SCALE_GROUPS, scalePitchClasses, spellScale } from '../../music/scales.js'
 import { readEarProgress, recordAnswer, saveEarProgress } from '../../progress/earProgress.js'
 import { IDLE_MS } from '../../progress/mastery.js'
 import { letterToPc, noteName } from './noteNames.js'
 import { EarStage, MicBlock } from './parts.jsx'
 
-// "Repita a melodia": o violão toca uma frase curta (sempre começando no Dó) e a pessoa repete,
+// "Repita a melodia": o violão toca uma frase curta e a pessoa repete,
 // no violão (o microfone confere nota por nota) ou nos botões da tela.
+// Opções: tamanho, tom (ou um tom diferente a cada frase), escala, saltos, primeira nota e velocidade.
 // A frase inteira certa conta como acerto; o nível usa o tamanho da frase como item.
 const TRACK = 'melody'
-const GAP = 0.65 // segundos de uma nota para a outra
+const SPEEDS = { slow: 0.9, normal: 0.65, fast: 0.45 } // segundos de uma nota para a outra
 const LAST = 1.4 // quanto a última nota soa
 const LISTEN_AFTER_MS = 250
+const ROOTS = Array.from({ length: 12 }, (_, pc) => pc)
+const pretty = (name) => name.replace(/#/g, '♯').replace(/^([A-G])(b+)$/, (_, letter, flats) => letter + '♭'.repeat(flats.length))
+const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1)
+
+// Nome de cada nota com a grafia do tom (em Fá maior é B♭, não A♯); nota fora da escala: nome comum
+function namesFor(root, scale) {
+  const pcs = scalePitchClasses(root, scale)
+  const names = spellScale(root, scale)
+  return (pc) => (pcs.includes(pc) ? pretty(names[pcs.indexOf(pc)]) : noteName(pc))
+}
 
 export default function MelodyEcho({ settings, update }) {
   const { t } = useI18n()
   const { mic, start: startMic, stop: stopMic, noteRef } = useMicNote()
   const [progress, setProgress] = useState(readEarProgress)
-  const [melody, setMelody] = useState(null) // as notas (MIDI)
+  const [melody, setMelody] = useState(null) // { notes (MIDI), root, scale, withRef }
   const [played, setPlayed] = useState([]) // o que a pessoa já respondeu (classes de nota)
   const [listening, setListening] = useState(false) // já pode responder
   const [result, setResult] = useState(null) // { correct }
@@ -34,9 +46,13 @@ export default function MelodyEcho({ settings, update }) {
   const timersRef = useRef([])
   const liveRef = useRef({})
 
-  const guitar = settings.input === 'guitar'
+  const { input, length, root, scale, motion, start, speed } = settings
+  const guitar = input === 'guitar'
   const micOn = mic === 'on'
   const canPlay = !guitar || micOn
+  // O tom e a escala da frase atual (ou os escolhidos, antes da primeira frase)
+  const key = melody ?? { root: root === 'random' ? 0 : root, scale }
+  const nameOf = namesFor(key.root, key.scale)
 
   const clearTimers = () => {
     timersRef.current.forEach(clearTimeout)
@@ -55,7 +71,9 @@ export default function MelodyEcho({ settings, update }) {
   async function play(m) {
     clearTimers()
     setListening(false)
-    const at = await playNotes(m, { gap: GAP, length: LAST })
+    // Começando em qualquer nota, a tônica toca antes (com um silêncio) para o ouvido saber o tom
+    const sequence = m.withRef ? [melodyTonic(m.root), [], ...m.notes] : m.notes
+    const at = await playNotes(sequence, { gap: SPEEDS[speed] ?? SPEEDS.normal, length: LAST })
     if (liveRef.current.melody !== m) return
     if (at === null) return setLoadError(true)
     setLoadError(false)
@@ -67,8 +85,13 @@ export default function MelodyEcho({ settings, update }) {
     }, Math.max(0, readyAt - performance.now()))
   }
 
+  function newPhrase() {
+    const r = root === 'random' ? Math.floor(Math.random() * 12) : root
+    return { root: r, scale, withRef: start === 'any', notes: makeMelody(length, { root: r, scale, motion, start }) }
+  }
+
   // Frase nova (ou a mesma de novo, para tentar outra vez)
-  function ask(m = makeMelody(settings.length)) {
+  function ask(m = newPhrase()) {
     liveRef.current.melody = m
     setMelody(m)
     setPlayed([])
@@ -82,7 +105,7 @@ export default function MelodyEcho({ settings, update }) {
     const ms = Math.max(0, performance.now() - readyAtRef.current)
     const { progress: next } = recordAnswer(progress, {
       track: TRACK,
-      item: melody.length,
+      item: melody.notes.length,
       correct,
       ms,
       now: Date.now(),
@@ -105,8 +128,8 @@ export default function MelodyEcho({ settings, update }) {
     if (!melody || !listening || result) return
     const i = played.length
     setPlayed([...played, pc])
-    if (pc !== melody[i] % 12) finish(false)
-    else if (i + 1 === melody.length) finish(true)
+    if (pc !== melody.notes[i] % 12) finish(false)
+    else if (i + 1 === melody.notes.length) finish(true)
   }
 
   // Microfone: cada nota nova conta como uma nota tocada. Compara só o nome da nota:
@@ -144,42 +167,116 @@ export default function MelodyEcho({ settings, update }) {
 
   // ---------- Textos ----------
   const started = melody !== null
+  const keyName = (r, s) => t('scales.title', { root: nameOfRoot(r, s), scale: t(`scales.names.${s}`) })
   let prompt = t('ear.startPrompt')
   if (result?.correct) prompt = t('ear.melody.correct')
   else if (result) {
     const i = played.length - 1
-    prompt = t('ear.melody.wrong', { n: i + 1, item: noteName(melody[i] % 12), chosen: noteName(played[i]) })
+    prompt = t('ear.melody.wrong', { n: i + 1, item: nameOf(melody.notes[i] % 12), chosen: nameOf(played[i]) })
   } else if (started) prompt = listening ? t(guitar ? 'ear.melody.askGuitar' : 'ear.melody.askScreen') : t('ear.melody.wait')
   const tone = !result ? 'ask' : result.correct ? 'correct' : 'wrong'
+  const keyNow = root === 'random' ? t('ear.melody.randomKey') : keyName(root, scale)
+  const keyPlaying = started && root === 'random' ? keyName(melody.root, melody.scale) : null
+
+  const seg = (field, values, labelKey) => (
+    <div className="scl__seg seg" role="group" aria-label={t(`ear.melody.${labelKey}`)}>
+      {values.map((v) => (
+        <button key={v} type="button" className="scl__chip" aria-pressed={settings[field] === v} onClick={() => update({ [field]: v })}>
+          {t(`ear.melody.${field}s.${v}`)}
+        </button>
+      ))}
+    </div>
+  )
 
   return (
     <>
       <div className="ear__setup">
         <div className="ear__setup-row">
           <div className="fbt__modes seg" role="group" aria-label={t('ear.melody.inputLabel')}>
-            {['guitar', 'screen'].map((input) => (
-              <button
-                key={input}
-                type="button"
-                className="fbt__chip"
-                aria-pressed={settings.input === input}
-                onClick={() => update({ input })}
-              >
-                <Icon name={input === 'guitar' ? 'mic' : 'fretboard'} size={18} />
-                {t(`ear.melody.inputs.${input}`)}
+            {['guitar', 'screen'].map((i) => (
+              <button key={i} type="button" className="fbt__chip" aria-pressed={input === i} onClick={() => update({ input: i })}>
+                <Icon name={i === 'guitar' ? 'mic' : 'fretboard'} size={18} />
+                {t(`ear.melody.inputs.${i}`)}
               </button>
             ))}
           </div>
-          <div className="fbt__range seg" role="group" aria-label={t('ear.melody.lengthLabel')}>
+          {/* Tamanho da frase: menos e mais */}
+          <div className="fbt__range ear__stepper" role="group" aria-label={t('ear.melody.lengthLabel')}>
             <span aria-hidden="true">{t('ear.melody.lengthLabel')}</span>
-            {MELODY_LENGTHS.map((n) => (
-              <button key={n} type="button" className="fbt__chip" aria-pressed={settings.length === n} onClick={() => update({ length: n })}>
-                {n}
-              </button>
-            ))}
+            <button
+              type="button"
+              className="fbt__chip"
+              aria-label={t('ear.melody.fewer')}
+              disabled={length <= MELODY_LENGTHS[0]}
+              onClick={() => update({ length: length - 1 })}
+            >
+              <Icon name="minus" size={18} />
+            </button>
+            <output aria-live="polite">{length}</output>
+            <button
+              type="button"
+              className="fbt__chip"
+              aria-label={t('ear.melody.more')}
+              disabled={length >= MELODY_LENGTHS[MELODY_LENGTHS.length - 1]}
+              onClick={() => update({ length: length + 1 })}
+            >
+              <Icon name="plus" size={18} />
+            </button>
           </div>
         </div>
-        <p className="ear__muted">{t('ear.melody.hint')}</p>
+
+        {/* O resto fica guardado: já vem com valores bons para começar */}
+        <details className="scl__more ear__more">
+          <summary>
+            {t('ear.melody.moreOptions')}
+            <span className="scl__more-now">{capitalize(keyNow)}</span>
+          </summary>
+          <div className="scl__more-body">
+            <div className="scl__controls">
+              <label className="scl__field">
+                <span>{t('scales.key')}</span>
+                <select
+                  value={root}
+                  onChange={(e) => update({ root: e.target.value === 'random' ? 'random' : Number(e.target.value) })}
+                >
+                  <option value="random">{t('ear.melody.random')}</option>
+                  {ROOTS.map((pc) => (
+                    <option key={pc} value={pc}>
+                      {nameOfRoot(pc, scale)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="scl__field scl__field--scale">
+                <span>{t('scales.scale')}</span>
+                <select value={scale} onChange={(e) => update({ scale: e.target.value })}>
+                  {SCALE_GROUPS.map((group) => (
+                    <optgroup key={group.id} label={t(`scales.groups.${group.id}`)}>
+                      {group.scales.map((id) => (
+                        <option key={id} value={id}>
+                          {capitalize(t(`scales.names.${id}`))}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <div className="scl__row">
+              <span className="scl__label">{t('ear.melody.motionLabel')}</span>
+              {seg('motion', Object.keys(MELODY_MOTIONS), 'motionLabel')}
+            </div>
+            <div className="scl__row">
+              <span className="scl__label">{t('ear.melody.startLabel')}</span>
+              {seg('start', ['tonic', 'any'], 'startLabel')}
+            </div>
+            <div className="scl__row">
+              <span className="scl__label">{t('ear.melody.speedLabel')}</span>
+              {seg('speed', Object.keys(SPEEDS), 'speedLabel')}
+            </div>
+            <p className="ear__muted">{t(start === 'any' ? 'ear.melody.startAnyHint' : 'ear.melody.startTonicHint')}</p>
+          </div>
+        </details>
       </div>
 
       {!canPlay ? (
@@ -193,14 +290,15 @@ export default function MelodyEcho({ settings, update }) {
             prompt={prompt}
             onPlay={() => liveRef.current.replay()}
           />
+          {keyPlaying && <p className="ear__muted ear__center">{t('ear.melody.keyNow', { key: keyPlaying })}</p>}
 
           {/* Uma casinha por nota da frase: verde = certa, vermelha = errada; no fim mostra a frase */}
           {melody && (
             <ol className="ear__slots" aria-label={t('ear.melody.slots')}>
-              {melody.map((m, i) => {
+              {melody.notes.map((m, i) => {
                 const mine = played[i]
                 const state = mine === undefined ? undefined : mine === m % 12 ? 'right' : 'wrong'
-                const text = result ? noteName(m % 12) : mine !== undefined ? noteName(mine) : ''
+                const text = result ? nameOf(m % 12) : mine !== undefined ? nameOf(mine) : ''
                 return (
                   <li key={i} data-state={state}>
                     {text}
@@ -216,9 +314,15 @@ export default function MelodyEcho({ settings, update }) {
             </p>
           )}
 
+          {/* Na tela: só as notas da escala, com a grafia do tom */}
           {!guitar && (
-            <div className="fbt__answers ear__answers" role="group" aria-label={t('ear.note.answers')} style={{ '--count': 7, '--cols': 7 }}>
-              {MELODY_SCALE.map((pc) => (
+            <div
+              className="fbt__answers ear__answers"
+              role="group"
+              aria-label={t('ear.note.answers')}
+              style={{ '--count': scalePitchClasses(key.root, key.scale).length, '--cols': scalePitchClasses(key.root, key.scale).length }}
+            >
+              {scalePitchClasses(key.root, key.scale).map((pc) => (
                 <button
                   key={pc}
                   type="button"
@@ -226,7 +330,7 @@ export default function MelodyEcho({ settings, update }) {
                   aria-disabled={!listening || Boolean(result)}
                   onClick={() => enter(pc)}
                 >
-                  <span className="fbt__note-name">{noteName(pc)}</span>
+                  <span className="fbt__note-name">{nameOf(pc)}</span>
                 </button>
               ))}
             </div>
@@ -266,3 +370,6 @@ export default function MelodyEcho({ settings, update }) {
     </>
   )
 }
+
+// O nome da tônica com a grafia que a escala usa (D♭ maior, C♯ menor)
+const nameOfRoot = (pc, scale) => pretty(spellScale(pc, scale)[0])

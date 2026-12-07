@@ -1,4 +1,5 @@
 // Treino de ouvido: funções puras, sem som e sem React.
+import { scalePitchClasses } from './scales.js'
 //
 // Baseado em pesquisa com adultos aprendendo a reconhecer notas (Van Hedger e outros, 2019;
 // Wong e outros, 2025):
@@ -108,22 +109,38 @@ export const pickRoot = (rand = Math.random) =>
   CHORD_ROOTS.low + Math.floor(rand() * (CHORD_ROOTS.high - CHORD_ROOTS.low + 1))
 
 // ---------- Melodia ----------
-// Frases curtas em Dó maior para a pessoa repetir. Sempre começam num Dó (C3 ou C4)
-// e andam por graus vizinhos (1 ou 2 notas da escala), como as melodias simples costumam andar.
-export const MELODY_SCALE = [0, 2, 4, 5, 7, 9, 11] // Dó maior
-export const MELODY_LENGTHS = [2, 3, 4, 5]
-const MELODY_LOW = 48 // C3 (grau 0); o grau 11 é o G4
-const MELODY_TOP_DEGREE = 11
+// Frases curtas para a pessoa repetir, no tom e na escala escolhidos. Nunca repetem a nota seguida.
+// motion: 'steps' = anda 1 ou 2 notas da escala por vez (como as melodias simples);
+// 'leaps' = até 4 notas da escala (saltos maiores, mais difícil).
+// start: 'tonic' = começa na tônica; 'any' = começa em qualquer nota (aí a tônica toca antes, de referência).
+export const MELODY_LENGTHS = [2, 3, 4, 5, 6, 7, 8]
+export const MELODY_MOTIONS = { steps: 2, leaps: 4 }
+const MELODY_TONIC_LOW = 45 // a tônica de baixo fica entre A2 e G#3
+const MELODY_SPAN = 19 // e a frase usa uma oitava e meia acima dela (cabe no violão e nas gravações)
 
-const degreeToMidi = (d) => MELODY_LOW + 12 * Math.floor(d / 7) + MELODY_SCALE[d % 7]
+// A tônica de baixo (MIDI) de um tom (0 = Dó … 11 = Si)
+export const melodyTonic = (root) => MELODY_TONIC_LOW + ((root - (MELODY_TONIC_LOW % 12) + 12) % 12)
 
-export function makeMelody(length, rand = Math.random) {
-  let degree = rand() < 0.5 ? 0 : 7
-  const degrees = [degree]
-  while (degrees.length < length) {
-    const steps = [-2, -1, 1, 2].filter((s) => degree + s >= 0 && degree + s <= MELODY_TOP_DEGREE)
-    degree += steps[Math.floor(rand() * steps.length)]
-    degrees.push(degree)
+// As notas que a frase pode usar, do grave para o agudo
+export function melodyNotes(root, scale) {
+  const tonic = melodyTonic(root)
+  const pcs = scalePitchClasses(root, scale)
+  const out = []
+  for (let m = tonic; m <= tonic + MELODY_SPAN; m++) if (pcs.includes(m % 12)) out.push(m)
+  return out
+}
+
+export function makeMelody(length, { root = 0, scale = 'major', motion = 'steps', start = 'tonic', rand = Math.random } = {}) {
+  const notes = melodyNotes(root, scale)
+  const tonics = notes.flatMap((m, i) => (m % 12 === root ? [i] : []))
+  const max = MELODY_MOTIONS[motion] ?? 2
+  let i = start === 'tonic' ? tonics[Math.floor(rand() * tonics.length)] : Math.floor(rand() * notes.length)
+  const path = [i]
+  while (path.length < length) {
+    const steps = []
+    for (let s = -max; s <= max; s++) if (s !== 0 && i + s >= 0 && i + s < notes.length) steps.push(s)
+    i += steps[Math.floor(rand() * steps.length)]
+    path.push(i)
   }
-  return degrees.map(degreeToMidi)
+  return path.map((j) => notes[j])
 }

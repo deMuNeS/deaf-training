@@ -316,3 +316,31 @@
     flex: none;
   }
 }
+
+/* Tamanho da frase: − número + */
+.ear__stepper output {
+  min-width: 1.5rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.ear__stepper .fbt__chip {
+  justify-content: center;
+  width: 2.75rem;
+  padding: 0;
+}
+
+.ear__stepper .fbt__chip:disabled {
+  opacity: 0.35;
+}
+
+/* Mais opções da melodia: largura de um painel, para os botões ficarem perto dos nomes */
+.ear__more {
+  justify-self: stretch;
+  max-width: 36rem;
+}
+
+.ear__center {
+  text-align: center;
+}

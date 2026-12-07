@@ -11,6 +11,7 @@ import {
   INTERVAL_RANGE,
   intervalNotes,
   makeMelody,
+  melodyNotes,
   INTERVALS,
   midisOf,
   nextItem,
@@ -112,5 +113,34 @@ describe('melodia para repetir', () => {
         if (j > 0) expect(m[j]).not.toBe(m[j - 1])
       }
     }
+  })
+})
+
+describe('melodia: tom, escala, saltos e começo', () => {
+  it('em Lá menor pentatônica só usa as notas da escala e começa no Lá', () => {
+    for (let i = 0; i < 50; i++) {
+      const m = makeMelody(6, { root: 9, scale: 'minorPentatonic', motion: 'leaps' })
+      expect(m[0] % 12).toBe(9)
+      for (const note of m) expect([9, 0, 2, 4, 7]).toContain(note % 12)
+    }
+  })
+
+  it('com saltos anda até 4 notas da escala; com passos, até 2', () => {
+    const notes = melodyNotes(0, 'major')
+    for (let i = 0; i < 50; i++) {
+      const m = makeMelody(8, { motion: 'steps' }).map((n) => notes.indexOf(n))
+      for (let j = 1; j < m.length; j++) expect(Math.abs(m[j] - m[j - 1])).toBeLessThanOrEqual(2)
+    }
+    const seen = new Set()
+    for (let i = 0; i < 200; i++) {
+      const m = makeMelody(8, { motion: 'leaps' }).map((n) => notes.indexOf(n))
+      for (let j = 1; j < m.length; j++) seen.add(Math.abs(m[j] - m[j - 1]))
+    }
+    expect(Math.max(...seen)).toBe(4)
+  })
+
+  it('começo em qualquer nota: nem sempre a tônica', () => {
+    const firsts = new Set(Array.from({ length: 100 }, () => makeMelody(2, { start: 'any' })[0] % 12))
+    expect(firsts.size).toBeGreaterThan(1)
   })
 })

@@ -55,7 +55,7 @@ export const EAR_TOOL = {
     find: { octave: 'any', pick: 'auto', custom: [0, 2, 4, 5, 7, 9, 11] },
     interval: { direction: 'up', pick: 'auto', custom: [4, 7, 12] },
     chord: { style: 'strum', pick: 'auto', custom: ['maj', 'min'] },
-    melody: { input: 'guitar', length: 3 },
+    melody: { input: 'guitar', length: 3, root: 0, scale: 'major', motion: 'steps', start: 'tonic', speed: 'normal' },
   },
 }
 
