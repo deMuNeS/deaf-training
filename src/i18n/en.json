@@ -107,6 +107,41 @@
         "t5": "Missed one? Press Compare both and hear the difference before moving on.",
         "t6": "No reference is absolute pitch: adults improve with practice, but few get everything right. Treat it as a challenge."
       }
+    },
+    "find": {
+      "micText": "In this exercise the site plays a note and you look for it on the guitar. The microphone checks the note you played. Sound is analyzed right here on your device: nothing is recorded or sent.",
+      "octaveLabel": "What counts",
+      "octaveAny": "Any octave",
+      "octaveExact": "Same pitch",
+      "octaveAnyHint": "The note counts at any height: low E or high E, either one.",
+      "octaveExactHint": "It has to be the same pitch you heard, not lower and not higher.",
+      "wait": "Listen…",
+      "ask": "Now play that note on the guitar.",
+      "listening": "Listening to your guitar",
+      "notIt": "You played {played}. That's not it: try another one.",
+      "firstTry": "Yes, {item}! First try.",
+      "found": "Found it: {item}, on try {n}.",
+      "revealed": "It was {item}.",
+      "reveal": "Show the note",
+      "session": "Found on the first try: {right} of {total}.",
+      "pickLabel": "Notes",
+      "presets": {
+        "natural": "Naturals only",
+        "all": "All"
+      },
+      "customHint": "You picked the notes. In this mode answers don't unlock new notes.",
+      "inPlay": "Notes in play: {items}",
+      "nextUp": "Next to unlock: {item}, when you find {need} of the last {window} on the first try.",
+      "allIn": "All notes are in play.",
+      "newItem": "New note unlocked: {item}",
+      "keyboardHint": "Keyboard: Space plays again, Enter goes to the next one.",
+      "tips": {
+        "t1": "Sing the note before you search: it makes comparing with the guitar easier.",
+        "t2": "Start on one string and go fret by fret, comparing with the note you heard: is it lower or higher?",
+        "t3": "Over time, try to find it on the first try: that's what unlocks new notes.",
+        "t4": "When it gets easy, use Same pitch: then you also have to find the right octave.",
+        "t5": "Practice somewhere quiet: other sounds confuse the microphone."
+      }
     }
   },
   "fretboard": {

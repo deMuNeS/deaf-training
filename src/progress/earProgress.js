@@ -40,13 +40,14 @@ export const countOf = (progress, track, start = START_COUNT) => progress.count[
 
 // Registra uma resposta. tracked: a resposta conta para liberar itens novos
 // (não conta quando a pessoa escolhe os itens à mão). total: quantos itens a trilha tem.
+// speed: a régua de rapidez do modelo de domínio (SPEED em mastery.js)
 // Devolve { progress, unlocked }: unlocked = true quando um item novo entrou agora
 export function recordAnswer(
   progress,
-  { track, item, correct, ms, now, tracked = true, idleMs, total = 12, start = START_COUNT },
+  { track, item, correct, ms, now, tracked = true, idleMs, total = 12, start = START_COUNT, speed = 'ear' },
 ) {
   const key = `${track}-${item}`
-  const items = { ...progress.items, [key]: reviewItem(progress.items[key], { correct, ms, mode: 'ear', now }) }
+  const items = { ...progress.items, [key]: reviewItem(progress.items[key], { correct, ms, mode: speed, now }) }
   let count = countOf(progress, track, start)
   let recent = progress.recent[track] ?? []
   let unlocked = false

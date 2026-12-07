@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { EAR_TOOL, STORAGE_KEYS } from '../../config.js'
 import { useI18n } from '../../i18n/I18nContext.jsx'
+import FindNote from './FindNote.jsx'
 import NoteId from './NoteId.jsx'
 
 // Treino de ouvido: uma página com vários exercícios (a lista fica em EXERCISES, na ordem dos botões).
 // Cada exercício recebe as próprias opções (settings[exercício]) e update para mudá-las.
-const EXERCISES = { note: NoteId }
-const TIPS = { note: ['t1', 't2', 't3', 't4', 't5', 't6'] }
+const EXERCISES = { note: NoteId, find: FindNote }
+const TIPS = { note: ['t1', 't2', 't3', 't4', 't5', 't6'], find: ['t1', 't2', 't3', 't4', 't5'] }
 
 // Opções salvas, completando com os valores padrão (de src/config.js) o que faltar
 function readSettings() {

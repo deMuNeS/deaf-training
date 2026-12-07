@@ -107,6 +107,41 @@
         "t5": "Errou? Aperte Comparar as duas e ouça a diferença antes de seguir.",
         "t6": "Sem referência é ouvido absoluto: adultos melhoram com treino, mas poucos chegam a acertar tudo. Use como desafio."
       }
+    },
+    "find": {
+      "micText": "Neste exercício o site toca uma nota e você procura ela no violão. O microfone confere a nota que você tocou. O som é analisado aqui no seu aparelho: nada é gravado nem enviado.",
+      "octaveLabel": "O que vale",
+      "octaveAny": "Qualquer oitava",
+      "octaveExact": "Mesma altura",
+      "octaveAnyHint": "Vale a nota em qualquer altura: Mi grave ou Mi agudo, tanto faz.",
+      "octaveExactHint": "Tem que ser a mesma altura que tocou, nem mais grave nem mais aguda.",
+      "wait": "Ouça…",
+      "ask": "Agora toque essa nota no violão.",
+      "listening": "Ouvindo o seu violão",
+      "notIt": "Você tocou {played}. Não é essa: tente outra.",
+      "firstTry": "Isso, {item}! De primeira.",
+      "found": "Achou: {item}, na tentativa {n}.",
+      "revealed": "Era {item}.",
+      "reveal": "Mostrar a nota",
+      "session": "Achou de primeira: {right} de {total}.",
+      "pickLabel": "Notas",
+      "presets": {
+        "natural": "Só as naturais",
+        "all": "Todas"
+      },
+      "customHint": "Você escolheu as notas. Neste modo as respostas não liberam notas novas.",
+      "inPlay": "Notas em jogo: {items}",
+      "nextUp": "Próxima a entrar: {item}, quando você achar de primeira {need} das últimas {window}.",
+      "allIn": "Todas as notas já estão em jogo.",
+      "newItem": "Nota nova liberada: {item}",
+      "keyboardHint": "Teclado: Espaço ouve de novo, Enter passa para a próxima.",
+      "tips": {
+        "t1": "Cante a nota antes de procurar: fica mais fácil comparar com o que sai do violão.",
+        "t2": "Comece numa corda só e vá casa por casa, comparando com a nota que ouviu: está mais grave ou mais aguda?",
+        "t3": "Com o tempo, tente achar de primeira: é isso que libera notas novas.",
+        "t4": "Quando ficar fácil, use Mesma altura: aí você também precisa achar a oitava certa.",
+        "t5": "Treine num lugar quieto: outros sons confundem o microfone."
+      }
     }
   },
   "fretboard": {

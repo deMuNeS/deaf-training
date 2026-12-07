@@ -213,3 +213,40 @@
     height: 4.25rem;
   }
 }
+
+/* Microfone: explicação e botão, no lugar do palco enquanto ele está desligado */
+.ear__mic {
+  justify-items: center;
+  max-width: 34rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+/* Aviso de que o microfone está conferindo: uma bolinha que pulsa devagar */
+.ear__listening {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.ear__listening span {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--color-success);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ear__listening span {
+    animation: ear-listen 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes ear-listen {
+  50% {
+    opacity: 0.35;
+  }
+}

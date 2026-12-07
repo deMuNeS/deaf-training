@@ -114,3 +114,22 @@ export function EarStage({ started, waiting, tone, prompt, onPlay }) {
     </div>
   )
 }
+
+// Ligar o microfone: a explicação vem antes, e o pedido só sai quando a pessoa aperta
+export function MicBlock({ text, mic, onStart }) {
+  const { t } = useI18n()
+  return (
+    <div className="scl__mic ear__mic">
+      <p className="scl__hint">{text}</p>
+      {mic === 'denied' && <p className="scl__error">{t('tuner.micDenied')}</p>}
+      {mic === 'error' && <p className="scl__error">{t('tuner.micError')}</p>}
+      {mic === 'unsupported' && <p className="scl__error">{t('tuner.micUnsupported')}</p>}
+      {mic !== 'unsupported' && (
+        <button type="button" className="btn btn--primary" onClick={onStart} disabled={mic === 'starting'}>
+          <Icon name="mic" size={20} />
+          {mic === 'starting' ? t('tuner.micStarting') : t('tuner.micStart')}
+        </button>
+      )}
+    </div>
+  )
+}

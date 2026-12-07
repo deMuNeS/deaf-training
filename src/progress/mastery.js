@@ -19,6 +19,7 @@ export const SPEED = {
   screen: { fast: 1500, slow: 6000 }, // nomear a nota de uma casa na tela (ms)
   guitar: { fast: 3000, slow: 10000 }, // achar e tocar a nota no violão (ms)
   ear: { fast: 1500, slow: 6000 }, // reconhecer uma nota de ouvido (ms depois que ela começa a soar)
+  earGuitar: { fast: 4500, slow: 15000 }, // ouvir uma nota e achar no violão (ms depois que ela começa a soar)
   scale: { fast: 250, slow: 1000 }, // tocar uma escala junto com o clique (ms de uma nota para a outra)
 }
 export const IDLE_MS = 45 * 1000 // resposta mais demorada que isso: a pessoa saiu, o tempo não vale
