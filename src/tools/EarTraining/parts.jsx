@@ -28,7 +28,7 @@ export function ItemPicker({ prefix, allItems, label, settings, update, presets 
       </div>
       {pick === 'custom' && (
         <>
-          <div className="ear__pick-items" role="group" aria-label={t(`ear.${prefix}.pickLabel`)} style={{ '--count': allItems.length }}>
+          <div className="ear__pick-items" role="group" aria-label={t(`ear.${prefix}.pickLabel`)} style={{ '--count': allItems.length, '--cols': Math.ceil(allItems.length / 2) }}>
             {allItems.map((item) => (
               <button
                 key={item}

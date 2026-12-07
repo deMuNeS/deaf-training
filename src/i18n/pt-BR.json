@@ -207,6 +207,61 @@
         "t4": "Cante as duas notas antes de responder.",
         "t5": "Errou? Aperte Comparar os dois: toca o que você respondeu e depois o certo, saindo da mesma nota."
       }
+    },
+    "chord": {
+      "styleLabel": "Como o acorde vem",
+      "styles": {
+        "strum": "Batida",
+        "arpeggio": "Arpejo"
+      },
+      "short": {
+        "maj": "Maior",
+        "min": "Menor",
+        "dim": "Dim",
+        "aug": "Aum",
+        "sus4": "Sus4",
+        "sus2": "Sus2",
+        "dom7": "7",
+        "maj7": "7M",
+        "min7": "m7"
+      },
+      "names": {
+        "maj": "maior",
+        "min": "menor",
+        "dim": "diminuto",
+        "aug": "aumentado",
+        "sus4": "sus4 (com 4ª no lugar da 3ª)",
+        "sus2": "sus2 (com 2ª no lugar da 3ª)",
+        "dom7": "maior com 7ª (7)",
+        "maj7": "maior com 7ª maior (7M)",
+        "min7": "menor com 7ª (m7)"
+      },
+      "wait": "Ouça…",
+      "ask": "Que acorde é esse?",
+      "correct": "Isso, {item}!",
+      "wrong": "Era {item} (você disse {chosen}).",
+      "answers": "Tipos de acorde",
+      "compare": "Comparar os dois",
+      "pickLabel": "Acordes",
+      "presets": {
+        "triads": "Tríades (3 notas)",
+        "sevenths": "Com 7ª",
+        "all": "Todos"
+      },
+      "customHint": "Você escolheu os acordes. Neste modo as respostas não liberam acordes novos.",
+      "inPlay": "Acordes em jogo: {items}",
+      "nextUp": "Próximo a entrar: {item}, quando você acertar {need} dos últimos {window}.",
+      "allIn": "Todos os acordes já estão em jogo.",
+      "newItem": "Acorde novo liberado: {item}",
+      "hearNew": "Ouvir o acorde novo",
+      "keyboardHint": "Teclado: os números escolhem os botões, na ordem. Espaço ouve de novo, Enter passa para o próximo.",
+      "tips": {
+        "t1": "Comece por maior e menor: o maior soa aberto e alegre, o menor soa mais fechado e triste.",
+        "t2": "Use Arpejo para ouvir nota por nota; depois volte para Batida, que é como o acorde aparece nas músicas.",
+        "t3": "O diminuto soa tenso e instável; o aumentado soa estranho, como se continuasse subindo.",
+        "t4": "Sus não é nem maior nem menor: soa em suspenso, pedindo para resolver.",
+        "t5": "Depois de acertar, toque o mesmo tipo de acorde no violão e compare com o que ouviu."
+      }
     }
   },
   "fretboard": {

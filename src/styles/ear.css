@@ -154,7 +154,7 @@
   gap: 0.6rem;
 }
 
-/* Uma linha com todos; no celular, até 6 por linha (ex.: as 12 notas em 6 + 6) */
+/* Uma linha com todos; no celular, duas linhas (ex.: as 12 notas em 6 + 6) */
 .ear__pick-items {
   display: grid;
   grid-template-columns: repeat(var(--count), auto);
@@ -164,7 +164,7 @@
 
 @media (max-width: 599px) {
   .ear__pick-items {
-    grid-template-columns: repeat(min(var(--count), 6), auto);
+    grid-template-columns: repeat(var(--cols), auto);
   }
 }
 

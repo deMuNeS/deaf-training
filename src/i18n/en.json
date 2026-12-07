@@ -207,6 +207,61 @@
         "t4": "Sing both notes before answering.",
         "t5": "Missed one? Press Compare both: it plays your answer and then the right one, from the same note."
       }
+    },
+    "chord": {
+      "styleLabel": "How the chord comes",
+      "styles": {
+        "strum": "Strum",
+        "arpeggio": "Arpeggio"
+      },
+      "short": {
+        "maj": "Major",
+        "min": "Minor",
+        "dim": "Dim",
+        "aug": "Aug",
+        "sus4": "Sus4",
+        "sus2": "Sus2",
+        "dom7": "7",
+        "maj7": "maj7",
+        "min7": "m7"
+      },
+      "names": {
+        "maj": "major",
+        "min": "minor",
+        "dim": "diminished",
+        "aug": "augmented",
+        "sus4": "sus4 (4th instead of the 3rd)",
+        "sus2": "sus2 (2nd instead of the 3rd)",
+        "dom7": "dominant 7th (7)",
+        "maj7": "major 7th (maj7)",
+        "min7": "minor 7th (m7)"
+      },
+      "wait": "Listen…",
+      "ask": "What chord is this?",
+      "correct": "Yes, {item}!",
+      "wrong": "The answer was {item} (you said {chosen}).",
+      "answers": "Chord types",
+      "compare": "Compare both",
+      "pickLabel": "Chords",
+      "presets": {
+        "triads": "Triads (3 notes)",
+        "sevenths": "7th chords",
+        "all": "All"
+      },
+      "customHint": "You picked the chords. In this mode answers don't unlock new chords.",
+      "inPlay": "Chords in play: {items}",
+      "nextUp": "Next to unlock: {item}, when you get {need} of the last {window} right.",
+      "allIn": "All chords are in play.",
+      "newItem": "New chord unlocked: {item}",
+      "hearNew": "Hear the new chord",
+      "keyboardHint": "Keyboard: numbers pick the buttons, in order. Space plays again, Enter goes to the next one.",
+      "tips": {
+        "t1": "Start with major and minor: major sounds open and bright, minor sounds darker and sadder.",
+        "t2": "Use Arpeggio to hear it note by note; then go back to Strum, which is how chords show up in songs.",
+        "t3": "Diminished sounds tense and unstable; augmented sounds strange, as if it keeps rising.",
+        "t4": "Sus is neither major nor minor: it sounds suspended, asking to resolve.",
+        "t5": "After you get it right, play the same chord type on the guitar and compare."
+      }
     }
   },
   "fretboard": {

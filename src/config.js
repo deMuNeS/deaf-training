@@ -54,6 +54,7 @@ export const EAR_TOOL = {
     note: { mode: 'reference', pick: 'auto', custom: [0, 2, 4, 5, 7, 9, 11] },
     find: { octave: 'any', pick: 'auto', custom: [0, 2, 4, 5, 7, 9, 11] },
     interval: { direction: 'up', pick: 'auto', custom: [4, 7, 12] },
+    chord: { style: 'strum', pick: 'auto', custom: ['maj', 'min'] },
   },
 }
 
