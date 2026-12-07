@@ -36,6 +36,9 @@ export default function FretboardView({
   marks = [], // [{ string, fret, tone: 'ask' | 'correct' | 'wrong' | 'root' | 'note' | 'color' | 'dim' | 'play', text }]
   activeString = null, // corda em destaque (âmbar)
   pluck = null, // { string, at, tone }: muda "at" para a corda vibrar (verde; ciano com tone 'play')
+  // Várias cordas (batida de acorde): { strings: [0, 1, 2…], at, tone, gap } — gap = ms entre uma corda e a próxima
+  barres = [], // pestanas: [{ fret, from, to }] (da corda "from" até a "to", na casa "fret")
+  muted = [], // cordas abafadas: um X antes da pestana
   label,
 }) {
   const id = useId()
@@ -99,33 +102,51 @@ export default function FretboardView({
   useEffect(() => {
     // Só puxões novos: ao montar o desenho de novo (ex.: trocando de modo), um puxão antigo não repete
     if (!pluck || performance.now() - pluck.at > 300) return
-    const path = pathRefs.current[pluck.string]
-    if (!path) return
+    const gap = pluck.gap ?? 0
+    // Cada corda começa a vibrar "gap" ms depois da anterior (como a palheta passando)
+    const list = (pluck.strings ?? [pluck.string])
+      .map((string, i) => ({ string, path: pathRefs.current[string], delay: i * gap }))
+      .filter((s) => s.path)
+    if (!list.length) return
     const glow = pluck.tone === 'play' ? 'is-sounding' : 'is-plucked'
-    path.classList.add(glow)
     let frame = 0
-    let timer = 0
-    const reset = () => {
-      path.classList.remove(glow)
-      path.setAttribute('d', stringPath(pluck.string))
+    const timers = []
+    const reset = (s) => {
+      s.path.classList.remove(glow)
+      s.path.setAttribute('d', stringPath(s.string))
     }
     if (reducedMotion()) {
-      timer = setTimeout(reset, 700) // sem balanço: só a cor
+      // sem balanço: só a cor, acendendo corda por corda
+      for (const s of list) {
+        timers.push(setTimeout(() => s.path.classList.add(glow), s.delay))
+        timers.push(setTimeout(() => reset(s), s.delay + 700))
+      }
     } else {
       const start = performance.now()
       const tick = (now) => {
-        const sec = (now - start) / 1000
-        const amp = 7 * Math.exp(-sec * 3.2)
-        path.setAttribute('d', stringPath(pluck.string, amp, sec))
-        if (amp > 0.05) frame = requestAnimationFrame(tick)
-        else reset()
+        let moving = false
+        for (const s of list) {
+          const sec = (now - start - s.delay) / 1000
+          if (sec < 0) {
+            moving = true
+            continue
+          }
+          s.path.classList.add(glow)
+          const amp = 7 * Math.exp(-sec * 3.2)
+          if (amp > 0.05) {
+            s.path.setAttribute('d', stringPath(s.string, amp, sec))
+            moving = true
+          } else if (s.path.classList.contains(glow)) reset(s)
+        }
+        if (moving) frame = requestAnimationFrame(tick)
+        else list.forEach(reset)
       }
       frame = requestAnimationFrame(tick)
     }
     return () => {
       cancelAnimationFrame(frame)
-      clearTimeout(timer)
-      reset()
+      timers.forEach(clearTimeout)
+      list.forEach(reset)
     }
   }, [pluck?.at]) // roda só quando chega um novo "puxão"
 
@@ -228,6 +249,29 @@ export default function FretboardView({
           style={{ strokeWidth: thickness(midis[string]), '--s': string }}
         />
       ))}
+
+      {/* Pestanas: uma barra por baixo das bolinhas, cobrindo as cordas que o dedo deita */}
+      {barres.map((b) => {
+        const a = cellPos(b.fret)
+        const [c1, c2] = [acrossOf(b.from), acrossOf(b.to)].sort((x, y) => x - y)
+        return (
+          <rect
+            key={`${b.fret}-${b.from}-${b.to}`}
+            {...rect(a - MARK_R * 0.72, c1 - MARK_R * 0.72, a + MARK_R * 0.72, c2 + MARK_R * 0.72)}
+            rx={MARK_R * 0.72}
+            className="fretboard__barre"
+          />
+        )
+      })}
+
+      {/* Cordas abafadas: um X antes da pestana */}
+      {muted.map((string) => {
+        const [x, y] = pt(HEAD * 0.62, acrossOf(string))
+        const r = 7
+        return (
+          <path key={string} d={`M${x - r},${y - r}L${x + r},${y + r}M${x + r},${y - r}L${x - r},${y + r}`} className="fretboard__muted" />
+        )
+      })}
 
       {/* Casas marcadas: pergunta (âmbar, com halo), acerto (verde) e erro (vermelho), com uma onda que se abre */}
       {marks.map((mark) => {

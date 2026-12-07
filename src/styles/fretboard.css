@@ -226,3 +226,16 @@
     scale: 1.18;
   }
 }
+
+/* Acordes: pestana (barra clara por baixo das bolinhas) e corda abafada (X) */
+.fretboard__barre {
+  fill: color-mix(in srgb, var(--color-primary) 30%, transparent);
+  stroke: var(--color-primary);
+  stroke-width: 2;
+}
+
+.fretboard__muted {
+  stroke: var(--color-danger);
+  stroke-width: 3;
+  stroke-linecap: round;
+}

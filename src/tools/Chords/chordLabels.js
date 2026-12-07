@@ -1,0 +1,16 @@
+// Nomes de acordes para a tela (com ♯ e ♭ de verdade). Os textos vêm do i18n (chords.*).
+import { ROOT_NAMES } from '../../music/scales.js'
+
+// C# → C♯, Bb → B♭ (também dentro de nomes de acorde: Bbm7 → B♭m7)
+export const pretty = (name) => name.replace(/#/g, '♯').replace(/([A-G])(b+)/g, (_, l, f) => l + '♭'.repeat(f.length))
+export const prettyDegree = (degree) => degree.replace(/b/g, '♭').replace(/#/g, '♯')
+
+// Nome da tônica: a grafia que o violonista usa (C♯, E♭, F♯, A♭, B♭), ou a que vier do tom (progressões)
+export const rootName = (pc, spelled = null) => spelled ?? ROOT_NAMES[pc]
+
+// Cifra: Am7, C7M, B°… (t = função de tradução)
+export const chordSymbol = (t, pc, type, spelled = null) => pretty(rootName(pc, spelled)) + t(`chords.symbols.${type}`)
+
+// Nome por extenso: "A menor com sétima"
+export const chordTitle = (t, pc, type, spelled = null) =>
+  t('chords.title', { root: pretty(rootName(pc, spelled)), type: t(`chords.types.${type}`) })

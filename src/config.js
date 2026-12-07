@@ -33,6 +33,8 @@ export const STORAGE_KEYS = {
   scalesProgress: 'deaf-treino.scales-memory', // domínio de cada desenho de escala (modelo de domínio)
   ear: 'deaf-treino.ear', // opções do treino de ouvido
   earProgress: 'deaf-treino.ear-memory', // domínio de cada nota no treino de ouvido e notas liberadas
+  chords: 'deaf-treino.chords', // opções da página de acordes
+  chordsProgress: 'deaf-treino.chords-memory', // domínio dos acordes e recordes das trocas
 }
 
 // Notas no braço: modo de resposta, trecho do braço e opções. Começa só com as notas naturais (mais fácil).
@@ -123,3 +125,20 @@ export const UTILITIES = [
   { id: 'metronome', path: '/metronome' },
   { id: 'tuner', path: '/tuner' },
 ]
+
+// Acordes: dicionário (desenhos no braço), progressões e treino
+export const CHORD_TOOL = {
+  frets: 15, // o braço vai até a casa 15 (os desenhos móveis também)
+  strum: 0.035, // segundos entre uma corda e a próxima na batida
+  arpeggio: 0.3, // segundos entre as notas no arpejo
+  sections: ['dictionary', 'progressions', 'practice'],
+  defaults: {
+    section: 'dictionary',
+    root: 0,
+    type: 'maj',
+    voicing: 0, // posição na lista de desenhos do acorde
+    view: 'shape', // 'shape' = um desenho; 'all' = todas as notas do acorde no braço
+    labels: 'notes', // 'notes' | 'degrees' | 'fingers'
+    leftHanded: false,
+  },
+}

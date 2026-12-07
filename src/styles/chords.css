@@ -1,0 +1,86 @@
+/* Acordes: usa a base da página de escalas (.scl) e acrescenta as partes próprias */
+
+/* Dicionário, Progressões e Treino */
+.chd__sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-self: start;
+  padding: 0.3rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1.6rem;
+}
+
+/* Lista de desenhos: quebra linha (sem a pílula que desliza, que não sabe quebrar linha) */
+.chd__shape-list {
+  flex-wrap: wrap;
+  border-radius: 1.6rem;
+}
+
+/* Nome do desenho e, embaixo, a casa onde ele começa */
+.chd__shape {
+  flex-direction: column;
+  gap: 0;
+  min-width: 3.5rem;
+  line-height: 1.1;
+}
+
+.chd__shape small {
+  font-size: 0.72rem;
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+/* Cifra grande no canto do braço */
+.chd__board {
+  position: relative;
+}
+
+.chd__symbol {
+  justify-self: start;
+  font-family: var(--font-title);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.chd__panel-symbol {
+  color: var(--color-accent-light);
+}
+
+.chd__fingers {
+  margin-top: -0.5rem;
+}
+
+/* Legenda: pestana (barra) e corda abafada (X) */
+.scl__legend [data-tone='barre']::before {
+  width: 1.4rem;
+  border: 2px solid var(--color-primary);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-primary) 30%, transparent);
+}
+
+.scl__legend [data-tone='muted']::before {
+  content: '×';
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--color-danger);
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 0.8;
+}
+
+@media (max-width: 599px) {
+  .chd__sections {
+    flex-wrap: nowrap;
+    justify-self: stretch;
+    overflow-x: auto;
+    border-radius: 999px;
+    scrollbar-width: none;
+  }
+
+  .chd__sections .fbt__chip {
+    flex: none;
+  }
+}
