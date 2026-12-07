@@ -1,5 +1,5 @@
 import { STORAGE_KEYS } from '../config.js'
-import { canUnlock, START_COUNT } from '../music/ear.js'
+import { canUnlock, CHORD_ORDER, INTERVALS, MELODY_LENGTHS, START_COUNT } from '../music/ear.js'
 import { averageMastery, itemMastery, reviewItem } from './mastery.js'
 
 // Progresso do treino de ouvido, salvo só no aparelho:
@@ -13,7 +13,13 @@ const EMPTY = { items: {}, count: {}, recent: {}, reps: 0, practiceMs: 0 }
 const PCS = Array.from({ length: 12 }, (_, pc) => pc)
 
 // Partes do nível do radar: cada exercício vale o mesmo. tracks = trilhas do exercício, items = todos os itens
-const LEVEL_PARTS = [{ tracks: EAR_MODES, items: PCS }]
+const LEVEL_PARTS = [
+  { tracks: EAR_MODES, items: PCS }, // que nota é (com e sem referência)
+  { tracks: ['find'], items: PCS }, // ache no violão
+  { tracks: ['interval'], items: INTERVALS },
+  { tracks: ['chord'], items: CHORD_ORDER },
+  { tracks: ['melody'], items: MELODY_LENGTHS }, // repita a melodia: cada tamanho de frase
+]
 
 export function readEarProgress() {
   try {

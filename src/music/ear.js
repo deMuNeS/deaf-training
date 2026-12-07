@@ -106,3 +106,24 @@ export const CHORD_ROOTS = { low: 45, high: 57 }
 export const chordNotes = (id, root) => CHORDS[id].map((i) => root + i)
 export const pickRoot = (rand = Math.random) =>
   CHORD_ROOTS.low + Math.floor(rand() * (CHORD_ROOTS.high - CHORD_ROOTS.low + 1))
+
+// ---------- Melodia ----------
+// Frases curtas em Dó maior para a pessoa repetir. Sempre começam num Dó (C3 ou C4)
+// e andam por graus vizinhos (1 ou 2 notas da escala), como as melodias simples costumam andar.
+export const MELODY_SCALE = [0, 2, 4, 5, 7, 9, 11] // Dó maior
+export const MELODY_LENGTHS = [2, 3, 4, 5]
+const MELODY_LOW = 48 // C3 (grau 0); o grau 11 é o G4
+const MELODY_TOP_DEGREE = 11
+
+const degreeToMidi = (d) => MELODY_LOW + 12 * Math.floor(d / 7) + MELODY_SCALE[d % 7]
+
+export function makeMelody(length, rand = Math.random) {
+  let degree = rand() < 0.5 ? 0 : 7
+  const degrees = [degree]
+  while (degrees.length < length) {
+    const steps = [-2, -1, 1, 2].filter((s) => degree + s >= 0 && degree + s <= MELODY_TOP_DEGREE)
+    degree += steps[Math.floor(rand() * steps.length)]
+    degrees.push(degree)
+  }
+  return degrees.map(degreeToMidi)
+}

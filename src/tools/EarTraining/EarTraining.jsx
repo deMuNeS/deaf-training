@@ -4,16 +4,18 @@ import { useI18n } from '../../i18n/I18nContext.jsx'
 import Chords from './Chords.jsx'
 import FindNote from './FindNote.jsx'
 import Intervals from './Intervals.jsx'
+import MelodyEcho from './MelodyEcho.jsx'
 import NoteId from './NoteId.jsx'
 
 // Treino de ouvido: uma página com vários exercícios (a lista fica em EXERCISES, na ordem dos botões).
 // Cada exercício recebe as próprias opções (settings[exercício]) e update para mudá-las.
-const EXERCISES = { note: NoteId, find: FindNote, interval: Intervals, chord: Chords }
+const EXERCISES = { note: NoteId, find: FindNote, interval: Intervals, chord: Chords, melody: MelodyEcho }
 const TIPS = {
   note: ['t1', 't2', 't3', 't4', 't5', 't6'],
   find: ['t1', 't2', 't3', 't4', 't5'],
   interval: ['t1', 't2', 't3', 't4', 't5'],
   chord: ['t1', 't2', 't3', 't4', 't5'],
+  melody: ['t1', 't2', 't3', 't4'],
 }
 
 // Opções salvas, completando com os valores padrão (de src/config.js) o que faltar
@@ -75,7 +77,7 @@ export default function EarTraining() {
       <details className="scl__tips">
         <summary>{t('ear.howTo')}</summary>
         <ol>
-          {TIPS[exercise].map((id) => (
+          {(TIPS[exercise] ?? []).map((id) => (
             <li key={id}>{t(`ear.${exercise}.tips.${id}`)}</li>
           ))}
         </ol>

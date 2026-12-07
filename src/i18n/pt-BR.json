@@ -262,6 +262,31 @@
         "t4": "Sus não é nem maior nem menor: soa em suspenso, pedindo para resolver.",
         "t5": "Depois de acertar, toque o mesmo tipo de acorde no violão e compare com o que ouviu."
       }
+    },
+    "melody": {
+      "inputLabel": "Como responder",
+      "inputs": {
+        "guitar": "No violão",
+        "screen": "Na tela"
+      },
+      "lengthLabel": "Notas",
+      "hint": "Frases em Dó maior que sempre começam no Dó.",
+      "micText": "Neste exercício o site toca uma frase curta e você repete no violão. O microfone confere nota por nota. O som é analisado aqui no seu aparelho: nada é gravado nem enviado. Sem violão por perto? Escolha Na tela.",
+      "wait": "Ouça a frase…",
+      "askGuitar": "Agora toque a frase no violão.",
+      "askScreen": "Agora repita: aperte as notas na ordem.",
+      "correct": "Isso! Frase certinha.",
+      "wrong": "A nota {n} era {item} (você tocou {chosen}).",
+      "slots": "Notas da frase",
+      "retry": "Tentar de novo",
+      "keyboardGuitar": "Teclado: Espaço ouve de novo, Enter passa para a próxima frase.",
+      "keyboardScreen": "Teclado: as letras de A a G respondem. Espaço ouve de novo, Enter passa para a próxima frase.",
+      "tips": {
+        "t1": "Cante a frase antes de tocar: se você consegue cantar, consegue achar no violão.",
+        "t2": "A primeira nota é sempre o Dó: comece por ele (3ª casa da 5ª corda) e procure as outras perto.",
+        "t3": "Preste atenção se cada nota sobe ou desce e se o salto é pequeno ou grande.",
+        "t4": "Comece com 2 ou 3 notas e aumente quando estiver acertando quase sempre."
+      }
     }
   },
   "fretboard": {

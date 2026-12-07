@@ -1,6 +1,8 @@
+import { useEffect, useRef } from 'react'
 import Icon from '../../components/Icon.jsx'
 import { useI18n } from '../../i18n/I18nContext.jsx'
 import { UNLOCK } from '../../music/ear.js'
+import { scrollToElement } from '../../scroll/smoothScroll.js'
 
 // Pedaços repetidos entre os exercícios de ouvido.
 // prefix: a parte dos textos do exercício em src/i18n (ear.<prefix>.*)
@@ -96,8 +98,18 @@ export function UnlockLevel({ prefix, label, items, coming, recent, custom }) {
 // Botão redondo de ouvir e a frase da vez (pergunta, acerto ou erro)
 export function EarStage({ started, waiting, tone, prompt, onPlay }) {
   const { t } = useI18n()
+  const stageRef = useRef(null)
+
+  // Ao começar, se o palco estiver lá embaixo (no celular), rola até ele: botão e respostas cabem na tela
+  useEffect(() => {
+    if (!started) return
+    const stage = stageRef.current
+    const headerH = document.querySelector('.header')?.offsetHeight ?? 0
+    if (stage.getBoundingClientRect().top > window.innerHeight * 0.4) scrollToElement(stage, -(headerH + 12))
+  }, [started])
+
   return (
-    <div className="ear__stage" data-tone={tone}>
+    <div className="ear__stage" data-tone={tone} ref={stageRef}>
       <button
         type="button"
         className="ear__play"

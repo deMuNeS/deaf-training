@@ -10,6 +10,7 @@ import {
   INTERVAL_ORDER,
   INTERVAL_RANGE,
   intervalNotes,
+  makeMelody,
   INTERVALS,
   midisOf,
   nextItem,
@@ -95,5 +96,21 @@ describe('intervalos e acordes', () => {
     expect(chordNotes('maj', 48)).toEqual([48, 52, 55])
     expect(chordNotes('min7', 45)).toEqual([45, 48, 52, 55])
     expect([...CHORD_ORDER].sort()).toEqual(Object.keys(CHORDS).sort())
+  })
+})
+
+describe('melodia para repetir', () => {
+  it('começa no Dó, fica em Dó maior e nunca repete a nota seguida', () => {
+    for (let i = 0; i < 100; i++) {
+      const m = makeMelody(5)
+      expect(m).toHaveLength(5)
+      expect(m[0] % 12).toBe(0)
+      for (let j = 0; j < m.length; j++) {
+        expect([0, 2, 4, 5, 7, 9, 11]).toContain(m[j] % 12)
+        expect(m[j]).toBeGreaterThanOrEqual(48)
+        expect(m[j]).toBeLessThanOrEqual(67)
+        if (j > 0) expect(m[j]).not.toBe(m[j - 1])
+      }
+    }
   })
 })

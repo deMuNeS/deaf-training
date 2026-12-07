@@ -3,6 +3,7 @@ import { playCorrect } from '../../audio/feedbackSounds.js'
 import { playNotes, stopNotes } from '../../audio/referenceTone.js'
 import { EAR_TOOL } from '../../config.js'
 import useMicNote from '../../hooks/useMicNote.js'
+import useNoteOnsets from '../../hooks/useNoteOnsets.js'
 import { useI18n } from '../../i18n/I18nContext.jsx'
 import { EAR_ORDER, inPlay, nextItem, pickHeight, pickItem } from '../../music/ear.js'
 import { countOf, itemWeights, readEarProgress, recordAnswer, saveEarProgress } from '../../progress/earProgress.js'
@@ -29,7 +30,6 @@ export default function FindNote({ settings, update }) {
   const [loadError, setLoadError] = useState(false)
   const askedAtRef = useRef(0)
   const attemptsRef = useRef(0)
-  const lastRef = useRef(null) // a nota que já foi contada (só conta de novo depois de mudar ou silenciar)
   const timersRef = useRef([])
   const liveRef = useRef({})
 
@@ -64,7 +64,6 @@ export default function FindNote({ settings, update }) {
     if (!askedAtRef.current) askedAtRef.current = at // o tempo conta da primeira vez que a nota tocou
     const listenAt = at + EAR_TOOL.noteSeconds * 1000 + LISTEN_AFTER_MS
     later(() => {
-      lastRef.current = noteRef.current // a nota que já soava antes não conta
       setListening(true)
     }, Math.max(0, listenAt - performance.now()))
   }
@@ -112,17 +111,11 @@ export default function FindNote({ settings, update }) {
     }
   }
 
-  // Confere a nota do microfone umas 25 vezes por segundo enquanto está ouvindo
-  useEffect(() => {
-    if (!listening || !micOn || result || !question) return
-    const timer = setInterval(() => {
-      const midi = noteRef.current
-      if (midi === null) {
-        lastRef.current = null // silêncio: a mesma nota pode contar de novo
-        return
-      }
-      if (midi === lastRef.current) return
-      lastRef.current = midi
+  // Cada nota nova que a pessoa toca enquanto o microfone confere
+  useNoteOnsets(
+    noteRef,
+    listening && micOn && !result && question !== null,
+    (midi) => {
       const hit = exact ? midi === question.midi : midi % 12 === question.item
       if (hit) {
         liveRef.current.finish(true)
@@ -130,9 +123,9 @@ export default function FindNote({ settings, update }) {
         attemptsRef.current++
         setHeard(midi)
       }
-    }, 40)
-    return () => clearInterval(timer)
-  }, [listening, micOn, result, question, exact, noteRef])
+    },
+    { samePc: !exact },
+  )
 
   // Teclado: Espaço ouve de novo; Enter passa para a próxima depois do resultado
   liveRef.current.finish = finish
