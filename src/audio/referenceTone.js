@@ -52,10 +52,22 @@ function load(file) {
   return buffers.get(file)
 }
 
+// O áudio é criado só no primeiro clique (som desligado até lá) e é dividido com o tocador de escalas
+export function audioContext() {
+  ctx ??= new AudioContext()
+  return ctx
+}
+
+// A gravação pronta para tocar uma nota MIDI: { buffer, rate }
+export async function loadSample(instrumentId, midi) {
+  audioContext()
+  const { file, rate } = sampleFor(instrumentId, midi)
+  return { buffer: await load(file), rate }
+}
+
 // freq já vem com o Lá de referência escolhido no afinador
 export async function playReference(freq, instrumentId = 'guitar', volume = 1) {
-  ctx ??= new AudioContext() // criado só no primeiro clique (som desligado até lá)
-  ctx.resume()
+  audioContext().resume()
   current?.stop() // uma nota por vez
 
   const note = { stopped: false, stop: () => (note.stopped = true) }
