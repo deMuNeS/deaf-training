@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { earLevel, recordAnswer } from './earProgress.js'
 
 const NOW = Date.UTC(2026, 0, 1)
-const EMPTY = { items: {}, count: { reference: 3, pure: 3 }, recent: { reference: [], pure: [] }, reps: 0, practiceMs: 0 }
+const EMPTY = { items: {}, count: {}, recent: {}, reps: 0, practiceMs: 0 }
 const answer = (progress, correct, extra = {}) =>
-  recordAnswer(progress, { mode: 'reference', pc: 0, correct, ms: 2000, now: NOW, ...extra })
+  recordAnswer(progress, { track: 'reference', item: 0, correct, ms: 2000, now: NOW, ...extra })
 
 describe('progresso do treino de ouvido', () => {
   it('20 respostas com 90% de acerto liberam uma nota nova', () => {
@@ -14,10 +14,10 @@ describe('progresso do treino de ouvido', () => {
     expect(unlocked).toBe(true)
     expect(p.count.reference).toBe(4)
     expect(p.recent.reference).toEqual([]) // recomeça a contar
-    expect(p.count.pure).toBe(3) // o outro modo não muda
+    expect(p.count.pure).toBe(undefined) // o outro modo não muda
   })
 
-  it('com "todas as notas" a resposta conta para o domínio, mas não libera notas', () => {
+  it('com notas escolhidas à mão a resposta conta para o domínio, mas não libera notas', () => {
     let p = EMPTY
     for (let i = 0; i < 25; i++) p = answer(p, true, { tracked: false }).progress
     expect(p.count.reference).toBe(3)

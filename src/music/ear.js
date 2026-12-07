@@ -1,11 +1,12 @@
-// Treino de ouvido: "que nota é essa?". Funções puras, sem som e sem React.
+// Treino de ouvido: funções puras, sem som e sem React.
 //
 // Baseado em pesquisa com adultos aprendendo a reconhecer notas (Van Hedger e outros, 2019;
 // Wong e outros, 2025):
-// - poucas notas no começo, e uma nota nova só entra quando as anteriores estão firmes
+// - poucos itens no começo, e um item novo só entra quando os anteriores estão firmes
 //   (aqui: 90% de acerto nas últimas 20 respostas, o mesmo critério de 90% do estudo de 2025);
 // - a mesma nota aparece em oitavas diferentes, para a pessoa aprender o "jeito" da nota
 //   (a classe da nota) e não só se ela é grave ou aguda.
+// Vale para todos os exercícios: notas, intervalos e acordes (cada um com a sua ordem de entrada).
 
 // Ordem em que as notas entram: Dó, Sol e Mi (o acorde de Dó, fáceis de separar), depois as outras
 // naturais, depois os sustenidos/bemóis
@@ -15,15 +16,16 @@ export const UNLOCK = { window: 20, accuracy: 0.9 }
 // Faixa das perguntas: do Mi grave do violão (E2) ao Si da 1ª corda (B4); cada nota aparece em 2 ou 3 oitavas
 export const EAR_RANGE = { low: 40, high: 71 }
 
+// Os itens liberados de uma lista em ordem de entrada (notas, intervalos, acordes…)
+export const inPlay = (order, count) => order.slice(0, Math.min(order.length, Math.max(1, count)))
+// O próximo item que vai entrar (ou null se já estão todos)
+export const nextItem = (order, count) => (count < order.length ? order[count] : null)
+
 // As notas em jogo, em ordem cromática (como os botões aparecem)
-export function notesInPlay(count) {
-  return EAR_ORDER.slice(0, Math.min(12, Math.max(1, count))).sort((a, b) => a - b)
-}
+export const notesInPlay = (count) => inPlay(EAR_ORDER, count).sort((a, b) => a - b)
+export const nextNote = (count) => nextItem(EAR_ORDER, count)
 
-// A próxima nota que vai entrar (ou null se já estão todas)
-export const nextNote = (count) => (count < 12 ? EAR_ORDER[count] : null)
-
-// Pode entrar uma nota nova? recent = acertos (true/false) desde a última nota nova, do mais antigo ao mais novo
+// Pode entrar um item novo? recent = acertos (true/false) desde o último item novo, do mais antigo ao mais novo
 export function canUnlock(recent) {
   if (recent.length < UNLOCK.window) return false
   const last = recent.slice(-UNLOCK.window)
@@ -37,21 +39,27 @@ export function midisOf(pc, range = EAR_RANGE) {
   return out
 }
 
-// Sorteia a próxima pergunta (um número MIDI).
-// weights: peso de cada nota (notas mais fracas saem mais); prev: a pergunta anterior, que não se repete;
-// rand: função de 0 a 1 (Math.random, ou uma fixa nos testes)
-export function pickQuestion({ pcs, weights = {}, prev = null, rand = Math.random, range = EAR_RANGE }) {
-  const options = prev != null && pcs.length > 1 ? pcs.filter((pc) => pc !== prev % 12) : pcs
-  const total = options.reduce((sum, pc) => sum + (weights[pc] ?? 1), 0)
+// Sorteia um item. weights: peso de cada item (os mais fracos saem mais);
+// prev: o item anterior, que não se repete; rand: função de 0 a 1 (Math.random, ou uma fixa nos testes)
+export function pickItem({ items, weights = {}, prev = null, rand = Math.random }) {
+  const options = prev != null && items.length > 1 ? items.filter((item) => item !== prev) : items
+  const total = options.reduce((sum, item) => sum + (weights[item] ?? 1), 0)
   let r = rand() * total
-  let pc = options[options.length - 1]
   for (const option of options) {
     r -= weights[option] ?? 1
-    if (r < 0) {
-      pc = option
-      break
-    }
+    if (r < 0) return option
   }
+  return options[options.length - 1]
+}
+
+// Sorteia a altura (MIDI) de uma nota, numa oitava qualquer da faixa
+export function pickHeight(pc, rand = Math.random, range = EAR_RANGE) {
   const heights = midisOf(pc, range)
   return heights[Math.min(heights.length - 1, Math.floor(rand() * heights.length))]
+}
+
+// Sorteia a próxima pergunta do "que nota é essa?" (um número MIDI); prev é o MIDI anterior
+export function pickQuestion({ pcs, weights = {}, prev = null, rand = Math.random, range = EAR_RANGE }) {
+  const pc = pickItem({ items: pcs, weights, prev: prev != null ? prev % 12 : null, rand })
+  return pickHeight(pc, rand, range)
 }

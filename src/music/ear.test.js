@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canUnlock, EAR_ORDER, EAR_RANGE, midisOf, nextNote, notesInPlay, pickQuestion } from './ear.js'
+import { canUnlock, EAR_ORDER, EAR_RANGE, inPlay, midisOf, nextItem, nextNote, notesInPlay, pickItem, pickQuestion } from './ear.js'
 
 // Sequência fixa no lugar de Math.random, para o teste dar sempre o mesmo resultado
 const fixed = (...values) => {
@@ -46,5 +46,13 @@ describe('treino de ouvido', () => {
     // r = 0,5 do total 1 + 1 + 4 = 6 → cai na nota de peso 4 (a última)
     expect(pickQuestion({ pcs: [0, 4, 7], weights: { 7: 4 }, rand: fixed(0.5, 0) }) % 12).toBe(7)
     expect(pickQuestion({ pcs: [0, 4, 7], rand: fixed(0.1, 0) }) % 12).toBe(0)
+  })
+})
+
+describe('itens genéricos (intervalos, acordes…)', () => {
+  it('libera na ordem e sorteia sem repetir o anterior', () => {
+    expect(inPlay(['a', 'b', 'c'], 2)).toEqual(['a', 'b'])
+    expect(nextItem(['a', 'b'], 2)).toBe(null)
+    for (let i = 0; i < 30; i++) expect(pickItem({ items: ['a', 'b'], prev: 'a' })).toBe('b')
   })
 })

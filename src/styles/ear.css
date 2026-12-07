@@ -32,8 +32,8 @@
   transform: scale(0.94);
 }
 
-/* Enquanto o Dó de referência toca, o botão fica âmbar (a cor da referência) */
-.ear__play[data-hearing='ref'] {
+/* Enquanto o som que vem antes da pergunta toca (ex.: o Dó de referência), o botão fica âmbar */
+.ear__play[data-waiting] {
   background: var(--color-accent-light);
 }
 
@@ -127,4 +127,89 @@
 .ear__recent span[data-state='wrong'] {
   border-color: var(--color-danger);
   background: var(--color-danger);
+}
+
+/* Escolha do exercício: vários botões que quebram linha no celular */
+.ear__exercises {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-self: start;
+  padding: 0.3rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1.6rem;
+}
+
+/* Opções do exercício logo abaixo (ex.: com ou sem referência) */
+.ear__setup {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+}
+
+/* Escolher os itens à mão */
+.ear__picker {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+}
+
+/* Uma linha com todos; no celular, até 6 por linha (ex.: as 12 notas em 6 + 6) */
+.ear__pick-items {
+  display: grid;
+  grid-template-columns: repeat(var(--count), auto);
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+@media (max-width: 599px) {
+  .ear__pick-items {
+    grid-template-columns: repeat(min(var(--count), 6), auto);
+  }
+}
+
+.ear__pick-items .fbt__chip {
+  justify-content: center;
+  min-width: 2.75rem;
+  padding-inline: 0.7rem;
+  border: 1px solid var(--color-border);
+}
+
+.ear__presets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  font-size: 0.9rem;
+}
+
+.ear__preset {
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.ear__setup .seg,
+.ear__picker .seg {
+  width: fit-content;
+  max-width: 100%;
+}
+
+/* Celular: palco mais baixo, para as respostas aparecerem sem rolar */
+@media (max-width: 599px) {
+  .ear__stage {
+    gap: 0.35rem;
+    padding-block: 0;
+  }
+
+  .ear__play {
+    width: 4.25rem;
+    height: 4.25rem;
+  }
 }

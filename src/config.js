@@ -48,7 +48,11 @@ export const EAR_TOOL = {
   gapSeconds: 1.1, // da referência até a nota
   noteSeconds: 2.2, // quanto a nota soa
   autoNextMs: 1100, // depois de um acerto, a próxima nota vem sozinha
-  defaults: { mode: 'reference', allNotes: false },
+  defaults: {
+    exercise: 'note',
+    // pick: 'auto' = começa com poucos itens e vai liberando; 'custom' = a pessoa escolhe quais (custom)
+    note: { mode: 'reference', pick: 'auto', custom: [0, 2, 4, 5, 7, 9, 11] },
+  },
 }
 
 // Escalas: começa na Lá pentatônica menor, desenho 1 (o primeiro desenho que quase todo guitarrista aprende).
