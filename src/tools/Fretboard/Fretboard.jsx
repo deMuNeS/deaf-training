@@ -381,7 +381,7 @@ export default function Fretboard() {
           <p className="fbt__intro">{t('fretboard.intro')}</p>
         </div>
 
-        <div className="fbt__modes" role="group" aria-label={t('fretboard.modeLabel')}>
+        <div className="fbt__modes seg" role="group" aria-label={t('fretboard.modeLabel')}>
           {['screen', 'guitar'].map((m) => (
             <button key={m} type="button" className="fbt__chip" aria-pressed={mode === m} onClick={() => update({ mode: m })}>
               <Icon name={m === 'screen' ? 'fretboard' : 'mic'} size={18} />
@@ -515,7 +515,7 @@ export default function Fretboard() {
         )}
 
         <div className="fbt__options">
-          <div className="fbt__range" role="group" aria-label={t('fretboard.rangeLabel')}>
+          <div className="fbt__range seg" role="group" aria-label={t('fretboard.rangeLabel')}>
             <span aria-hidden="true">{t('fretboard.rangeLabel')}</span>
             {FRETBOARD.ranges.map((r) => (
               <button key={r} type="button" className="fbt__chip" aria-pressed={maxFret === r} onClick={() => update({ maxFret: r })}>

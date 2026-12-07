@@ -249,7 +249,7 @@ export default function Metronome() {
       />
 
       <div className="metro__options">
-        <div className="metro__meters" role="group" aria-label={t('metronome.meter')}>
+        <div className="metro__meters seg" role="group" aria-label={t('metronome.meter')}>
           {METRONOME.meters.map(([beats, value]) => (
             <button
               key={`${beats}/${value}`}

@@ -135,3 +135,92 @@ html:not(.is-ready) .app *::after {
     mask-position: 0 0;
   }
 }
+
+/* ---------- Indicadores que deslizam (anchor positioning) ----------
+   O item marcado vira uma âncora e um único indicador (o ::before da lista) se prende a ele;
+   quando a marcação muda, o indicador desliza até o novo item. O estado continua dito por
+   aria-current / aria-pressed: o indicador é só visual. Sem suporte, fica o destaque fixo
+   de antes (fundo do item marcado). */
+@supports (position-anchor: --seg-on) {
+  /* Grupos de botões com um marcado (idioma, modo, faixa, compasso): uma pílula só */
+  .seg {
+    position: relative;
+    isolation: isolate; /* a pílula fica atrás do texto dos botões */
+  }
+  .seg.seg > [aria-pressed='true'] {
+    anchor-name: --seg-on;
+    background: transparent;
+  }
+  .seg > button {
+    transition:
+      color 0.25s,
+      background-color 0.2s;
+  }
+  .seg::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    position-anchor: --seg-on;
+    inset-block: anchor(self-start) anchor(self-end);
+    inset-inline: anchor(self-start) anchor(self-end);
+    border: 1px solid transparent; /* borda transparente aparece no alto contraste do Windows */
+    border-radius: 999px;
+    background: var(--color-primary);
+  }
+
+  /* Menu das habilidades: uma linha fina, como uma corda, embaixo do item da página atual */
+  .header__nav ul {
+    position: relative;
+  }
+  .header__nav .header__link.is-active {
+    anchor-name: --nav-on;
+    background: transparent;
+  }
+  .header__nav ul::before {
+    content: '';
+    position: absolute;
+    position-anchor: --nav-on;
+    inset-block-start: calc(anchor(self-end) - 0.6rem);
+    inset-inline: calc(anchor(self-start) + 1rem) calc(anchor(self-end) + 1rem); /* largura do texto */
+    border-block-end: 2px solid var(--color-primary);
+    border-radius: 2px;
+    pointer-events: none;
+  }
+
+  /* Barra de abas do celular: a mesma linha, em cima da aba atual */
+  .tabbar ul {
+    position: relative;
+  }
+  .tabbar .tabbar__link.is-active {
+    anchor-name: --tab-on;
+    box-shadow: none;
+  }
+  .tabbar ul::before {
+    content: '';
+    position: absolute;
+    position-anchor: --tab-on;
+    inset-block-start: anchor(self-start);
+    inset-inline: calc(anchor(self-start) + 0.75rem) calc(anchor(self-end) + 0.75rem);
+    border-block-start: 2px solid var(--color-primary);
+    border-radius: 0 0 2px 2px;
+    pointer-events: none;
+  }
+
+  /* Nada marcado (ex.: compasso livre, metrônomo aberto): o indicador some */
+  .seg:not(:has([aria-pressed='true']))::before,
+  .header__nav ul:not(:has(.is-active))::before,
+  .tabbar ul:not(:has(.is-active))::before {
+    opacity: 0;
+  }
+
+  /* O deslizar, com um pequeno balanço no fim (como uma corda que assenta) */
+  @media (prefers-reduced-motion: no-preference) {
+    .seg::before,
+    .header__nav ul::before,
+    .tabbar ul::before {
+      transition:
+        inset 0.35s cubic-bezier(0.34, 1.35, 0.64, 1),
+        opacity 0.2s;
+    }
+  }
+}

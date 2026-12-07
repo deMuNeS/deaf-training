@@ -4,7 +4,7 @@ import { useI18n } from '../i18n/I18nContext.jsx'
 export default function LanguageSwitch() {
   const { language, setLanguage, t } = useI18n()
   return (
-    <div className="lang" role="group" aria-label={t('a11y.language')}>
+    <div className="lang seg" role="group" aria-label={t('a11y.language')}>
       {LANGUAGES.map((lang) => (
         <button
           key={lang.code}
