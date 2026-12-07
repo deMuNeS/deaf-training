@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest'
+import { canUnlock, EAR_ORDER, EAR_RANGE, midisOf, nextNote, notesInPlay, pickQuestion } from './ear.js'
+
+// Sequência fixa no lugar de Math.random, para o teste dar sempre o mesmo resultado
+const fixed = (...values) => {
+  let i = 0
+  return () => values[i++ % values.length]
+}
+
+describe('treino de ouvido', () => {
+  it('as 12 notas entram uma vez cada, começando por Dó, Sol e Mi', () => {
+    expect([...EAR_ORDER].sort((a, b) => a - b)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
+    expect(notesInPlay(3)).toEqual([0, 4, 7])
+    expect(nextNote(3)).toBe(9)
+    expect(nextNote(12)).toBe(null)
+  })
+
+  it('nota nova só com 90% de acerto nas últimas 20', () => {
+    const answers = (right, wrong) => [...Array(right).fill(true), ...Array(wrong).fill(false)]
+    expect(canUnlock(answers(18, 0))).toBe(false) // poucas respostas ainda
+    expect(canUnlock(answers(18, 2))).toBe(true)
+    expect(canUnlock(answers(17, 3))).toBe(false)
+    expect(canUnlock([false, false, ...answers(20, 0)])).toBe(true) // só as 20 últimas contam
+  })
+
+  it('cada nota aparece em 3 oitavas dentro da faixa', () => {
+    expect(midisOf(0)).toEqual([48, 60]) // C3 e C4 (C5 = 72 passa do Si da 1ª corda)
+    expect(midisOf(4)).toEqual([40, 52, 64])
+    for (let pc = 0; pc < 12; pc++) {
+      for (const m of midisOf(pc)) expect(m).toBeGreaterThanOrEqual(EAR_RANGE.low)
+      expect(midisOf(pc).length).toBeGreaterThanOrEqual(2)
+    }
+  })
+
+  it('sorteio: só notas em jogo, nunca a mesma nota duas vezes seguidas', () => {
+    const pcs = [0, 4, 7]
+    for (let i = 0; i < 50; i++) {
+      const prev = pickQuestion({ pcs })
+      const next = pickQuestion({ pcs, prev })
+      expect(pcs).toContain(next % 12)
+      expect(next % 12).not.toBe(prev % 12)
+    }
+  })
+
+  it('sorteio: nota com peso maior sai mais', () => {
+    // r = 0,5 do total 1 + 1 + 4 = 6 → cai na nota de peso 4 (a última)
+    expect(pickQuestion({ pcs: [0, 4, 7], weights: { 7: 4 }, rand: fixed(0.5, 0) }) % 12).toBe(7)
+    expect(pickQuestion({ pcs: [0, 4, 7], rand: fixed(0.1, 0) }) % 12).toBe(0)
+  })
+})

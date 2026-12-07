@@ -31,12 +31,24 @@ export const STORAGE_KEYS = {
   fretboardProgress: 'deaf-treino.fretboard-memory', // memória e rapidez de cada casa (modelo de domínio)
   scales: 'deaf-treino.scales', // tom, escala, desenho e opções do treino de escalas
   scalesProgress: 'deaf-treino.scales-memory', // domínio de cada desenho de escala (modelo de domínio)
+  ear: 'deaf-treino.ear', // opções do treino de ouvido
+  earProgress: 'deaf-treino.ear-memory', // domínio de cada nota no treino de ouvido e notas liberadas
 }
 
 // Notas no braço: modo de resposta, trecho do braço e opções. Começa só com as notas naturais (mais fácil).
 export const FRETBOARD = {
   ranges: [5, 12],
   defaults: { mode: 'screen', maxFret: 12, naturalOnly: true, leftHanded: false },
+}
+
+// Treino de ouvido: o site toca uma nota e a pessoa diz qual é.
+// Com referência, o Dó (C4) toca antes; sem referência, só a nota (o mais difícil).
+export const EAR_TOOL = {
+  referenceMidi: 60, // Dó central
+  gapSeconds: 1.1, // da referência até a nota
+  noteSeconds: 2.2, // quanto a nota soa
+  autoNextMs: 1100, // depois de um acerto, a próxima nota vem sozinha
+  defaults: { mode: 'reference', allNotes: false },
 }
 
 // Escalas: começa na Lá pentatônica menor, desenho 1 (o primeiro desenho que quase todo guitarrista aprende).

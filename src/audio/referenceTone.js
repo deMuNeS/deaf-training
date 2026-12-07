@@ -105,6 +105,57 @@ export async function playReference(freq, instrumentId = 'guitar', volume = 1) {
   }
 }
 
+// ---------- Sequências (treino de ouvido) ----------
+let sequence = null // a sequência tocando agora: começar outra cala esta
+
+// Toca notas uma depois da outra, no relógio do áudio (ex.: o Dó de referência e depois a nota do treino).
+// gap: segundos de uma nota para a próxima; length: quanto a última nota soa.
+// Devolve o instante (no relógio de performance.now) em que a última nota começa, ou null se não tocou.
+export async function playNotes(midis, { gap = 1, length = 2, instrumentId = 'guitar', volume = 0.9 } = {}) {
+  const c = audioContext()
+  c.resume()
+  stopNotes()
+  current?.stop()
+  const mine = { bus: null }
+  sequence = mine
+  let samples
+  try {
+    samples = await Promise.all(midis.map((midi) => loadSample(instrumentId, midi)))
+  } catch {
+    return null // sem internet na primeira vez: não dá para tocar
+  }
+  if (sequence !== mine) return null // pediram outra enquanto carregava
+
+  mine.bus = c.createGain()
+  mine.bus.connect(c.destination)
+  const start = c.currentTime + 0.05
+  samples.forEach((sample, i) => {
+    const t = start + i * gap
+    const last = i === samples.length - 1
+    const dur = Math.min(last ? length : gap - 0.05, sample.buffer.duration / sample.rate)
+    const source = c.createBufferSource()
+    source.buffer = sample.buffer
+    source.playbackRate.value = sample.rate
+    const gain = c.createGain()
+    gain.gain.setValueAtTime(volume, t)
+    gain.gain.setValueAtTime(volume, t + Math.max(0, dur - 0.2))
+    gain.gain.linearRampToValueAtTime(0, t + dur) // termina sem estalo
+    source.connect(gain).connect(mine.bus)
+    source.start(t)
+    source.stop(t + dur + 0.05)
+  })
+  return performance.now() + (start + (samples.length - 1) * gap - c.currentTime) * 1000
+}
+
+// Cala a sequência que estiver tocando
+export function stopNotes() {
+  const old = sequence
+  sequence = null
+  if (!old?.bus) return
+  old.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.02)
+  setTimeout(() => old.bus.disconnect(), 200)
+}
+
 // Lista de todas as gravações usadas (para conferir que nenhuma falta)
 export function allSampleFiles() {
   return Object.values(SAMPLE_SETS).flatMap((set) => {

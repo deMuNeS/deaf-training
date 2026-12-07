@@ -1,0 +1,130 @@
+/* Treino de ouvido: usa a base do treino de notas no braço (.fbt) e acrescenta o palco com o botão de ouvir */
+
+.ear__mode-hint {
+  margin-top: -0.35rem;
+  color: var(--color-text-muted);
+}
+
+/* Palco: botão redondo de ouvir e a pergunta */
+.ear__stage {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  padding-block: clamp(0.5rem, 3vh, 1.5rem);
+}
+
+.ear__play {
+  display: grid;
+  place-items: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: 0 10px 26px rgb(0 0 0 / 0.35);
+  transition:
+    transform 0.2s var(--ease-out),
+    background-color 0.2s;
+}
+
+.ear__play:active {
+  transform: scale(0.94);
+}
+
+/* Enquanto o Dó de referência toca, o botão fica âmbar (a cor da referência) */
+.ear__play[data-hearing='ref'] {
+  background: var(--color-accent-light);
+}
+
+.ear__play-label {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.ear__prompt {
+  margin-top: 0.4rem;
+}
+
+.ear__stage[data-tone='correct'] .ear__prompt {
+  color: var(--color-success);
+}
+
+.ear__stage[data-tone='wrong'] .ear__prompt {
+  color: var(--color-danger);
+}
+
+/* Poucas notas em jogo: botões de tamanho normal, centralizados, sem esticar a linha toda */
+.ear__answers {
+  max-width: min(52rem, calc(var(--count) * 6.5rem));
+}
+
+.ear__answers .fbt__note[data-new] {
+  border-color: var(--color-accent-light);
+}
+
+.ear__actions,
+.ear__new {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+/* Aviso de nota nova */
+.ear__new {
+  padding: 0.9rem 1.25rem;
+  border: 1px solid var(--color-accent-light);
+  border-radius: calc(var(--radius) + 4px);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
+
+.ear__new p {
+  flex-basis: 100%;
+  font-weight: 700;
+  text-align: center;
+}
+
+.ear__error {
+  color: var(--color-danger);
+  text-align: center;
+}
+
+/* Notas em jogo e a contagem para a próxima */
+.ear__level {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  text-align: center;
+}
+
+.ear__muted {
+  color: var(--color-text-muted);
+}
+
+.ear__recent {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem;
+  max-width: 20rem;
+}
+
+.ear__recent span {
+  width: 0.65rem;
+  height: 0.65rem;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+}
+
+.ear__recent span[data-state='right'] {
+  border-color: var(--color-success);
+  background: var(--color-success);
+}
+
+.ear__recent span[data-state='wrong'] {
+  border-color: var(--color-danger);
+  background: var(--color-danger);
+}
