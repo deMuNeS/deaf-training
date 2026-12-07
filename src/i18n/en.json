@@ -88,6 +88,7 @@
     "keyboardHint": "Keyboard: letters A to G answer, add Shift for sharp. Enter goes to the next note."
   },
   "tuner": {
+    "shortcuts": "Keyboard: 1 to {n} play the string · Space turns the microphone on and off · A goes back to automatic",
     "intro": "Pick your instrument and tuning, then play one string at a time.",
     "instrument": "Instrument",
     "tuning": "Tuning",
@@ -222,6 +223,7 @@
     "countIn": "Get ready: {n}",
     "nowAt": "String {string}, fret {fret}",
     "loadError": "Could not load the guitar sound. Check your connection and try again.",
+    "shortcuts": "Keyboard: Space plays along and stops · O plays the scale · ↑ ↓ change the tempo · ← → change the shape",
     "micText": "Want the site to check your notes? Turn on the microphone: in Play along, every note you play is compared with the one shown, and clean rounds raise your scales level. The sound is analyzed here on your device: nothing is recorded or sent.",
     "micOn": "Microphone on. In Play along the guide stays silent, so the microphone hears only your guitar.",
     "micStart": "Check with the microphone",

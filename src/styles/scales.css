@@ -496,3 +496,10 @@
   min-width: 7em;
   color: var(--color-text);
 }
+
+/* No celular não há teclado: esconde a dica de atalhos */
+@media (hover: none) {
+  .scl__keys {
+    display: none;
+  }
+}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import useShortcuts from '../../hooks/useShortcuts.js'
 import { MAX_FREQ, MIN_FREQ, openMicrophone } from '../../audio/pitchInput.js'
 import { playReference } from '../../audio/referenceTone.js'
 import Icon from '../../components/Icon.jsx'
@@ -239,6 +240,25 @@ export default function Tuner() {
 
   const update = (changes) => setSettings((s) => ({ ...s, ...changes }))
 
+  // Ouve a nota de referência de uma corda (e a corda desenhada vibra junto)
+  function listenString(i) {
+    playReference(midiToFrequency(midis[i], settings.a4), instrument.id)
+    ringString(i)
+  }
+
+  // Teclado: 1 a 9 tocam a corda com esse número, Espaço liga e desliga o microfone, A volta ao automático
+  useShortcuts((e) => {
+    const n = Number(e.key)
+    if (n >= 1 && n <= notes.length) listenString(notes.length - n) // a corda 1 é a mais aguda (a última da lista)
+    else if (e.key === ' ') {
+      if (mic === 'on') stopMic()
+      else if (mic === 'idle' || mic === 'error') startMic()
+      else return false
+    } else if (e.key.toLowerCase() === 'a') setLocked(null)
+    else return false
+    return true
+  })
+
   function changeInstrument(id) {
     setLocked(null)
     setReading(null)
@@ -435,10 +455,7 @@ export default function Tuner() {
                     <button
                       type="button"
                       className="tuner__listen"
-                      onClick={() => {
-                        playReference(midiToFrequency(midis[i], settings.a4), instrument.id)
-                        ringString(i)
-                      }}
+                      onClick={() => listenString(i)}
                       aria-label={t('tuner.listen', { note })}
                     >
                       <Icon name="sound" size={20} />
@@ -447,6 +464,7 @@ export default function Tuner() {
                 )
               })}
           </ol>
+          <p className="tuner__keys">{t('tuner.shortcuts', { n: Math.min(9, notes.length) })}</p>
         </div>
       </div>
     </section>

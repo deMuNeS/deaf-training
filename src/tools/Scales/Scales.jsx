@@ -6,6 +6,7 @@ import Icon from '../../components/Icon.jsx'
 import { SCALE_TOOL, STORAGE_KEYS } from '../../config.js'
 import useMediaQuery from '../../hooks/useMediaQuery.js'
 import useMicNote from '../../hooks/useMicNote.js'
+import useShortcuts from '../../hooks/useShortcuts.js'
 import { useI18n } from '../../i18n/I18nContext.jsx'
 import { scrollToElement } from '../../scroll/smoothScroll.js'
 import { cellKey, STANDARD_GUITAR } from '../../music/fretboard.js'
@@ -278,6 +279,22 @@ export default function Scales() {
     return () => cancelAnimationFrame(frame)
   }, [play])
 
+  const bpmStep = SCALE_TOOL.bpmStep
+
+  // Teclado: Espaço toca junto e para, O ouve a escala, ↑ ↓ mudam o andamento, ← → trocam o desenho
+  useShortcuts((e) => {
+    const key = e.key.toLowerCase()
+    if (key === ' ') startPlaying('along')
+    else if (key === 'o') startPlaying('listen')
+    else if (key === 'arrowup' || key === 'arrowdown') update({ bpm: clampBpm(bpm + (key === 'arrowup' ? bpmStep : -bpmStep)) })
+    else if (key === 'arrowleft' || key === 'arrowright') {
+      const next = position + (key === 'arrowright' ? 1 : -1)
+      if (next < 0 || next > positions.length) return false
+      update({ position: next })
+    } else return false
+    return true
+  })
+
   // Clicar numa nota da lista: ouve essa nota (na altura em que ela aparece no desenho)
   const hear = (step) => {
     const cell = exercise.find((c) => c.step === step)
@@ -285,7 +302,6 @@ export default function Scales() {
   }
 
   const toneOf = (step) => (step === 0 ? 'root' : step === color ? 'color' : 'note')
-  const bpmStep = SCALE_TOOL.bpmStep
 
   return (
     <section className="container scl">
@@ -557,6 +573,7 @@ export default function Scales() {
           <p className="sr-only" aria-live="polite">
             {count > 0 ? t('scales.countIn', { n: count }) : score?.last != null ? t('scales.lastPass', { pct: score.last }) : ''}
           </p>
+          <p className="scl__hint scl__keys">{t('scales.shortcuts')}</p>
           {loadError && (
             <p className="scl__error" role="alert">
               {t('scales.loadError')}

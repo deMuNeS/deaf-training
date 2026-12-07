@@ -382,3 +382,16 @@
 .tuner__string[data-active] .tuner__line path {
   filter: drop-shadow(0 0 5px var(--line-color));
 }
+
+/* Dica de atalhos (escondida no celular, que não tem teclado) */
+.tuner__keys {
+  margin-top: 0.75rem;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+@media (hover: none) {
+  .tuner__keys {
+    display: none;
+  }
+}

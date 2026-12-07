@@ -88,6 +88,7 @@
     "keyboardHint": "Teclado: as letras de A a G respondem; com Shift, sustenido. Enter passa para a próxima."
   },
   "tuner": {
+    "shortcuts": "Teclado: 1 a {n} tocam a corda · Espaço liga e desliga o microfone · A volta ao automático",
     "intro": "Escolha o instrumento e a afinação, depois toque uma corda de cada vez.",
     "instrument": "Instrumento",
     "tuning": "Afinação",
@@ -222,6 +223,7 @@
     "countIn": "Prepare-se: {n}",
     "nowAt": "{string}ª corda, casa {fret}",
     "loadError": "Não deu para carregar o som do violão. Confira a internet e tente de novo.",
+    "shortcuts": "Teclado: Espaço toca junto e para · O ouve a escala · ↑ ↓ mudam o andamento · ← → trocam o desenho",
     "micText": "Quer que o site confira suas notas? Ligue o microfone: no Tocar junto, cada nota que você toca é comparada com a nota pedida, e as voltas certas sobem o seu nível de escalas. O som é analisado aqui no seu aparelho: nada é gravado nem enviado.",
     "micOn": "Microfone ligado. No Tocar junto, o guia fica mudo para o microfone ouvir só o seu violão.",
     "micStart": "Conferir com o microfone",
