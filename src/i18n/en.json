@@ -222,6 +222,12 @@
     "countIn": "Get ready: {n}",
     "nowAt": "String {string}, fret {fret}",
     "loadError": "Could not load the guitar sound. Check your connection and try again.",
+    "micText": "Want the site to check your notes? Turn on the microphone: in Play along, every note you play is compared with the one shown, and clean rounds raise your scales level. The sound is analyzed here on your device: nothing is recorded or sent.",
+    "micOn": "Microphone on. In Play along the guide stays silent, so the microphone hears only your guitar.",
+    "micStart": "Check with the microphone",
+    "score": "{hits} of {total} notes right",
+    "lastPass": "last round: {pct}%",
+    "hearing": "hearing {note}",
     "howTo": "How to practice",
     "tips": {
       "t1": "Start slow: 80 BPM, one note per click. Only go up 10 BPM once you can play the whole shape with no mistakes.",

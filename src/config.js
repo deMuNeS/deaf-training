@@ -30,6 +30,7 @@ export const STORAGE_KEYS = {
   fretboard: 'deaf-treino.fretboard', // configurações do treino de notas no braço
   fretboardProgress: 'deaf-treino.fretboard-memory', // memória e rapidez de cada casa (modelo de domínio)
   scales: 'deaf-treino.scales', // tom, escala, desenho e opções do treino de escalas
+  scalesProgress: 'deaf-treino.scales-memory', // domínio de cada desenho de escala (modelo de domínio)
 }
 
 // Notas no braço: modo de resposta, trecho do braço e opções. Começa só com as notas naturais (mais fácil).

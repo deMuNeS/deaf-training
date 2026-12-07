@@ -1,10 +1,20 @@
 import { PitchDetector } from 'pitchy'
+import { STORAGE_KEYS, TUNER } from '../config.js'
 
 // Escuta o microfone e descobre a frequência tocada (algoritmo McLeod, da biblioteca pitchy).
 // Privacidade: o som do microfone só é analisado aqui; não toca na caixa de som, não é gravado nem enviado.
 
 export const MIN_FREQ = 25 // Hz: abaixo disso é barulho (o Si grave do baixo de 5 cordas tem 31 Hz)
 export const MAX_FREQ = 1400 // Hz: acima de qualquer corda solta
+
+// O Lá de referência escolhido no afinador (440 Hz se a pessoa nunca mudou)
+export function readA4() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.tuner))?.a4 || TUNER.defaults.a4
+  } catch {
+    return TUNER.defaults.a4
+  }
+}
 
 // Pede o microfone e devolve um "leitor". Erros: err.code = 'unsupported' | 'denied' | 'error'.
 export async function openMicrophone({ windowSize = 4096 } = {}) {

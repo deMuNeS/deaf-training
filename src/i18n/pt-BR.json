@@ -222,6 +222,12 @@
     "countIn": "Prepare-se: {n}",
     "nowAt": "{string}ª corda, casa {fret}",
     "loadError": "Não deu para carregar o som do violão. Confira a internet e tente de novo.",
+    "micText": "Quer que o site confira suas notas? Ligue o microfone: no Tocar junto, cada nota que você toca é comparada com a nota pedida, e as voltas certas sobem o seu nível de escalas. O som é analisado aqui no seu aparelho: nada é gravado nem enviado.",
+    "micOn": "Microfone ligado. No Tocar junto, o guia fica mudo para o microfone ouvir só o seu violão.",
+    "micStart": "Conferir com o microfone",
+    "score": "{hits} de {total} notas certas",
+    "lastPass": "última volta: {pct}%",
+    "hearing": "ouvindo {note}",
     "howTo": "Como praticar",
     "tips": {
       "t1": "Comece devagar: 80 BPM, uma nota por clique. Só suba 10 BPM quando tocar o desenho inteiro sem errar.",

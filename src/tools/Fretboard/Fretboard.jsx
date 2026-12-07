@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { playCorrect, playWrong, WRONG_SOUND_MS } from '../../audio/feedbackSounds.js'
-import { MAX_FREQ, MIN_FREQ, openMicrophone } from '../../audio/pitchInput.js'
+import { MAX_FREQ, MIN_FREQ, openMicrophone, readA4 } from '../../audio/pitchInput.js'
 import FretboardView from '../../components/FretboardView.jsx'
 import Icon from '../../components/Icon.jsx'
-import { FRETBOARD, STORAGE_KEYS, TUNER } from '../../config.js'
+import { FRETBOARD, STORAGE_KEYS } from '../../config.js'
 import useMediaQuery from '../../hooks/useMediaQuery.js'
 import { useI18n } from '../../i18n/I18nContext.jsx'
 import {
@@ -54,14 +54,6 @@ function readSettings() {
     maxFret: FRETBOARD.ranges.includes(s.maxFret) ? s.maxFret : FRETBOARD.defaults.maxFret,
     naturalOnly: Boolean(s.naturalOnly),
     leftHanded: Boolean(s.leftHanded),
-  }
-}
-
-function readA4() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.tuner))?.a4 || TUNER.defaults.a4 // o mesmo Lá do afinador
-  } catch {
-    return TUNER.defaults.a4
   }
 }
 

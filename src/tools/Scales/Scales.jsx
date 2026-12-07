@@ -5,9 +5,10 @@ import FretboardView from '../../components/FretboardView.jsx'
 import Icon from '../../components/Icon.jsx'
 import { SCALE_TOOL, STORAGE_KEYS } from '../../config.js'
 import useMediaQuery from '../../hooks/useMediaQuery.js'
+import useMicNote from '../../hooks/useMicNote.js'
 import { useI18n } from '../../i18n/I18nContext.jsx'
 import { cellKey, STANDARD_GUITAR } from '../../music/fretboard.js'
-import { midiToFrequency } from '../../music/notes.js'
+import { midiToFrequency, SHARP_NAMES } from '../../music/notes.js'
 import {
   CHARACTERISTIC,
   PATTERNS,
@@ -21,14 +22,17 @@ import {
   scaleSteps,
   spellScale,
 } from '../../music/scales.js'
+import { readScalesProgress, recordPass, saveScalesProgress } from '../../progress/scalesProgress.js'
 
 // Escalas: escolha o tom e a escala e veja as notas no braço (tônica em âmbar, graus opcionais),
 // decore um desenho por vez, ouça a escala com som de violão e treine junto com o metrônomo.
+// Com o microfone ligado, o Tocar junto confere cada nota e alimenta o nível de escalas do radar.
 
 const OPEN = STANDARD_GUITAR
 const STRING_LABELS = ['E', 'A', 'D', 'G', 'B', 'E']
 const ROOTS = Array.from({ length: 12 }, (_, pc) => pc)
 const TIPS = ['t1', 't2', 't3', 't4', 't5', 't6']
+const LATE_MS = 300 // o microfone leva um instante para firmar a nota: cada nota vale até um pouco depois da próxima
 
 // Nomes com os símbolos de verdade: C# → C♯, Bb → B♭, b3 → ♭3
 const pretty = (name) => name.replace(/#/g, '♯').replace(/^([A-G])(b+)$/, (_, letter, flats) => letter + '♭'.repeat(flats.length))
@@ -67,6 +71,12 @@ export default function Scales() {
   const [count, setCount] = useState(0) // contagem antes do treino: 4, 3, 2, 1
   const [pluck, setPluck] = useState(null)
   const [loadError, setLoadError] = useState(false)
+  const [hitNow, setHitNow] = useState(false) // o microfone já ouviu a nota da vez
+  const [score, setScore] = useState(null) // { hits, total, last }: placar do treino conferido
+  const { mic, start: startMic, stop: stopMic, noteRef } = useMicNote()
+  const micOn = mic === 'on'
+  const judgeRef = useRef(null) // conferência em andamento (notas esperando o microfone)
+  const hearingRef = useRef(null) // "ouvindo A": escrito direto na tela, muda a cada quadro
   const playerRef = useRef(null)
   const runRef = useRef([]) // as notas do exercício que está tocando
   const mountedRef = useRef(true)
@@ -116,7 +126,7 @@ export default function Scales() {
   const marks = cells.map((cell) => {
     const outside = shape && !inShape.has(cellKey(cell))
     const sounding = now && now.string === cell.string && now.fret === cell.fret
-    const tone = sounding ? 'play' : outside ? 'dim' : cell.step === 0 ? 'root' : cell.step === color ? 'color' : 'note'
+    const tone = sounding ? (hitNow ? 'correct' : 'play') : outside ? 'dim' : cell.step === 0 ? 'root' : cell.step === color ? 'color' : 'note'
     const text = outside ? null : labels === 'degrees' ? degreeOf(cell.step) : nameOf(cell.step)
     return { string: cell.string, fret: cell.fret, tone, text }
   })
@@ -124,9 +134,24 @@ export default function Scales() {
   // ---------- Tocar ----------
   function stopPlaying() {
     playerRef.current?.stop()
+    judgeRef.current = null
     setPlay(null)
     setCurrent(-1)
     setCount(0)
+    setHitNow(false)
+  }
+
+  // Ligar ou desligar o microfone recomeça o treino (o guia fica mudo com o microfone ligado)
+  function toggleMic() {
+    stopPlaying()
+    if (micOn) stopMic()
+    else startMic()
+  }
+
+  // Nome de uma nota ouvida: com a grafia da escala, se ela fizer parte
+  const nameOfMidi = (midi) => {
+    const step = (midi - root + 120) % 12
+    return steps.includes(step) ? nameOf(step) : pretty(SHARP_NAMES[midi % 12])
   }
 
   // Mudar o tom, a escala, o desenho ou o andamento para o que estiver tocando
@@ -144,13 +169,29 @@ export default function Scales() {
     setCurrent(-1)
     setCount(0)
     const along = kind === 'along'
+    const check = along && micOn // conferir cada nota com o microfone
+    judgeRef.current = check
+      ? {
+          pending: [], // notas tocadas que ainda podem ser ouvidas: { index, midi, end, hit }
+          hits: 0,
+          total: 0,
+          passHits: 0,
+          passTotal: 0,
+          last: null,
+          stepMs: 60000 / bpm / perBeat,
+          scale,
+          shape: position || 1,
+          hearing: (midi) => t('scales.hearing', { note: nameOfMidi(midi) }),
+        }
+      : null
+    setScore(check ? { hits: 0, total: 0, last: null } : null)
     const started = await playerRef.current.start({
       midis: sequence.map((c) => c.midi),
       bpm,
       perBeat,
       countIn: along ? SCALE_TOOL.countIn : 0,
       clicks: along,
-      guide: !along || guide,
+      guide: !along || (guide && !check), // o guia não pode tocar enquanto o microfone escuta
       loop: along, // tocar junto repete até a pessoa parar
     })
     if (started === false && mountedRef.current) {
@@ -163,8 +204,44 @@ export default function Scales() {
   useEffect(() => {
     if (!play) return
     let frame = 0
+
+    // A nota da vez vale se o microfone ouvir a nota certa (ou a mesma uma oitava acima ou abaixo,
+    // porque o microfone às vezes erra a oitava) entre o clique dela e um pouco depois do próximo
+    const judge = (j, now) => {
+      const heard = noteRef.current
+      const newest = j.pending.at(-1)
+      for (const p of j.pending) {
+        if (!p.hit && heard !== null && (heard === p.midi || Math.abs(heard - p.midi) === 12)) {
+          p.hit = true
+          if (p === newest) setHitNow(true)
+        }
+      }
+      let changed = false
+      while (j.pending.length && now > j.pending[0].end) {
+        const p = j.pending.shift()
+        j.hits += p.hit ? 1 : 0
+        j.passHits += p.hit ? 1 : 0
+        j.total++
+        j.passTotal++
+        changed = true
+        // Fim de uma volta no desenho: vira uma resposta do modelo de domínio
+        if (p.index === runRef.current.length - 1) {
+          const pass = { scale: j.scale, shape: j.shape, hits: j.passHits, total: j.passTotal, msPerNote: j.stepMs }
+          saveScalesProgress(recordPass(readScalesProgress(), { ...pass, now: Date.now() }))
+          j.last = Math.round((100 * j.passHits) / j.passTotal)
+          j.passHits = 0
+          j.passTotal = 0
+        }
+      }
+      if (changed) setScore({ hits: j.hits, total: j.total, last: j.last })
+      const text = heard === null ? '' : j.hearing(heard)
+      if (hearingRef.current && hearingRef.current.textContent !== text) hearingRef.current.textContent = text
+    }
+
     const tick = () => {
       const player = playerRef.current
+      const j = judgeRef.current
+      const now = performance.now()
       for (const event of player.takeHeard()) {
         if (event.index < 0) {
           setCount(event.count)
@@ -172,9 +249,12 @@ export default function Scales() {
           const cell = runRef.current[event.index]
           setCount(0)
           setCurrent(event.index)
-          setPluck({ string: cell.string, at: performance.now(), tone: 'play' })
+          setHitNow(false)
+          setPluck({ string: cell.string, at: now, tone: 'play' })
+          j?.pending.push({ index: event.index, midi: cell.midi, end: now + j.stepMs + LATE_MS, hit: false })
         }
       }
+      if (j) judge(j, now)
       if (player.finished) {
         player.stop()
         setPlay(null)
@@ -399,9 +479,28 @@ export default function Scales() {
           </div>
 
           <label className="scl__toggle">
-            <input type="checkbox" checked={guide} onChange={(e) => update({ guide: e.target.checked })} />
+            <input
+              type="checkbox"
+              checked={guide && !micOn}
+              disabled={micOn}
+              onChange={(e) => update({ guide: e.target.checked })}
+            />
             {t('scales.guide')}
           </label>
+
+          {/* Conferir com o microfone: só liga quando a pessoa pede, com a explicação antes */}
+          <div className="scl__mic">
+            <p className="scl__hint">{t(micOn ? 'scales.micOn' : 'scales.micText')}</p>
+            {mic === 'denied' && <p className="scl__error">{t('tuner.micDenied')}</p>}
+            {mic === 'error' && <p className="scl__error">{t('tuner.micError')}</p>}
+            {mic === 'unsupported' && <p className="scl__error">{t('tuner.micUnsupported')}</p>}
+            {mic !== 'unsupported' && (
+              <button type="button" className="btn btn--ghost" onClick={toggleMic} disabled={mic === 'starting'}>
+                <Icon name="mic" size={20} />
+                {micOn ? t('tuner.micStop') : mic === 'starting' ? t('tuner.micStarting') : t('scales.micStart')}
+              </button>
+            )}
+          </div>
 
           <div className="scl__actions">
             <button type="button" className="btn btn--ghost" onClick={() => startPlaying('listen')}>
@@ -419,15 +518,22 @@ export default function Scales() {
             {count > 0 && <span className="scl__now-big" key={`c${count}`}>{count}</span>}
             {!count && now && (
               <>
-                <span className="scl__now-big" key={`n${current}`} data-tone={toneOf(now.step)}>
+                <span className="scl__now-big" key={`n${current}`} data-tone={toneOf(now.step)} data-hit={hitNow}>
                   {labels === 'degrees' ? degreeOf(now.step) : nameOf(now.step)}
                 </span>
                 <span className="scl__now-where">{t('scales.nowAt', { string: 6 - now.string, fret: now.fret })}</span>
               </>
             )}
           </div>
+          {score && (
+            <p className="scl__score">
+              <span>{t('scales.score', { hits: score.hits, total: score.total })}</span>
+              {score.last !== null && <span>{t('scales.lastPass', { pct: score.last })}</span>}
+              {play === 'along' && micOn && <span className="scl__hearing" ref={hearingRef} aria-hidden="true" />}
+            </p>
+          )}
           <p className="sr-only" aria-live="polite">
-            {count > 0 ? t('scales.countIn', { n: count }) : ''}
+            {count > 0 ? t('scales.countIn', { n: count }) : score?.last != null ? t('scales.lastPass', { pct: score.last }) : ''}
           </p>
           {loadError && (
             <p className="scl__error" role="alert">
