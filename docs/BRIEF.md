@@ -46,7 +46,7 @@ Recomendação, para manter a lista de dependências curta (o autor é iniciante
 
 - **Vite + React (JavaScript, não TypeScript)** e CSS próprio, igual ao teaser.
 - **Roteamento simples** (`react-router`) com uma página por ferramenta, ou abas, se for mais simples.
-- **Áudio:** Web Audio API direto para o metrônomo e para o som de referência. Para a detecção de nota do afinador, usar um algoritmo de pitch conhecido (autocorrelação ou YIN); considerar a biblioteca `pitchy` (pequena) em vez de escrever do zero. Dizer qual biblioteca e por quê antes de instalar. Tone.js só se realmente ajudar.
+- **Áudio:** Web Audio API direto para o metrônomo e para o som de referência. Decisão do autor: o som de referência do afinador usa gravações reais do instrumento (banco FluidR3 GM, CC BY 3.0, em `public/samples/` com créditos), nunca som sintetizado, que soava como teclado. Para a detecção de nota do afinador, usar um algoritmo de pitch conhecido (autocorrelação ou YIN); considerar a biblioteca `pitchy` (pequena) em vez de escrever do zero. Dizer qual biblioteca e por quê antes de instalar. Tone.js só se realmente ajudar.
 - **Braço:** SVG gerado em código a partir de dados (afinação, número de trastes), nunca desenhado à mão. Um componente reutilizado pelas notas, escalas e afinador.
 - **Teoria musical:** um módulo puro (`src/music/`) com notas, intervalos, escalas e afinações, **sem React dentro**, para ser fácil de testar e de reaproveitar no jogo depois.
 - **Testes:** testes unitários só para o módulo de teoria musical e para a conversão frequência → nota/cents (Vitest). O resto se confere rodando.
