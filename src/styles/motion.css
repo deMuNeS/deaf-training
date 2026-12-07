@@ -96,3 +96,42 @@ html:not(.is-ready) .app *::after {
     box-shadow: 0 0 0 14px color-mix(in srgb, var(--color-primary) 0%, transparent);
   }
 }
+
+/* ---------- Troca de página ----------
+   A página antiga apaga rápido; a nova entra varrida da esquerda para a direita, com a borda
+   suave, como luz passando pelas cordas. Só com movimento liberado. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(.page-exit) {
+    animation: page-out 0.16s var(--ease-out) both;
+  }
+  ::view-transition-new(.page-enter) {
+    mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+    mask-size: 250% 100%;
+    animation: page-in 0.5s var(--ease-out) 0.06s both;
+  }
+}
+/* Com movimento reduzido, nem o esmaecer padrão do navegador: a troca é imediata */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+    filter: blur(2px);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0.2;
+    transform: translateY(10px);
+    mask-position: 100% 0;
+  }
+  to {
+    mask-position: 0 0;
+  }
+}

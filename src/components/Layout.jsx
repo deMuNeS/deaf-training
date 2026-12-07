@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, ViewTransition } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import { jumpToTop } from '../scroll/smoothScroll.js'
@@ -33,9 +33,23 @@ export default function Layout() {
   const scrolled = useScrolledPastHero(isHome)
   const headerState = !isHome ? 'page' : scrolled ? 'scrolled' : 'hero'
 
-  // Ao trocar de página, volta ao topo sem animação
-  useEffect(() => {
+  // Ao trocar de página, volta ao topo sem animação. Layout effect: acontece antes da "foto"
+  // da página nova tirada pela transição, senão ela entraria ainda rolada
+  useLayoutEffect(() => {
     jumpToTop()
+  }, [pathname])
+
+  // Se o foco estava num link que sumiu junto com a página antiga, leva o foco para o conteúdo novo
+  // (quem usa teclado ou leitor de tela não fica perdido)
+  // (layout effect: roda logo depois que a página antiga sai do DOM, dentro da transição)
+  const firstRender = useRef(true)
+  useLayoutEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false
+      return
+    }
+    const active = document.activeElement
+    if (!active || active === document.body || !active.isConnected) mainRef.current?.focus({ preventScroll: true })
   }, [pathname])
 
   return (
@@ -46,7 +60,11 @@ export default function Layout() {
       </button>
       <Header state={headerState} />
       <main id="main" className="main" tabIndex={-1} ref={mainRef}>
-        <Outlet />
+        {/* Troca de página animada (ver motion.css). O roteador já navega dentro de startTransition,
+            e o React usa a View Transitions API do navegador; sem suporte, a troca é instantânea */}
+        <ViewTransition key={pathname} default="none" enter="page-enter" exit="page-exit">
+          <Outlet />
+        </ViewTransition>
       </main>
       {!isHome && <TabBar />}
     </div>

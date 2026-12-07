@@ -64,6 +64,11 @@ svg {
   outline: 3px solid var(--color-accent-light);
   outline-offset: 3px;
 }
+/* O conteúdo principal recebe foco só por código (pular para o conteúdo, troca de página):
+   não precisa de contorno em volta da página inteira */
+.main:focus {
+  outline: none;
+}
 
 .container {
   width: 100%;
