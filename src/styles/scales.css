@@ -71,7 +71,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   padding: 0 0.95rem;
   border: 0;
   border-radius: 999px;
@@ -83,7 +83,7 @@
 }
 
 .scl__chip--num {
-  min-width: 2.5rem;
+  min-width: 2.75rem;
   padding: 0 0.5rem;
   font-variant-numeric: tabular-nums;
 }

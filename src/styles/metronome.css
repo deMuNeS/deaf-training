@@ -292,6 +292,7 @@
 
 .metro__volume input {
   width: 8rem;
+  height: 2.75rem; /* área de toque de 44 px, mesmo a barra sendo fina */
 }
 
 .metro__hint {
