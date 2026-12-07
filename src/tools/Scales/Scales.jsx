@@ -7,6 +7,7 @@ import { SCALE_TOOL, STORAGE_KEYS } from '../../config.js'
 import useMediaQuery from '../../hooks/useMediaQuery.js'
 import useMicNote from '../../hooks/useMicNote.js'
 import { useI18n } from '../../i18n/I18nContext.jsx'
+import { scrollToElement } from '../../scroll/smoothScroll.js'
 import { cellKey, STANDARD_GUITAR } from '../../music/fretboard.js'
 import { midiToFrequency, SHARP_NAMES } from '../../music/notes.js'
 import {
@@ -79,6 +80,7 @@ export default function Scales() {
   const hearingRef = useRef(null) // "ouvindo A": escrito direto na tela, muda a cada quadro
   const playerRef = useRef(null)
   const runRef = useRef([]) // as notas do exercício que está tocando
+  const boardRef = useRef(null)
   const mountedRef = useRef(true)
   const vertical = useMediaQuery('(max-width: 599px)') // celular em pé: braço em pé
   const { root, scale, labels, bpm, perBeat, pattern, guide, leftHanded } = settings
@@ -160,6 +162,14 @@ export default function Scales() {
     setSettings((s) => ({ ...s, ...changes }))
   }
 
+  // Ao começar a tocar, traz o braço para a tela se ele estiver fora (o botão fica lá embaixo)
+  function showBoard() {
+    const board = boardRef.current
+    const headerH = document.querySelector('.header')?.offsetHeight ?? 0
+    const top = board.getBoundingClientRect().top
+    if (top < headerH || top > window.innerHeight * 0.4) scrollToElement(board, -(headerH + 16))
+  }
+
   async function startPlaying(kind) {
     if (play === kind) return stopPlaying()
     playerRef.current ??= createScalePlayer()
@@ -168,6 +178,7 @@ export default function Scales() {
     setPlay(kind)
     setCurrent(-1)
     setCount(0)
+    showBoard()
     const along = kind === 'along'
     const check = along && micOn // conferir cada nota com o microfone
     judgeRef.current = check
@@ -348,7 +359,7 @@ export default function Scales() {
         </div>
       </div>
 
-      <div className="scl__board">
+      <div className="scl__board" ref={boardRef}>
         <FretboardView
           openNotes={OPEN}
           frets={frets}
@@ -360,6 +371,36 @@ export default function Scales() {
           label={t('scales.boardLabel', { title })}
         />
       </div>
+
+      {/* Tocando: a nota da vez e o placar ficam colados no braço (e presos na tela ao rolar) */}
+      {(play || score) && (
+        <div className="scl__live">
+          <div className="scl__now" aria-hidden="true" data-state={count ? 'count' : now ? 'note' : 'idle'}>
+            {count > 0 && <span className="scl__now-big" key={`c${count}`}>{count}</span>}
+            {!count && now && (
+              <>
+                <span className="scl__now-big" key={`n${current}`} data-tone={toneOf(now.step)} data-hit={hitNow}>
+                  {labels === 'degrees' ? degreeOf(now.step) : nameOf(now.step)}
+                </span>
+                <span className="scl__now-where">{t('scales.nowAt', { string: 6 - now.string, fret: now.fret })}</span>
+              </>
+            )}
+          </div>
+          {score && (
+            <p className="scl__score">
+              <span>{t('scales.score', { hits: score.hits, total: score.total })}</span>
+              {score.last !== null && <span>{t('scales.lastPass', { pct: score.last })}</span>}
+              {play === 'along' && micOn && <span className="scl__hearing" ref={hearingRef} aria-hidden="true" />}
+            </p>
+          )}
+          {play && (
+            <button type="button" className="btn btn--ghost scl__live-stop" onClick={stopPlaying}>
+              <Icon name="stop" size={20} />
+              {t('scales.stop')}
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="scl__under">
         <p className="scl__where">
@@ -513,25 +554,6 @@ export default function Scales() {
             </button>
           </div>
 
-          {/* A nota da vez, grande (no treino, a contagem antes) */}
-          <div className="scl__now" aria-hidden="true" data-state={count ? 'count' : now ? 'note' : 'idle'}>
-            {count > 0 && <span className="scl__now-big" key={`c${count}`}>{count}</span>}
-            {!count && now && (
-              <>
-                <span className="scl__now-big" key={`n${current}`} data-tone={toneOf(now.step)} data-hit={hitNow}>
-                  {labels === 'degrees' ? degreeOf(now.step) : nameOf(now.step)}
-                </span>
-                <span className="scl__now-where">{t('scales.nowAt', { string: 6 - now.string, fret: now.fret })}</span>
-              </>
-            )}
-          </div>
-          {score && (
-            <p className="scl__score">
-              <span>{t('scales.score', { hits: score.hits, total: score.total })}</span>
-              {score.last !== null && <span>{t('scales.lastPass', { pct: score.last })}</span>}
-              {play === 'along' && micOn && <span className="scl__hearing" ref={hearingRef} aria-hidden="true" />}
-            </p>
-          )}
           <p className="sr-only" aria-live="polite">
             {count > 0 ? t('scales.countIn', { n: count }) : score?.last != null ? t('scales.lastPass', { pct: score.last }) : ''}
           </p>
