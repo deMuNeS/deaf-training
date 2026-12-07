@@ -7,7 +7,8 @@ export default function ToolPlaceholder({ toolId }) {
   const { t } = useI18n()
   return (
     <section className="container tool-page">
-      <div className="placeholder">
+      {/* placeholder--{id}: cada habilidade tem seu gesto animado no ícone (ver motion.css) */}
+      <div className={`placeholder placeholder--${toolId}`}>
         <span className="placeholder__icon">
           <Icon name={toolId} size={36} />
         </span>
