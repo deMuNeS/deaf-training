@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, ViewTransition } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useRef, useState, ViewTransition } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import { jumpToTop } from '../scroll/smoothScroll.js'
@@ -63,7 +63,10 @@ export default function Layout() {
         {/* Troca de página animada (ver motion.css). O roteador já navega dentro de startTransition,
             e o React usa a View Transitions API do navegador; sem suporte, a troca é instantânea */}
         <ViewTransition key={pathname} default="none" enter="page-enter" exit="page-exit">
-          <Outlet />
+          {/* Enquanto o arquivo da ferramenta chega (só na primeira vez), o cabeçalho continua na tela */}
+          <Suspense fallback={null}>
+            <Outlet />
+          </Suspense>
         </ViewTransition>
       </main>
       {!isHome && <TabBar />}
