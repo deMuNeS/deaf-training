@@ -89,11 +89,9 @@ html:not(.is-ready) .app *::after {
 }
 
 @keyframes utility-ping {
-  0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 60%, transparent);
-  }
-  100% {
-    box-shadow: 0 0 0 14px color-mix(in srgb, var(--color-primary) 0%, transparent);
+  30% {
+    border-color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 34%, transparent);
   }
 }
 
@@ -344,7 +342,6 @@ html:not(.is-ready) .app *::after {
 @keyframes in-tune {
   35% {
     transform: scale(1.08);
-    text-shadow: 0 0 28px var(--color-primary);
   }
 }
 

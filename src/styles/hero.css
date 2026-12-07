@@ -39,9 +39,7 @@
   letter-spacing: 0.1em;
   /* o espaço extra à direita compensa o letter-spacing do último caractere */
   padding-left: 0.1em;
-  text-shadow:
-    0 0 48px color-mix(in srgb, var(--color-primary) 38%, transparent),
-    0 4px 0 rgb(0 0 0 / 0.35);
+  text-shadow: 0 4px 0 rgb(0 0 0 / 0.35);
 }
 
 .hero__title span {

@@ -160,12 +160,11 @@
   border: 0;
   background: var(--color-primary);
   color: var(--color-on-primary);
-  box-shadow: 0 10px 34px color-mix(in srgb, var(--color-primary) 30%, transparent);
+  box-shadow: 0 10px 26px rgb(0 0 0 / 0.35);
 }
 
 .metro__play.is-playing {
   background: var(--color-accent-light);
-  box-shadow: 0 10px 34px color-mix(in srgb, var(--color-accent-light) 30%, transparent);
 }
 
 @media (hover: hover) {

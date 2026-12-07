@@ -126,7 +126,7 @@ svg {
 .btn--primary {
   background: var(--color-primary);
   color: var(--color-on-primary);
-  box-shadow: 0 10px 30px color-mix(in srgb, var(--color-primary) 22%, transparent);
+  box-shadow: 0 8px 22px rgb(0 0 0 / 0.35); /* sombra neutra: o botão parece levantado, sem halo colorido */
 }
 
 .btn--ghost {
@@ -137,7 +137,7 @@ svg {
 @media (hover: hover) {
   .btn--primary:hover {
     transform: translateY(-2px);
-    box-shadow: 0 14px 38px color-mix(in srgb, var(--color-primary) 38%, transparent);
+    box-shadow: 0 12px 28px rgb(0 0 0 / 0.45);
   }
   .btn--ghost:hover {
     background: color-mix(in srgb, var(--color-surface) 75%, transparent);

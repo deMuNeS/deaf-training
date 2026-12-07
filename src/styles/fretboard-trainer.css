@@ -150,13 +150,11 @@
 .fbt__note[data-state='correct'] {
   border-color: var(--color-success);
   background: color-mix(in srgb, var(--color-success) 26%, transparent);
-  box-shadow: 0 0 22px color-mix(in srgb, var(--color-success) 35%, transparent);
 }
 
 .fbt__note[data-state='wrong'] {
   border-color: var(--color-danger);
   background: color-mix(in srgb, var(--color-danger) 24%, transparent);
-  box-shadow: 0 0 22px color-mix(in srgb, var(--color-danger) 30%, transparent);
 }
 
 .fbt__note[data-state='answer'] {
@@ -258,14 +256,7 @@
   font-size: clamp(6rem, 20vw, 9.5rem);
   font-weight: 700;
   line-height: 0.95;
-  transition:
-    color 0.2s,
-    text-shadow 0.2s;
-}
-
-.fbt__target[data-tone='correct'] .fbt__target-note,
-.fbt__target[data-tone='wrong'] .fbt__target-note {
-  text-shadow: 0 0 36px color-mix(in srgb, var(--tone) 45%, transparent);
+  transition: color 0.2s;
 }
 
 .fbt__target-string {
@@ -313,7 +304,7 @@
 }
 
 .fbt__meter[data-state='near'] .fbt__meter-track {
-  box-shadow: 0 0 0 1px var(--color-success), 0 0 24px color-mix(in srgb, var(--color-success) 35%, transparent);
+  box-shadow: 0 0 0 1px var(--color-success);
 }
 
 .fbt__meter-fill {
