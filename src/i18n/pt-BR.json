@@ -2,7 +2,7 @@
   "loading": "afinando…",
   "meta": {
     "title": "{game} Treino | Ferramentas gratuitas para violão e guitarra",
-    "description": "Treino gratuito de violão e guitarra: notas no braço, escalas, treino de ouvido, progressões e teoria musical, além de metrônomo e afinador. Sem cadastro. Nada sai do seu aparelho."
+    "description": "Treino gratuito de violão e guitarra: notas no braço, escalas, treino de ouvido, acordes e progressões, e teoria musical, além de metrônomo e afinador. Sem cadastro. Nada sai do seu aparelho."
   },
   "a11y": {
     "skip": "Pular para o conteúdo",
@@ -31,7 +31,7 @@
     "fretboard": { "name": "Notas no braço", "short": "Braço", "desc": "Descubra onde fica cada nota no braço." },
     "scales": { "name": "Escalas", "short": "Escalas", "desc": "Veja e toque qualquer escala, em qualquer tom." },
     "ear": { "name": "Treino de ouvido", "short": "Ouvido", "desc": "Reconheça notas, intervalos e acordes pelo som." },
-    "progressions": { "name": "Progressões", "short": "Progressões", "desc": "Aprenda as sequências de acordes que formam as músicas." },
+    "chords": { "name": "Acordes", "short": "Acordes", "desc": "Desenhos de acordes no braço, campo harmônico e progressões para tocar junto." },
     "theory": { "name": "Teoria musical", "short": "Teoria", "desc": "Intervalos, tons e acordes, aprendendo na prática." },
     "metronome": { "name": "Metrônomo", "short": "Metrônomo", "desc": "Mantenha o tempo de 30 a 300 BPM." },
     "tuner": { "name": "Afinador", "short": "Afinador", "desc": "Afine qualquer corda usando o microfone." }

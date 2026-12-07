@@ -29,6 +29,15 @@ const PATHS = {
       <path d="M9.6 9.6a2.4 2.4 0 0 1 4.8 0c0 1.1-.9 1.6-1.4 2.4" />
     </>
   ),
+  // Diagrama de acorde: cordas, trastes e três dedos
+  chords: (
+    <>
+      <path d="M6 4.5h12M6 4.5v15M10 4.5v15M14 4.5v15M18 4.5v15M6 9.5h12M6 14.5h12" />
+      <circle cx="10" cy="7" r="1.5" />
+      <circle cx="14" cy="12" r="1.5" />
+      <circle cx="18" cy="12" r="1.5" />
+    </>
+  ),
   progressions: (
     <>
       <path d="m5.8 15.6 4.9-7.4M13.3 8.4l4.2 5.4" />

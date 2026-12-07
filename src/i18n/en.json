@@ -2,7 +2,7 @@
   "loading": "tuning…",
   "meta": {
     "title": "{game} Training | Free guitar practice tools",
-    "description": "Free guitar training: fretboard notes, scales, ear training, chord progressions and music theory, plus a metronome and tuner. No account. Nothing leaves your device."
+    "description": "Free guitar training: fretboard notes, scales, ear training, chords and progressions, and music theory, plus a metronome and tuner. No account. Nothing leaves your device."
   },
   "a11y": {
     "skip": "Skip to content",
@@ -31,7 +31,7 @@
     "fretboard": { "name": "Fretboard notes", "short": "Fretboard", "desc": "Learn where every note lives on the neck." },
     "scales": { "name": "Scales", "short": "Scales", "desc": "See and play any scale, in any key." },
     "ear": { "name": "Ear training", "short": "Ear", "desc": "Recognize notes, intervals and chords by sound." },
-    "progressions": { "name": "Progressions", "short": "Progressions", "desc": "Learn the chord sequences that songs are built on." },
+    "chords": { "name": "Chords", "short": "Chords", "desc": "Chord shapes on the fretboard, keys and progressions to play along with." },
     "theory": { "name": "Music theory", "short": "Theory", "desc": "Intervals, keys and chords, learned by doing." },
     "metronome": { "name": "Metronome", "short": "Metronome", "desc": "Keep steady time from 30 to 300 BPM." },
     "tuner": { "name": "Tuner", "short": "Tuner", "desc": "Tune any string using your microphone." }

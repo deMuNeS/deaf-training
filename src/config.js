@@ -114,7 +114,7 @@ export const SKILLS = [
   { id: 'fretboard', path: '/fretboard' },
   { id: 'scales', path: '/scales' },
   { id: 'ear', path: '/ear' },
-  { id: 'progressions', path: '/progressions' },
+  { id: 'chords', path: '/chords' }, // acordes; as progressões ficam dentro dela
   { id: 'theory', path: '/theory' },
 ]
 
