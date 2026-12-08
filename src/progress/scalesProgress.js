@@ -11,6 +11,8 @@ export const PASS_ACCURACY = 0.9 // acertou 90% das notas da volta: conta como a
 export const IGNORE_BELOW = 0.5 // menos da metade: a pessoa provavelmente não estava tocando; não conta
 
 export const scaleItemKey = (scale, shape) => `${scale}-${shape}`
+// O mesmo desenho na medição de Técnica (src/progress/proficiency.js), ao lado dos exercícios
+export const scaleProbeKey = (scale, shape) => `scale-${scaleItemKey(scale, shape)}`
 
 export function readScalesProgress() {
   try {

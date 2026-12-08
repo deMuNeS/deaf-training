@@ -2,10 +2,11 @@ import { PROFICIENCY, STORAGE_KEYS } from '../config.js'
 import { INTERVALS, CHORD_ORDER } from '../music/ear.js'
 import { cellKey, cellsInRange, FULL_NECK, STANDARD_GUITAR } from '../music/fretboard.js'
 import { scalePositions, SCALES } from '../music/scales.js'
+import { EXERCISE_DOMAIN } from '../music/technique.js'
 import { THEORY_DOMAIN } from '../music/theoryQuiz.js'
 import { CHORD_DOMAIN } from './chordsProgress.js'
 import { dayKey } from './player.js'
-import { scaleItemKey } from './scalesProgress.js'
+import { scaleProbeKey } from './scalesProgress.js'
 
 // Medição discreta do domínio: é o que o radar mostra. Não existe uma tela de teste: algumas perguntas
 // do próprio treino são "medições", e a pessoa não sabe quais. Uma pergunta só vira medição quando é justa:
@@ -23,6 +24,11 @@ import { scaleItemKey } from './scalesProgress.js'
 const clamp01 = (x) => Math.min(1, Math.max(0, x))
 const round2 = (x) => Math.round(x * 100) / 100
 
+// Todos os desenhos das 11 escalas, tocados com o microfone (o "tocar junto" das escalas, em Teoria)
+const SCALE_SHAPES = Object.keys(SCALES).flatMap((scale) =>
+  scalePositions(STANDARD_GUITAR, 0, scale).map((_, i) => scaleProbeKey(scale, i + 1)),
+)
+
 // Todos os itens de cada habilidade (o que precisa saber para 100%)
 export const DOMAINS = {
   // as 78 casas, da 0 à 12, nas 6 cordas
@@ -35,11 +41,8 @@ export const DOMAINS = {
   ],
   // 14 acordes abertos e 8 desenhos com pestana
   chords: CHORD_DOMAIN,
-  // todos os desenhos das 11 escalas, tocados com o microfone (o "tocar junto" das escalas, em Teoria;
-  // continua salvo, mas fora do radar desde que Escalas virou parte de Teoria)
-  scales: Object.keys(SCALES).flatMap((scale) =>
-    scalePositions(STANDARD_GUITAR, 0, scale).map((_, i) => scaleItemKey(scale, i + 1)),
-  ),
+  // técnica: os exercícios (src/music/technique.js) e os desenhos de escala, tocados com o microfone
+  technique: [...EXERCISE_DOMAIN, ...SCALE_SHAPES],
   // teoria: intervalos (no papel e no braço), tons, graus do campo harmônico, acordes e escalas
   theory: THEORY_DOMAIN,
 }
@@ -85,11 +88,16 @@ export function applyAnswer(record, key, { probe, credit }, now, rules = PROFICI
   return { ...record, seen, changes, items: { ...record.items, [key]: { c, at: now } } }
 }
 
+// Partes de uma habilidade que pesam igual. Técnica: metade os exercícios, metade as escalas
+// (as escalas têm muito mais itens e, somadas direto, valeriam quase tudo)
+const PARTS = { technique: [EXERCISE_DOMAIN, SCALE_SHAPES] }
+
 // Domínio da habilidade (0 a 1)
 export function skillScore(record, skill) {
-  const keys = DOMAINS[skill]
-  if (!keys?.length) return 0
-  return clamp01(keys.reduce((sum, key) => sum + (record.items[key]?.c ?? 0), 0) / keys.length)
+  const parts = PARTS[skill] ?? [DOMAINS[skill]]
+  if (!parts[0]?.length) return 0
+  const mean = (keys) => keys.reduce((sum, key) => sum + (record.items[key]?.c ?? 0), 0) / keys.length
+  return clamp01(parts.reduce((sum, keys) => sum + mean(keys), 0) / parts.length)
 }
 
 // Quantos itens já foram medidos
@@ -99,9 +107,16 @@ export const measuredCount = (record, skill) => DOMAINS[skill].filter((key) => r
 
 const EMPTY = { items: {}, seen: {}, changes: [], days: {} }
 
+// As escalas eram medidas à parte ("scales"); agora contam para Técnica, com "scale-" na frente.
+// Só na primeira vez: depois que Técnica é salva, ela já tem tudo.
+function oldScales(saved) {
+  const prefix = (obj = {}) => Object.fromEntries(Object.entries(obj).map(([key, value]) => [`scale-${key}`, value]))
+  return { ...saved, items: prefix(saved.items), seen: prefix(saved.seen), changes: (saved.changes ?? []).map((c) => ({ ...c, key: `scale-${c.key}` })) }
+}
+
 // Registro de uma habilidade, aceitando o formato antigo (teste de nível com nota por item)
 export function skillRecord(all, skill) {
-  const saved = all[skill] ?? {}
+  const saved = skill === 'technique' && !all.technique && all.scales ? oldScales(all.scales) : (all[skill] ?? {})
   const items = {}
   for (const [key, value] of Object.entries(saved.items ?? {})) {
     items[key] = typeof value === 'number' ? { c: value, at: saved.at ?? 0 } : value

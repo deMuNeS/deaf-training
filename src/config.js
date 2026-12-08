@@ -35,6 +35,7 @@ export const STORAGE_KEYS = {
   earProgress: 'deaf-treino.ear-memory', // domínio de cada nota no treino de ouvido e notas liberadas
   chords: 'deaf-treino.chords', // opções da página de acordes
   theory: 'deaf-treino.theory', // opções da página de teoria (parte aberta, progressões e assuntos do treino)
+  technique: 'deaf-treino.technique', // opções da página de técnica e os recordes limpos de cada exercício
   chordsProgress: 'deaf-treino.chords-memory', // domínio dos acordes e recordes das trocas
   proficiency: 'deaf-treino.proficiency', // medição discreta do domínio de cada item (o que o radar mostra)
   player: 'deaf-treino.player', // perfil do jogador: XP, nível, estatísticas e conquistas
@@ -52,6 +53,7 @@ export const PROFICIENCY = {
   reprobeMs: 12 * 60 * 60 * 1000,
   scale: { fast: 250, slow: 1000, floor: 0.2 }, // escalas: ms de uma nota para a outra numa volta certa
   theory: { fast: 5000, slow: 15000, floor: 0.2 }, // teoria: ler a pergunta leva mais tempo
+  technique: { fast: 170, slow: 750, floor: 0.2 }, // exercícios: semicolcheias a 90 BPM valem tudo; colcheias a 40, quase nada
   forgotten: 0.5, // valia pelo menos isso e agora errou: esqueceu
   changesKept: 30, // quantos esqueceu/aprendeu guardar (para as estatísticas)
   historyDays: 180, // quantos dias do domínio guardar (para gráficos no futuro)
@@ -62,6 +64,7 @@ export const XP = {
   answer: 10, // resposta certa no treino, num item que a pessoa ainda não domina (cai até 2 quando domina)
   minAnswer: 2,
   scalePass: 20, // uma volta certa numa escala, conferida pelo microfone
+  techniquePass: 20, // uma volta certa num exercício de técnica, conferida pelo microfone
   changesRound: 15, // uma rodada de trocas de acordes (conta só uma vez por rodada: o toque é da própria pessoa)
   levelBase: 100, // XP para ir do nível 1 ao 2; cada nível pede um pouco mais (levelBase × nível^levelGrowth)
   levelGrowth: 1.3,
@@ -145,7 +148,7 @@ export const METRONOME = {
 // Os textos ficam em src/i18n: tools.<id>.name, .short (menus) e .desc.
 export const SKILLS = [
   { id: 'fretboard', path: '/fretboard' },
-  { id: 'technique', path: '/technique' }, // velocidade e limpeza (ainda em breve)
+  { id: 'technique', path: '/technique' }, // exercícios de dedos e palhetada, e as escalas tocadas junto
   { id: 'ear', path: '/ear' },
   { id: 'chords', path: '/chords' },
   { id: 'theory', path: '/theory' }, // intervalos, tons, campo harmônico, escalas e progressões
@@ -223,4 +226,17 @@ export const THEORY_TOOL = {
     topics: ['intervals', 'fretIntervals', 'keys', 'harmony', 'chords', 'scales', 'progressions'], // misturado
   },
   nextMs: 1800, // depois de um acerto, a próxima vem sozinha (dá tempo de ler a explicação); no erro, a pessoa avança
+}
+
+// Técnica: exercícios com o metrônomo (e o microfone, se a pessoa quiser), escada de velocidade e rotina do dia
+export const TECHNIQUE_TOOL = {
+  sections: ['exercises', 'routine'],
+  minBpm: 30,
+  maxBpm: 220,
+  bpmStep: 4, // os métodos de velocidade sobem de 2 a 5 BPM por vez
+  perBeat: [1, 2, 4],
+  countIn: 4,
+  cleanPasses: 3, // voltas limpas seguidas (90% das notas) para a escada subir o andamento
+  routineMinutes: 2, // cada passo da rotina do dia
+  defaults: { section: 'exercises', exercise: 'chromatic', order: '1234', pair: '12', start: 5, bpm: 60, perBeat: 2, guide: true, ladder: true },
 }

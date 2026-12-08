@@ -1,0 +1,102 @@
+/* ---------- Técnica ----------
+   Usa a base da página de escalas (.scl: braço, faixa do "tocando", painéis e treino).
+   Aqui só a rotina do dia, o recorde e os avisos da escada de velocidade. */
+
+/* Rotina do dia: os 6 passos, com o da vez destacado e os feitos apagados */
+.tec__routine {
+  max-width: 46rem;
+}
+
+.tec__routine .scl__actions .btn {
+  flex: 0 1 auto;
+}
+
+.tec__steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: tec-step;
+}
+
+.tec__steps li {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.6rem;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 10px;
+  counter-increment: tec-step;
+}
+
+.tec__steps li::before {
+  content: counter(tec-step);
+  color: var(--color-text-muted);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.tec__steps li[data-state='now'] {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--color-primary) 16%, transparent);
+}
+
+.tec__steps li[data-state='now']::before {
+  color: var(--color-primary);
+}
+
+.tec__steps li[data-state='done'] {
+  color: var(--color-text-muted);
+}
+
+.tec__steps li[data-state='done']::before {
+  content: '✓';
+  color: var(--color-success);
+}
+
+.tec__step-name {
+  font-weight: 700;
+}
+
+.tec__step-meta {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tec__steps li[data-state='now'] .tec__step-meta {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+/* Recorde limpo do exercício */
+.tec__record {
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-accent-light);
+  font-weight: 700;
+}
+
+/* Avisos da escada de velocidade e do recorde (some quando vazio) */
+.tec__news {
+  color: var(--color-success);
+  font-weight: 700;
+}
+
+.tec__news:empty {
+  display: none;
+}
+
+@media (max-width: 599px) {
+  .tec__steps li {
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    gap: 0.1rem 0.6rem;
+  }
+
+  .tec__step-meta {
+    grid-column: 2;
+  }
+}

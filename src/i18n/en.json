@@ -29,7 +29,7 @@
   },
   "tools": {
     "fretboard": { "name": "Fretboard notes", "short": "Fretboard", "desc": "Learn where every note lives on the neck." },
-    "technique": { "name": "Technique", "short": "Technique", "desc": "Speed, accuracy and clean playing with both hands." },
+    "technique": { "name": "Technique", "short": "Technique", "desc": "Finger and picking exercises with the metronome, a daily routine and scales played along." },
     "ear": { "name": "Ear training", "short": "Ear", "desc": "Recognize notes, intervals and chords by sound." },
     "chords": { "name": "Chords", "short": "Chords", "desc": "Chord shapes on the fretboard, with fingering, and practice to recognize each one." },
     "theory": { "name": "Music theory", "short": "Theory", "desc": "Intervals, keys, harmony, scales and progressions, learned by doing." },
@@ -484,7 +484,7 @@
     "more": "More options",
     "moreNow": "{n} per click, {order}",
     "shortcuts": "Keyboard: Space plays along and stops · O plays the scale · ↑ ↓ change the tempo · ← → change the shape",
-    "micText": "Want the site to check your notes? Turn on the microphone: in Play along, every note you play is compared with the one shown, and clean rounds raise your scales level. The sound is analyzed here on your device: nothing is recorded or sent.",
+    "micText": "Want the site to check your notes? Turn on the microphone: in Play along, every note you play is compared with the one shown, and clean rounds raise your Technique level. The sound is analyzed here on your device: nothing is recorded or sent.",
     "micOn": "Microphone on. In Play along the guide stays silent, so the microphone hears only your guitar.",
     "micStart": "Check with the microphone",
     "score": "{hits} of {total} notes right",
@@ -976,6 +976,90 @@
       "field": "Diatonic chords",
       "play": "Play these chords",
       "hint": "Keys next to each other share almost every note, so moving between them sounds natural."
+    }
+  },
+  "technique": {
+    "intro": "Exercises for your fingers and pick, with the metronome and a real guitar sound. Start slow and clean; speed comes later.",
+    "sectionsLabel": "Technique sections",
+    "sections": {
+      "exercises": "Exercises",
+      "routine": "Today's routine"
+    },
+    "exercise": "Exercise",
+    "order": "Finger order",
+    "pair": "Fingers",
+    "pairValue": "{a} and {b}",
+    "start": "Starting fret",
+    "fretN": "Fret {n}",
+    "nameOrder": "{name}, fingers {order}",
+    "namePair": "{name}, fingers {a} and {b}",
+    "exercises": {
+      "chromatic": {
+        "name": "Chromatic",
+        "about": "All four fingers, one per fret, on every string. The most common warm-up: it trains finger independence and keeps both hands in sync.",
+        "how": "Index finger on the starting fret, one finger per fret. Go up from the 6th string to the 1st and come back with the order reversed. Change the finger order to work the weaker fingers (ring and pinky)."
+      },
+      "spider": {
+        "name": "Crossing spider",
+        "about": "Your fingers walk on two strings at once: index and ring on one, middle and pinky on the next. It trains independence and changing strings on every note.",
+        "how": "Play 1 and 3 on the lower string and 2 and 4 on the higher one, alternating. Then move up a pair of strings and, at the end, come back down. Keep each finger on its fret until you need it again."
+      },
+      "skip": {
+        "name": "String skipping",
+        "about": "The chromatic pattern skipping a string (6th, 4th, 5th, 3rd…). It trains pick accuracy, crossing over a string without hitting it.",
+        "how": "One finger per fret, 1-2-3-4 on each string. Mute the strings you skip with your picking hand so they stay quiet."
+      },
+      "legato": {
+        "name": "Legato",
+        "about": "Two fingers alternating on one string with almost no picking (hammer-ons and pull-offs): strength and control for your fretting hand.",
+        "how": "Pick only the first note on each string. For the rest, tap the finger onto the fret (hammer-on) or pull the string slightly as you let go (pull-off). Every note should sound equally loud."
+      },
+      "picking": {
+        "name": "Alternate picking",
+        "about": "Every note twice, down and up. It trains your picking hand to keep the down-up motion going, even when changing strings.",
+        "how": "Down and up on each fret, one finger per fret, from the 6th string to the 1st. Keep the motion small: only the tip of the pick goes past the string."
+      }
+    },
+    "boardLabel": "{name} on the fretboard; the number on each fret is the finger",
+    "legend": "The number on each fret is the finger: 1 index, 2 middle, 3 ring, 4 pinky.",
+    "nowAt": "finger on string {string}, fret {fret}",
+    "nowLegato": "string {string}, fret {fret}, no pick",
+    "train": "Practice",
+    "trainHint": "Play along with the click. Before you start, {n} count-in clicks. The exercise repeats until you stop.",
+    "listen": "Hear the exercise",
+    "hearing": "hearing {note}",
+    "micText": "Want the site to check your notes? Turn on the microphone: every clean round (90% of the notes right) saves your record and raises your Technique level. The sound is analyzed here on your device: nothing is recorded or sent.",
+    "micOn": "Microphone on: play along and the site checks every note. The guide stays silent so it doesn't get in the way.",
+    "ladder": "Raise the tempo by itself (with the microphone: {n} clean rounds in a row add {step} BPM; 2 rounds with mistakes take it back down)",
+    "news": {
+      "up": "Up to {bpm} BPM: {n} clean rounds in a row.",
+      "down": "Down to {bpm} BPM: two rounds with mistakes. Loosen your hand and try again.",
+      "record": "Clean record: {bpm} BPM, {n} notes per click."
+    },
+    "record": "Your clean record: {bpm} BPM, {n} notes per click.",
+    "noRecord": "No record yet. With the microphone on, every clean round counts.",
+    "more": "More options",
+    "shortcuts": "Shortcuts: Space plays along or stops, O plays the exercise, ↑ and ↓ change the tempo.",
+    "routine": {
+      "title": "Today's routine",
+      "hint": "Six {min}-minute exercises, one after the other, at 80% of your clean record (with no record, at the tempo set in Exercises). The finger order and the legato pair change every day.",
+      "meta": "{min} min, {bpm} BPM",
+      "left": "now, {time} left",
+      "start": "Start the routine",
+      "again": "Do it again",
+      "stop": "Stop the routine",
+      "next": "Skip to the next one",
+      "done": "Routine done! Tomorrow it changes a little.",
+      "keys": "Shortcut: Space starts or stops the routine."
+    },
+    "howTo": "How to practice technique",
+    "tips": {
+      "t1": "Start at a tempo where everything comes out clean. Clean first, fast later.",
+      "t2": "Speed up a little at a time, 2 to 5 BPM, and only after a few clean rounds in a row.",
+      "t3": "Stay loose: press only as hard as the note needs and keep your fingers close to the strings.",
+      "t4": "With alternate picking, always down and up, even when changing strings.",
+      "t5": "Now and then, play a short burst a bit above your limit and go back to the comfortable tempo: it will feel easier.",
+      "t6": "A little every day works better than one long session. If it hurts, stop and rest."
     }
   }
 }

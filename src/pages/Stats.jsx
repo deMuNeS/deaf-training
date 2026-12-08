@@ -73,7 +73,16 @@ export default function Stats() {
       return t('stats.barre', { shape: t(`chords.shapes.${parts[1]}`), type: t(`chords.types.${parts[2]}`) })
     }
     if (skill === 'theory') return theoryItemName(parts)
-    return t('stats.scaleShape', { name: t(`scales.names.${parts[0]}`), n: parts[1] })
+    return techniqueItemName(parts)
+  }
+
+  // Itens de técnica: "scale-blues-2" (desenho de escala), "ex-chromatic-1324", "ex-legato-13", "ex-spider"
+  function techniqueItemName([kind, id, extra]) {
+    if (kind === 'scale') return t('stats.scaleShape', { name: t(`scales.names.${id}`), n: extra })
+    const name = t(`technique.exercises.${id}.name`)
+    if (id === 'chromatic') return t('technique.nameOrder', { name, order: [...extra].join('-') })
+    if (id === 'legato') return t('technique.namePair', { name, a: extra[0], b: extra[1] })
+    return name
   }
 
   // Itens de teoria (src/music/theoryQuiz.js): "interval-4", "fret-7", "key-2", "degree-1", "chord-min7", "scale-dorian"

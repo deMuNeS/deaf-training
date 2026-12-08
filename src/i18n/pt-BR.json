@@ -29,7 +29,7 @@
   },
   "tools": {
     "fretboard": { "name": "Notas no braço", "short": "Braço", "desc": "Descubra onde fica cada nota no braço." },
-    "technique": { "name": "Técnica", "short": "Técnica", "desc": "Velocidade, precisão e som limpo nas duas mãos." },
+    "technique": { "name": "Técnica", "short": "Técnica", "desc": "Exercícios de dedos e palhetada com o metrônomo, rotina do dia e escalas tocadas junto." },
     "ear": { "name": "Treino de ouvido", "short": "Ouvido", "desc": "Reconheça notas, intervalos e acordes pelo som." },
     "chords": { "name": "Acordes", "short": "Acordes", "desc": "Desenhos de acordes no braço, com os dedos, e treino para reconhecer cada um." },
     "theory": { "name": "Teoria musical", "short": "Teoria", "desc": "Intervalos, tons, campo harmônico, escalas e progressões, aprendendo na prática." },
@@ -484,7 +484,7 @@
     "more": "Mais opções",
     "moreNow": "{n} por clique, {order}",
     "shortcuts": "Teclado: Espaço toca junto e para · O ouve a escala · ↑ ↓ mudam o andamento · ← → trocam o desenho",
-    "micText": "Quer que o site confira suas notas? Ligue o microfone: no Tocar junto, cada nota que você toca é comparada com a nota pedida, e as voltas certas sobem o seu nível de escalas. O som é analisado aqui no seu aparelho: nada é gravado nem enviado.",
+    "micText": "Quer que o site confira suas notas? Ligue o microfone: no Tocar junto, cada nota que você toca é comparada com a nota pedida, e as voltas certas sobem o seu nível de Técnica. O som é analisado aqui no seu aparelho: nada é gravado nem enviado.",
     "micOn": "Microfone ligado. No Tocar junto, o guia fica mudo para o microfone ouvir só o seu violão.",
     "micStart": "Conferir com o microfone",
     "score": "{hits} de {total} notas certas",
@@ -976,6 +976,90 @@
       "field": "Campo harmônico",
       "play": "Tocar o campo harmônico",
       "hint": "Tons vizinhos no círculo dividem quase todas as notas, por isso passar de um para o outro soa natural."
+    }
+  },
+  "technique": {
+    "intro": "Exercícios para os dedos e a palheta, com o metrônomo e o som do violão. Comece devagar e limpo; a velocidade vem depois.",
+    "sectionsLabel": "Partes da técnica",
+    "sections": {
+      "exercises": "Exercícios",
+      "routine": "Rotina do dia"
+    },
+    "exercise": "Exercício",
+    "order": "Ordem dos dedos",
+    "pair": "Dedos",
+    "pairValue": "{a} e {b}",
+    "start": "Casa de partida",
+    "fretN": "Casa {n}",
+    "nameOrder": "{name}, dedos {order}",
+    "namePair": "{name}, dedos {a} e {b}",
+    "exercises": {
+      "chromatic": {
+        "name": "Cromático",
+        "about": "Os quatro dedos, um por casa, em todas as cordas. É o aquecimento mais usado: treina a independência dos dedos e a sincronia entre as duas mãos.",
+        "how": "Indicador na casa de partida e um dedo por casa. Suba da 6ª à 1ª corda e volte com a ordem ao contrário. Mude a ordem dos dedos para dar trabalho aos mais fracos (o anelar e o mínimo)."
+      },
+      "spider": {
+        "name": "Aranha cruzada",
+        "about": "Os dedos andam em duas cordas ao mesmo tempo: indicador e anelar numa, médio e mínimo na de cima. Treina a independência e a troca de corda a cada nota.",
+        "how": "Toque 1 e 3 na corda de baixo e 2 e 4 na de cima, alternando. Depois suba um par de cordas e, no fim, volte descendo. Deixe cada dedo na casa até precisar dele de novo."
+      },
+      "skip": {
+        "name": "Pulando cordas",
+        "about": "O cromático saltando uma corda (6ª, 4ª, 5ª, 3ª…). Treina a precisão da palheta, que passa por cima de uma corda sem tocá-la.",
+        "how": "Um dedo por casa, 1-2-3-4 em cada corda. Abafe com a mão da palheta as cordas que você pula, para não soarem."
+      },
+      "legato": {
+        "name": "Ligados",
+        "about": "Dois dedos alternando na mesma corda quase sem palheta (martelo e puxada): força e controle dos dedos da mão de cima.",
+        "how": "Palheta só na primeira nota de cada corda. Nas outras, bata o dedo na casa (martelo) ou puxe a corda de leve ao soltar (puxada). Todas as notas precisam soar com o mesmo volume."
+      },
+      "picking": {
+        "name": "Palhetada alternada",
+        "about": "Cada nota duas vezes, para baixo e para cima. Treina a mão da palheta a nunca perder o vai e vem, nem ao trocar de corda.",
+        "how": "Para baixo e para cima em cada casa, um dedo por casa, da 6ª à 1ª corda. Movimento pequeno: só a ponta da palheta passa pela corda."
+      }
+    },
+    "boardLabel": "{name} no braço; o número em cada casa é o dedo",
+    "legend": "O número em cada casa é o dedo: 1 indicador, 2 médio, 3 anelar, 4 mínimo.",
+    "nowAt": "dedo na {string}ª corda, casa {fret}",
+    "nowLegato": "{string}ª corda, casa {fret}, sem palheta",
+    "train": "Treinar",
+    "trainHint": "Toque junto com o clique. Antes de começar, {n} cliques de contagem. O exercício repete até você parar.",
+    "listen": "Ouvir o exercício",
+    "hearing": "ouvindo {note}",
+    "micText": "Quer que o site confira suas notas? Ligue o microfone: cada volta limpa (90% das notas certas) guarda o seu recorde e sobe o seu nível de Técnica. O som é analisado aqui no seu aparelho: nada é gravado nem enviado.",
+    "micOn": "Microfone ligado: toque junto e o site confere cada nota. O guia fica mudo para não atrapalhar.",
+    "ladder": "Subir o andamento sozinho (com o microfone: {n} voltas limpas seguidas sobem {step} BPM; 2 voltas com erros descem)",
+    "news": {
+      "up": "Subiu para {bpm} BPM: {n} voltas limpas seguidas.",
+      "down": "Desceu para {bpm} BPM: duas voltas com erros. Solte a mão e tente de novo.",
+      "record": "Recorde limpo: {bpm} BPM, {n} notas por clique."
+    },
+    "record": "Seu recorde limpo: {bpm} BPM, {n} notas por clique.",
+    "noRecord": "Ainda sem recorde. Com o microfone ligado, cada volta limpa conta.",
+    "more": "Mais opções",
+    "shortcuts": "Atalhos: Espaço toca junto ou para, O ouve o exercício, ↑ e ↓ mudam o andamento.",
+    "routine": {
+      "title": "Rotina de hoje",
+      "hint": "Seis exercícios de {min} minutos, um depois do outro, a 80% do seu recorde limpo (sem recorde, no andamento escolhido em Exercícios). A ordem dos dedos e o par dos ligados mudam a cada dia.",
+      "meta": "{min} min, {bpm} BPM",
+      "left": "agora, faltam {time}",
+      "start": "Começar a rotina",
+      "again": "Fazer de novo",
+      "stop": "Parar a rotina",
+      "next": "Pular para o próximo",
+      "done": "Rotina feita! Amanhã ela muda um pouco.",
+      "keys": "Atalho: Espaço começa ou para a rotina."
+    },
+    "howTo": "Como treinar técnica",
+    "tips": {
+      "t1": "Comece num andamento em que tudo sai limpo. Limpo primeiro, rápido depois.",
+      "t2": "Suba aos poucos, de 2 a 5 BPM, e só depois de algumas voltas limpas seguidas.",
+      "t3": "Mão solta: aperte só o necessário para a nota soar e mantenha os dedos perto das cordas.",
+      "t4": "Na palhetada alternada, baixo e cima sempre, mesmo ao trocar de corda.",
+      "t5": "De vez em quando, toque um trecho curto um pouco acima do seu limite e volte ao andamento confortável: ele vai parecer mais fácil.",
+      "t6": "Pouco tempo todo dia rende mais que uma sessão longa. Se doer, pare e descanse."
     }
   }
 }

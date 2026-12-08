@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { playReference } from '../../audio/referenceTone.js'
-import { createScalePlayer } from '../../audio/scalePlayer.js'
 import FretboardView from '../../components/FretboardView.jsx'
 import Icon from '../../components/Icon.jsx'
 import { PROFICIENCY, SCALE_TOOL, STORAGE_KEYS, XP } from '../../config.js'
 import useMediaQuery from '../../hooks/useMediaQuery.js'
 import useMicNote from '../../hooks/useMicNote.js'
+import usePlayAlong from '../../hooks/usePlayAlong.js'
 import useShortcuts from '../../hooks/useShortcuts.js'
 import { useI18n } from '../../i18n/I18nContext.jsx'
 import { scrollToElement } from '../../scroll/smoothScroll.js'
@@ -27,17 +27,16 @@ import {
 import { itemMastery } from '../../progress/mastery.js'
 import { probeReady, saveAnswer } from '../../progress/proficiency.js'
 import { rewardPractice } from '../../progress/rewards.js'
-import { IGNORE_BELOW, PASS_ACCURACY, readScalesProgress, recordPass, saveScalesProgress, scaleItemKey } from '../../progress/scalesProgress.js'
+import { IGNORE_BELOW, PASS_ACCURACY, readScalesProgress, recordPass, saveScalesProgress, scaleItemKey, scaleProbeKey } from '../../progress/scalesProgress.js'
 
 // Escalas: escolha o tom e a escala e veja as notas no braço (tônica em âmbar, graus opcionais),
 // decore um desenho por vez, ouça a escala com som de violão e treine junto com o metrônomo.
-// Com o microfone ligado, o Tocar junto confere cada nota e alimenta o nível de escalas do radar.
+// Com o microfone ligado, o Tocar junto confere cada nota e conta para o nível de Técnica do radar.
 
 const OPEN = STANDARD_GUITAR
 const STRING_LABELS = ['E', 'A', 'D', 'G', 'B', 'E']
 const ROOTS = Array.from({ length: 12 }, (_, pc) => pc)
 const TIPS = ['t1', 't2', 't3', 't4', 't5', 't6']
-const LATE_MS = 300 // o microfone leva um instante para firmar a nota: cada nota vale até um pouco depois da próxima
 
 // Nomes com os símbolos de verdade: C# → C♯, Bb → B♭, b3 → ♭3
 const pretty = (name) => name.replace(/#/g, '♯').replace(/^([A-G])(b+)$/, (_, letter, flats) => letter + '♭'.repeat(flats.length))
@@ -71,21 +70,11 @@ function readSettings() {
 export default function TheoryScales() {
   const { t } = useI18n()
   const [settings, setSettings] = useState(readSettings)
-  const [play, setPlay] = useState(null) // null | 'listen' (ouvir) | 'along' (tocar junto)
-  const [current, setCurrent] = useState(-1) // posição da nota tocando agora no exercício
-  const [count, setCount] = useState(0) // contagem antes do treino: 4, 3, 2, 1
-  const [pluck, setPluck] = useState(null)
-  const [loadError, setLoadError] = useState(false)
-  const [hitNow, setHitNow] = useState(false) // o microfone já ouviu a nota da vez
-  const [score, setScore] = useState(null) // { hits, total, last }: placar do treino conferido
   const { mic, start: startMic, stop: stopMic, noteRef } = useMicNote()
   const micOn = mic === 'on'
-  const judgeRef = useRef(null) // conferência em andamento (notas esperando o microfone)
-  const hearingRef = useRef(null) // "ouvindo A": escrito direto na tela, muda a cada quadro
-  const playerRef = useRef(null)
-  const runRef = useRef([]) // as notas do exercício que está tocando
+  const along = usePlayAlong(noteRef) // tocar e conferir (src/hooks/usePlayAlong.js)
+  const { play, current, count, pluck, hitNow, score, loadError } = along
   const boardRef = useRef(null)
-  const mountedRef = useRef(true)
   const vertical = useMediaQuery('(max-width: 599px)') // celular em pé: braço em pé
   const { root, scale, labels, bpm, perBeat, pattern, guide, leftHanded } = settings
 
@@ -96,14 +85,6 @@ export default function TheoryScales() {
       // sem espaço ou modo privado: segue sem salvar
     }
   }, [settings])
-
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-      playerRef.current?.stop()
-    }
-  }, [])
 
   // ---------- A escala ----------
   const steps = SCALES[scale]
@@ -126,7 +107,7 @@ export default function TheoryScales() {
   const inShape = new Set(shape?.map(cellKey))
   const exercise = shape ?? positions[0] // o treino usa o desenho escolhido (o 1º, com o braço todo)
   const sequence = useMemo(() => practiceOrder(exercise.length, pattern).map((i) => exercise[i]), [exercise, pattern])
-  const now = play && current >= 0 ? runRef.current[current] : null
+  const now = play && current >= 0 ? along.cells[current] : null
   const shapeFrets = shape?.map((c) => c.fret) ?? []
 
   const marks = cells.map((cell) => {
@@ -138,14 +119,7 @@ export default function TheoryScales() {
   })
 
   // ---------- Tocar ----------
-  function stopPlaying() {
-    playerRef.current?.stop()
-    judgeRef.current = null
-    setPlay(null)
-    setCurrent(-1)
-    setCount(0)
-    setHitNow(false)
-  }
+  const stopPlaying = along.stop
 
   // Ligar ou desligar o microfone recomeça o treino (o guia fica mudo com o microfone ligado)
   function toggleMic() {
@@ -174,129 +148,42 @@ export default function TheoryScales() {
     if (top < headerH || top > window.innerHeight * 0.4) scrollToElement(board, -(headerH + 16))
   }
 
-  async function startPlaying(kind) {
+  function startPlaying(kind) {
     if (play === kind) return stopPlaying()
-    playerRef.current ??= createScalePlayer()
-    runRef.current = sequence
-    setLoadError(false)
-    setPlay(kind)
-    setCurrent(-1)
-    setCount(0)
     showBoard()
-    const along = kind === 'along'
-    const check = along && micOn // conferir cada nota com o microfone
-    judgeRef.current = check
-      ? {
-          pending: [], // notas tocadas que ainda podem ser ouvidas: { index, midi, end, hit }
-          hits: 0,
-          total: 0,
-          passHits: 0,
-          passTotal: 0,
-          last: null,
-          stepMs: 60000 / bpm / perBeat,
-          scale,
-          shape: position || 1,
-          hearing: (midi) => t('scales.hearing', { note: nameOfMidi(midi) }),
-        }
-      : null
-    setScore(check ? { hits: 0, total: 0, last: null } : null)
-    const started = await playerRef.current.start({
-      midis: sequence.map((c) => c.midi),
+    const check = kind === 'along' && micOn // conferir cada nota com o microfone
+    const shapeNumber = position || 1
+    along.start(kind, {
+      cells: sequence,
       bpm,
       perBeat,
-      countIn: along ? SCALE_TOOL.countIn : 0,
-      clicks: along,
-      guide: !along || (guide && !check), // o guia não pode tocar enquanto o microfone escuta
-      loop: along, // tocar junto repete até a pessoa parar
+      countIn: SCALE_TOOL.countIn,
+      guide: kind !== 'along' || (guide && !check), // o guia não pode tocar enquanto o microfone escuta
+      check,
+      hearing: (midi) => t('scales.hearing', { note: nameOfMidi(midi) }),
+      onPass: (pass) => savePass({ ...pass, scale, shape: shapeNumber }),
     })
-    if (started === false && mountedRef.current) {
-      setPlay(null)
-      setLoadError(true)
-    }
   }
 
-  // Enquanto toca: acende a nota e faz a corda vibrar no instante em que o som sai da caixa
-  useEffect(() => {
-    if (!play) return
-    let frame = 0
-
-    // A nota da vez vale se o microfone ouvir a nota certa (ou a mesma uma oitava acima ou abaixo,
-    // porque o microfone às vezes erra a oitava) entre o clique dela e um pouco depois do próximo
-    const judge = (j, now) => {
-      const heard = noteRef.current
-      const newest = j.pending.at(-1)
-      for (const p of j.pending) {
-        if (!p.hit && heard !== null && (heard === p.midi || Math.abs(heard - p.midi) === 12)) {
-          p.hit = true
-          if (p === newest) setHitNow(true)
-        }
-      }
-      let changed = false
-      while (j.pending.length && now > j.pending[0].end) {
-        const p = j.pending.shift()
-        j.hits += p.hit ? 1 : 0
-        j.passHits += p.hit ? 1 : 0
-        j.total++
-        j.passTotal++
-        changed = true
-        // Fim de uma volta no desenho: vira uma resposta do modelo de domínio
-        if (p.index === runRef.current.length - 1) {
-          const pass = { scale: j.scale, shape: j.shape, hits: j.passHits, total: j.passTotal, msPerNote: j.stepMs }
-          const before = readScalesProgress()
-          saveScalesProgress(recordPass(before, { ...pass, now: Date.now() }))
-          // XP e medição do domínio: só voltas em que a pessoa estava tocando (como no modelo de domínio).
-          // A primeira volta justa num desenho que não aparece há um tempo é a medição (src/progress/proficiency.js)
-          const accuracy = pass.hits / pass.total
-          if (accuracy >= IGNORE_BELOW) {
-            const key = scaleItemKey(pass.scale, pass.shape)
-            const correct = accuracy >= PASS_ACCURACY
-            saveAnswer('scales', key, {
-              probe: probeReady('scales', key),
-              correct,
-              ms: pass.msPerNote, // na escala, vale a rapidez de cada nota
-              rules: { ...PROFICIENCY, ...PROFICIENCY.scale },
-            })
-            const mastery = itemMastery(before.items[key], Date.now())
-            rewardPractice('scales', { correct, mastery, xp: XP.scalePass, ms: pass.total * pass.msPerNote })
-          }
-          j.last = Math.round((100 * j.passHits) / j.passTotal)
-          j.passHits = 0
-          j.passTotal = 0
-        }
-      }
-      if (changed) setScore({ hits: j.hits, total: j.total, last: j.last })
-      const text = heard === null ? '' : j.hearing(heard)
-      if (hearingRef.current && hearingRef.current.textContent !== text) hearingRef.current.textContent = text
-    }
-
-    const tick = () => {
-      const player = playerRef.current
-      const j = judgeRef.current
-      const now = performance.now()
-      for (const event of player.takeHeard()) {
-        if (event.index < 0) {
-          setCount(event.count)
-        } else {
-          const cell = runRef.current[event.index]
-          setCount(0)
-          setCurrent(event.index)
-          setHitNow(false)
-          setPluck({ string: cell.string, at: now, tone: 'play' })
-          j?.pending.push({ index: event.index, midi: cell.midi, end: now + j.stepMs + LATE_MS, hit: false })
-        }
-      }
-      if (j) judge(j, now)
-      if (player.finished) {
-        player.stop()
-        setPlay(null)
-        setCurrent(-1)
-        return
-      }
-      frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [play])
+  // Fim de uma volta conferida pelo microfone: progresso da escala, medição de Técnica (radar) e XP.
+  // Só contam voltas em que a pessoa estava tocando; a primeira volta justa num desenho que não aparece
+  // há um tempo é a medição (src/progress/proficiency.js)
+  function savePass(pass) {
+    const before = readScalesProgress()
+    saveScalesProgress(recordPass(before, { ...pass, now: Date.now() }))
+    const accuracy = pass.hits / pass.total
+    if (accuracy < IGNORE_BELOW) return
+    const key = scaleProbeKey(pass.scale, pass.shape)
+    const correct = accuracy >= PASS_ACCURACY
+    saveAnswer('technique', key, {
+      probe: probeReady('technique', key),
+      correct,
+      ms: pass.msPerNote, // na escala, vale a rapidez de cada nota
+      rules: { ...PROFICIENCY, ...PROFICIENCY.scale },
+    })
+    const mastery = itemMastery(before.items[scaleItemKey(pass.scale, pass.shape)], Date.now())
+    rewardPractice('technique', { correct, mastery, xp: XP.scalePass, ms: pass.total * pass.msPerNote })
+  }
 
   const bpmStep = SCALE_TOOL.bpmStep
 
@@ -422,7 +309,7 @@ export default function TheoryScales() {
             <p className="scl__score">
               <span>{t('scales.score', { hits: score.hits, total: score.total })}</span>
               {score.last !== null && <span>{t('scales.lastPass', { pct: score.last })}</span>}
-              {play === 'along' && micOn && <span className="scl__hearing" ref={hearingRef} aria-hidden="true" />}
+              {play === 'along' && micOn && <span className="scl__hearing" ref={along.hearingRef} aria-hidden="true" />}
             </p>
           )}
           {play && (

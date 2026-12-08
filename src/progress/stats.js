@@ -8,7 +8,7 @@ import { DOMAINS, measuredCount, skillRecord, skillScore } from './proficiency.j
 const clamp01 = (x) => Math.min(1, Math.max(0, x))
 const NO_STATS = { answers: 0, correct: 0, ms: 0 }
 
-// Habilidades que já têm treino com medição (teoria ainda não)
+// Habilidades que têm treino com medição (todas as do radar)
 export const MEASURED_SKILLS = SKILLS.map((skill) => skill.id).filter((id) => DOMAINS[id])
 
 // Resumo do jogador: nível, XP, tempo, respostas, acertos, sequência de dias

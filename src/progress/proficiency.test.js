@@ -84,7 +84,22 @@ describe('medição discreta do domínio', () => {
   it('cada habilidade tem a sua lista de itens', () => {
     expect(DOMAINS.ear).toHaveLength(33)
     expect(DOMAINS.chords).toHaveLength(22)
-    expect(DOMAINS.scales.length).toBeGreaterThan(60)
+    expect(DOMAINS.technique.length).toBeGreaterThan(80) // 15 exercícios e os desenhos das escalas
+    expect(DOMAINS.technique).toContain('scale-minorPentatonic-1')
     expect(DOMAINS.theory).toHaveLength(63)
+  })
+
+  it('técnica: exercícios e escalas pesam metade cada', () => {
+    const exercises = DOMAINS.technique.filter((key) => key.startsWith('ex-'))
+    const items = Object.fromEntries(exercises.map((key) => [key, { c: 1, at: 1 }]))
+    expect(skillScore({ items }, 'technique')).toBeCloseTo(0.5)
+  })
+
+  it('as escalas medidas antes contam para técnica', () => {
+    const old = { scales: { items: { 'blues-2': { c: 1, at: 3 } }, seen: { 'blues-2': 3 }, changes: [{ key: 'blues-2', change: 'learned', at: 3 }] } }
+    const record = skillRecord(old, 'technique')
+    expect(record.items['scale-blues-2']).toEqual({ c: 1, at: 3 })
+    expect(record.changes[0].key).toBe('scale-blues-2')
+    expect(skillRecord({ ...old, technique: { items: {} } }, 'technique').items).toEqual({}) // depois de salva, não junta de novo
   })
 })
