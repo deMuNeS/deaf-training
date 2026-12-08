@@ -16,18 +16,18 @@
     "home": "{game} Training, home"
   },
   "hero": {
-    "subtitle": "Free practice tools for guitar. Tune up, keep time, learn the fretboard and master your scales.",
-    "cta": "Start training"
+    "subtitle": "Everything you need to practice guitar, in one place and free.",
+    "cta": "Start here"
   },
   "home": {
     "skillsTitle": "Your skill map",
-    "skillsLead": "Each point is a skill. While you practice, the site quietly checks what you still remember after time away, and that is what fills the shape.",
-    "skillsEmpty": "Your map is still empty. Open a skill and practice: it fills with what you really know.",
+    "skillsLead": "Each point is a skill. Pick one to practice.",
+    "skillsEmpty": "Still empty: it fills up as you get things right.",
     "chartLabel": "Skill map",
     "privacy": "Your progress is saved only on this device.",
     "utilitiesTitle": "Practice aids",
     "planTitle": "Build your workout",
-    "planLead": "Put several skills into one workout, like 50 fretboard notes, 10 chords and 5 minutes of progressions. The site moves from one block to the next on its own, and everything counts toward your XP.",
+    "planLead": "Put several skills together in one workout.",
     "planCta": "Build my workout"
   },
   "tools": {
@@ -866,7 +866,7 @@
     "minutes": "{m} min",
     "none": "—",
     "skillsTitle": "Mastery by skill",
-    "skillsLead": "Mastery comes from the quiet checks during practice. The other numbers count everything you answered.",
+    "skillsLead": "How much you know in each skill.",
     "measured": "{n} of {total} checked",
     "answered": "{n} answers",
     "correct": "{pct} correct",
@@ -1216,7 +1216,7 @@
     "goalDone": "Daily goal done!",
     "missing": "{n} XP to reach your goal",
     "goalTitle": "Daily goal",
-    "goalLead": "Choose how much XP you want to earn each day. Harder goals give a bigger bonus when you hit them.",
+    "goalLead": "Harder goals give a bigger bonus.",
     "goals": {
       "light": "Light",
       "regular": "Regular",
@@ -1231,5 +1231,29 @@
     "dayGoal": "{date}: {xp} XP, goal hit",
     "legendPlayed": "practiced",
     "legendGoal": "hit the goal"
+  },
+  "tour": {
+    "count": "{n} of {total}",
+    "next": "Next",
+    "skip": "Skip",
+    "done": "Done",
+    "steps": {
+      "skills": {
+        "title": "Your skills",
+        "text": "Each point is a skill: fretboard, technique, ear, chords and theory. Click one to practice. The shape fills up as you get things right."
+      },
+      "player": {
+        "title": "Level and streak",
+        "text": "Every right answer gives XP and raises your level. Come back every day to keep your streak and hit your daily goal."
+      },
+      "plan": {
+        "title": "Build your workout",
+        "text": "Put several skills together in one workout, or start with a ready-made routine."
+      },
+      "tools": {
+        "title": "Tuner and metronome",
+        "text": "They are always up here, on every page. Tune up before you start."
+      }
+    }
   }
 }

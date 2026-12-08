@@ -16,18 +16,18 @@
     "home": "{game} Treino, início"
   },
   "hero": {
-    "subtitle": "Ferramentas gratuitas de treino para violão e guitarra. Afine, toque no tempo, decore o braço e domine as escalas.",
-    "cta": "Começar o treino"
+    "subtitle": "Tudo o que você precisa para treinar violão e guitarra, num lugar só e de graça.",
+    "cta": "Comece por aqui"
   },
   "home": {
     "skillsTitle": "Seu mapa de habilidades",
-    "skillsLead": "Cada ponta é uma habilidade. Durante o treino, o site confere sem avisar o que você lembra depois de um tempo longe, e é isso que enche o desenho.",
-    "skillsEmpty": "Seu mapa ainda está vazio. Abra uma habilidade e treine: ele vai enchendo com o que você sabe de verdade.",
+    "skillsLead": "Cada ponta é uma habilidade. Escolha uma para treinar.",
+    "skillsEmpty": "Ainda vazio: ele enche conforme você acerta.",
     "chartLabel": "Mapa de habilidades",
     "privacy": "Seu progresso fica salvo só neste aparelho.",
     "utilitiesTitle": "Ferramentas de apoio",
     "planTitle": "Monte seu treino",
-    "planLead": "Junte blocos de várias habilidades num treino só, como 50 notas no braço, 10 acordes e 5 minutos de progressões. O site passa de um bloco para o outro sozinho, e tudo conta para o seu XP.",
+    "planLead": "Junte várias habilidades num treino só.",
     "planCta": "Montar meu treino"
   },
   "tools": {
@@ -866,7 +866,7 @@
     "minutes": "{m} min",
     "none": "—",
     "skillsTitle": "Domínio por habilidade",
-    "skillsLead": "O domínio vem das medições discretas do treino. Os outros números contam tudo o que você respondeu.",
+    "skillsLead": "Quanto você sabe de cada habilidade.",
     "measured": "{n} de {total} medidos",
     "answered": "{n} respostas",
     "correct": "{pct} de acertos",
@@ -1216,7 +1216,7 @@
     "goalDone": "Meta do dia feita!",
     "missing": "Faltam {n} XP para a meta",
     "goalTitle": "Meta do dia",
-    "goalLead": "Escolha quanto XP quer fazer por dia. Metas mais difíceis dão um bônus maior quando você bate.",
+    "goalLead": "Metas mais difíceis dão um bônus maior.",
     "goals": {
       "light": "Leve",
       "regular": "Regular",
@@ -1231,5 +1231,29 @@
     "dayGoal": "{date}: {xp} XP, meta feita",
     "legendPlayed": "treinou",
     "legendGoal": "bateu a meta"
+  },
+  "tour": {
+    "count": "{n} de {total}",
+    "next": "Próximo",
+    "skip": "Pular",
+    "done": "Pronto",
+    "steps": {
+      "skills": {
+        "title": "Suas habilidades",
+        "text": "Cada ponta é uma habilidade: braço, técnica, ouvido, acordes e teoria. Clique numa para treinar. O desenho enche conforme você acerta."
+      },
+      "player": {
+        "title": "Nível e ofensiva",
+        "text": "Cada acerto dá XP e sobe seu nível. Volte todo dia para manter a ofensiva e bater sua meta do dia."
+      },
+      "plan": {
+        "title": "Monte seu treino",
+        "text": "Junte várias habilidades num treino só, ou comece por uma rotina pronta."
+      },
+      "tools": {
+        "title": "Afinador e metrônomo",
+        "text": "Ficam sempre aqui em cima, em qualquer página. Afine antes de começar."
+      }
+    }
   }
 }

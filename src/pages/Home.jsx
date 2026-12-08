@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import HeroBackdrop from '../components/HeroBackdrop.jsx'
 import Icon from '../components/Icon.jsx'
 import SkillRadar from '../components/SkillRadar.jsx'
-import { GAME_NAME, SKILLS, WORKOUT } from '../config.js'
+import Tour from '../components/Tour.jsx'
+import { GAME_NAME, SKILLS, TOUR, WORKOUT } from '../config.js'
 import usePlayer from '../hooks/usePlayer.js'
 import useReveal from '../hooks/useReveal.js'
 import { useI18n } from '../i18n/I18nContext.jsx'
@@ -11,7 +12,6 @@ import { levelOf } from '../progress/player.js'
 import { readSkillLevels } from '../progress/skillLevels.js'
 import { streakSummary } from '../progress/streak.js'
 import { activityOf, readWorkouts, routineBlocks, routineById, workoutMinutes } from '../progress/workout.js'
-import { scrollToElement } from '../scroll/smoothScroll.js'
 
 export default function Home() {
   const { t, language } = useI18n()
@@ -22,7 +22,6 @@ export default function Home() {
   const { xp } = profile
   const player = levelOf(xp)
   const streak = streakSummary(profile, Date.now())
-  const goalPart = Math.min(1, streak.xpToday / streak.goal.xp)
   const format = new Intl.NumberFormat(language)
   const isEmpty = SKILLS.every((skill) => levels[skill.id] === 0)
   useReveal(skillsRef)
@@ -38,13 +37,13 @@ export default function Home() {
     return t(unit === 'rounds' && b.amount === 1 ? 'workout.units.round' : `workout.units.${unit}`, { n: b.amount })
   }
 
-  // Rola (suave) até o mapa de habilidades, descontando o cabeçalho fixo, e leva o foco junto
-  const goToSkills = () => {
-    const el = skillsRef.current
-    const headerHeight = document.querySelector('.header')?.offsetHeight ?? 0
-    scrollToElement(el, -headerHeight)
-    el.focus({ preventScroll: true })
-  }
+  // "Comece por aqui": abre a apresentação em balões; ao fechar, o foco volta para o botão
+  const [touring, setTouring] = useState(false)
+  const ctaRef = useRef(null)
+  const endTour = useCallback(() => {
+    setTouring(false)
+    ctaRef.current?.focus({ preventScroll: true })
+  }, [])
 
   return (
     <>
@@ -61,7 +60,7 @@ export default function Home() {
           </h1>
           <span className="hero__rule" aria-hidden="true" />
           <p className="hero__subtitle">{t('hero.subtitle')}</p>
-          <button type="button" className="btn btn--primary hero__cta" onClick={goToSkills}>
+          <button type="button" ref={ctaRef} className="btn btn--primary hero__cta" onClick={() => setTouring(true)}>
             {t('hero.cta')}
             <Icon name="down" size={20} />
           </button>
@@ -93,7 +92,6 @@ export default function Home() {
                 <span style={{ '--done': player.into / player.need }} />
               </div>
               <div className="player__row">
-                <span>{t('player.progress', { into: format.format(player.into), need: format.format(player.need) })}</span>
                 <span>{t('player.remaining', { n: format.format(player.need - player.into), next: player.level + 1 })}</span>
               </div>
               {/* Ofensiva: dias seguidos e a meta do dia */}
@@ -107,9 +105,6 @@ export default function Home() {
                     ? t('streak.goalDone')
                     : t('streak.today', { xp: format.format(streak.xpToday), goal: format.format(streak.goal.xp) })}
                 </p>
-                <div className="meter meter--goal" aria-hidden="true">
-                  <span style={{ '--done': goalPart }} />
-                </div>
               </div>
               <Link className="player__link" to="/stats">
                 {t('stats.open')}
@@ -166,6 +161,7 @@ export default function Home() {
           </ul>
         </div>
       </section>
+      {touring && <Tour steps={TOUR} onClose={endTour} />}
     </>
   )
 }

@@ -1,0 +1,133 @@
+/* Apresentação do site (src/components/Tour.jsx): o contorno âmbar escurece o resto da página
+   com uma sombra enorme, e o balão aponta para ele. Nada disso bloqueia cliques na página. */
+.tour__spot {
+  position: fixed;
+  z-index: 150;
+  border-radius: 16px;
+  box-shadow:
+    0 0 0 2px var(--color-accent-light),
+    0 0 0 200vmax color-mix(in srgb, var(--color-bg) 72%, transparent);
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease-out);
+}
+
+.tour__balloon {
+  position: fixed;
+  z-index: 160;
+  display: grid;
+  gap: 0.5rem;
+  width: min(22rem, calc(100vw - 24px));
+  padding: 1.15rem 1.25rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--color-accent-light) 45%, transparent);
+  border-radius: 14px;
+  background: var(--color-surface-raised);
+  box-shadow: 0 14px 36px rgb(0 0 0 / 0.5);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-out);
+}
+
+.tour__balloon[data-ready] {
+  opacity: 1;
+}
+
+.tour__balloon:focus {
+  outline: none;
+}
+
+.tour__balloon:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+/* Ponta do balão: um quadrado girado, com a borda só nos dois lados que ficam para fora */
+.tour__balloon:not([data-side='docked'])::before {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  border: inherit;
+  rotate: 45deg;
+}
+
+.tour__balloon[data-side='below']::before {
+  top: -7px;
+  left: calc(var(--arrow) - 6px);
+  border-right: none;
+  border-bottom: none;
+}
+
+.tour__balloon[data-side='above']::before {
+  bottom: -7px;
+  left: calc(var(--arrow) - 6px);
+  border-top: none;
+  border-left: none;
+}
+
+.tour__balloon[data-side='right']::before {
+  left: -7px;
+  top: calc(var(--arrow) - 6px);
+  border-top: none;
+  border-right: none;
+}
+
+.tour__balloon[data-side='left']::before {
+  right: -7px;
+  top: calc(var(--arrow) - 6px);
+  border-bottom: none;
+  border-left: none;
+}
+
+/* Celular: o balão fica preso embaixo da tela, e o contorno mostra o que ele apresenta */
+.tour__balloon[data-side='docked'] {
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  left: 12px;
+  width: auto;
+}
+
+.tour__title {
+  font-family: var(--font-title);
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.tour__text {
+  margin: 0;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+.tour__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.35rem;
+}
+
+.tour__count {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.tour__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.tour__btn {
+  min-height: 2.6rem;
+  padding: 0 1.1rem;
+  font-size: 0.92rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour__spot,
+  .tour__balloon {
+    transition: none;
+  }
+}

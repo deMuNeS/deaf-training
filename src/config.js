@@ -263,6 +263,15 @@ export const TECHNIQUE_TOOL = {
 // - unit: answers (perguntas), rounds (rodadas) ou minutes; amount: quantidade sugerida
 // - seconds: quanto cada pergunta ou rodada leva, em média (só para estimar a duração do treino)
 // No menu principal (depois das habilidades) e na barra de abas do celular.
+// Apresentação do site ("Comece por aqui" no hero): os balões, na ordem, e o que cada um aponta
+// (scroll: false = já está sempre na tela, no cabeçalho)
+export const TOUR = [
+  { id: 'skills', target: '.skills__chart' },
+  { id: 'player', target: '.player' },
+  { id: 'plan', target: '.plan__intro' },
+  { id: 'tools', target: '.utility-nav', scroll: false },
+]
+
 export const WORKOUT = {
   path: '/workout',
   maxBlocks: 12,

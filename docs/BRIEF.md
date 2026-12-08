@@ -54,6 +54,8 @@ O **XP** mede o esforço e nunca desce: resposta certa vale de 10 (item fraco) a
 
 **Ofensiva e meta do dia (feito).** Abrir o site num dia já conta para a ofensiva (dias seguidos) e dá +5 XP, uma vez por dia (também ao voltar para a aba). A pessoa escolhe a **meta do dia** no painel: Leve (30 XP, bônus +5), Regular (100 XP, +20, a padrão), Puxada (200 XP, +50) ou Intensa (400 XP, +120). Ao bater a meta, ganha o bônus uma vez por dia e o nível do cabeçalho avisa "Meta do dia!". O cartão do início mostra os dias de ofensiva e o XP de hoje contra a meta; o painel mostra a ofensiva, o recorde, o XP de hoje, da semana (desde domingo) e do mês, as 4 metas e o calendário do mês (treinou em âmbar apagado, bateu a meta em âmbar cheio, hoje com anel ciano). Lógica em src/progress/streak.js, com testes.
 
+**Comece por aqui e textos enxutos (feito).** O botão do hero virou "Comece por aqui" e abre uma apresentação em balões (src/components/Tour.jsx, passos em TOUR no config): suas habilidades (radar), nível e ofensiva, monte seu treino, e afinador e metrônomo no cabeçalho. Cada balão rola até a parte, contorna ela em âmbar e escurece o resto, sem travar a página; Próximo, Pular, Esc fecha e o foco volta para o botão. No celular o balão fica preso embaixo da tela. Subtítulo do hero: tudo para treinar violão e guitarra, num lugar só e de graça. Textos do início e do painel mais curtos; o cartão de nível mostra só quanto falta para o próximo nível e a meta do dia em texto (a barra da meta fica no painel).
+
 ## 4. Técnica
 
 Recomendação, para manter a lista de dependências curta (o autor é iniciante):
