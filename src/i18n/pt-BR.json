@@ -1104,6 +1104,7 @@
     "savedTitle": "Meus treinos",
     "delete": "Apagar",
     "confirmDelete": "Apagar mesmo?",
+    "confirmStop": "Encerrar mesmo?",
     "routines": {
       "warmup": {
         "name": "Aquecimento",

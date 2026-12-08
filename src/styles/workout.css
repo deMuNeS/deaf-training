@@ -173,7 +173,7 @@
 }
 
 .wkt-edit__name input::placeholder {
-  color: color-mix(in srgb, var(--color-text) 45%, transparent);
+  color: color-mix(in srgb, var(--color-text) 62%, transparent);
   font-weight: 500;
 }
 
@@ -624,7 +624,14 @@
     width: 2.6rem;
     padding: 0;
   }
-  .wkt-bar__btn span {
+  /* "Encerrar mesmo?" aparece escrito também no celular */
+  .wkt-bar__btn[data-confirm] {
+    width: auto;
+    padding: 0 0.85rem;
+    border-color: var(--color-danger);
+  }
+
+  .wkt-bar__btn:not([data-confirm]) span {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -659,6 +666,11 @@
   gap: 0.75rem;
   color: var(--color-success);
   font-weight: 700;
+}
+
+/* Bloco pulado: sem o verde de "feito" */
+.wkt-between__done[data-skipped] {
+  color: var(--color-text-muted);
 }
 
 .wkt-between__xp {

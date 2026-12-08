@@ -64,6 +64,7 @@ export default function Workout() {
   const [adding, setAdding] = useState(WORKOUT.activities[0].id)
   const [notice, setNotice] = useState('')
   const [confirmId, setConfirmId] = useState(null) // treino salvo esperando o segundo clique em Apagar
+  const [confirmStop, setConfirmStop] = useState(false) // Encerrar também pede um segundo clique
   const [levels] = useState(readSkillLevels)
 
   const [phase, setPhase] = useState('build') // build | block | between | summary
@@ -109,6 +110,11 @@ export default function Workout() {
     const id = setTimeout(() => setConfirmId(null), NOTICE_MS)
     return () => clearTimeout(id)
   }, [confirmId])
+  useEffect(() => {
+    if (!confirmStop) return
+    const id = setTimeout(() => setConfirmStop(false), NOTICE_MS)
+    return () => clearTimeout(id)
+  }, [confirmStop])
 
   // ---------- Montar ----------
   const setBlocks = (fn) => setState((s) => ({ ...s, blocks: fn(s.blocks) }))
@@ -212,6 +218,12 @@ export default function Workout() {
   }
 
   function stopRun() {
+    // Primeiro clique só pergunta "Encerrar mesmo?"; o segundo (em até 3,5 s) encerra
+    if (!confirmStop) {
+      setConfirmStop(true)
+      return
+    }
+    setConfirmStop(false)
     finish(phase === 'block' ? closeCurrent() : runRef.current)
   }
 
@@ -337,9 +349,9 @@ export default function Workout() {
                   <span>{t('workout.skip')}</span>
                 </button>
               )}
-              <button type="button" className="btn btn--ghost wkt-bar__btn" onClick={stopRun}>
+              <button type="button" className="btn btn--ghost wkt-bar__btn" data-confirm={confirmStop || undefined} onClick={stopRun}>
                 <Icon name="close" size={18} />
-                <span>{t('workout.stop')}</span>
+                <span>{t(confirmStop ? 'workout.confirmStop' : 'workout.stop')}</span>
               </button>
             </div>
           </div>
@@ -347,7 +359,7 @@ export default function Workout() {
 
         {phase === 'between' ? (
           <section className="container wkt-between" aria-labelledby="wkt-next">
-            <p className="wkt-between__done" role="status">
+            <p className="wkt-between__done" role="status" data-skipped={!last.completed || undefined}>
               {t(last.completed ? 'workout.between.done' : 'workout.between.skipped', { name: activityName(last.activity) })}
               {last.xp > 0 && <span className="wkt-between__xp">{t('workout.xp', { xp: last.xp })}</span>}
             </p>

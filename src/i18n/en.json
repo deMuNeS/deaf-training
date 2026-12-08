@@ -1104,6 +1104,7 @@
     "savedTitle": "My workouts",
     "delete": "Delete",
     "confirmDelete": "Really delete?",
+    "confirmStop": "End workout?",
     "routines": {
       "warmup": {
         "name": "Warm-up",
