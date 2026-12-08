@@ -906,7 +906,8 @@
     },
     "chords": {
       "about": "{n} desenhos de acorde no braço: os 14 abertos que todo violonista usa e 8 com pestana. Escolha o nome entre 6 opções.",
-      "keys": "Teclado: 1 a 6 escolhem. 0 = Não sei."
+      "keys": "Teclado: 1 a 6 escolhem. 0 = Não sei.",
+      "barreItem": "{chord}, com pestana"
     },
     "scales": {
       "about": "{n} desenhos de escala no braço, 2 de cada uma das 11 escalas, com a tônica em âmbar. Diga que escala é.",

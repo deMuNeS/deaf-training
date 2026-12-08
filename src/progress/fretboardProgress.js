@@ -1,12 +1,10 @@
 import { STORAGE_KEYS } from '../config.js'
-import { cellKey, cellsInRange, FULL_NECK, STANDARD_GUITAR } from '../music/fretboard.js'
-import { averageMastery } from './mastery.js'
 
-// Progresso do treino de notas no braço, salvo só no aparelho:
+// Progresso do treino de notas no braço, salvo só no aparelho (escolhe as casas mais fracas para perguntar;
+// o radar mostra o teste de nível, em proficiency.js):
 // { items: { "corda-casa": item do modelo de domínio }, reps: respostas, practiceMs: tempo de treino }
 
 const EMPTY = { items: {}, reps: 0, practiceMs: 0 }
-const ALL_KEYS = cellsInRange(STANDARD_GUITAR, FULL_NECK).map(cellKey) // 6 cordas × casas 0 a 12
 
 export function readFretboardProgress() {
   try {
@@ -24,10 +22,4 @@ export function saveFretboardProgress(progress) {
   } catch {
     // sem problema: só não fica salvo
   }
-}
-
-// Nível da habilidade no radar: domínio médio das 78 casas (0 a 12), calculado na hora,
-// então cai sozinho se a pessoa passar dias sem treinar
-export function fretboardLevel(progress = readFretboardProgress(), now = Date.now()) {
-  return averageMastery(progress.items, ALL_KEYS, now)
 }

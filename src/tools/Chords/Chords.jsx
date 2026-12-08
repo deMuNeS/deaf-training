@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { CHORD_TOOL, STORAGE_KEYS } from '../../config.js'
+import ProficiencyCard from '../../components/ProficiencyCard.jsx'
 import { useI18n } from '../../i18n/I18nContext.jsx'
 import { CHORD_TYPES, PROGRESSIONS } from '../../music/chords.js'
 import ChordDictionary from './ChordDictionary.jsx'
 import ChordPractice from './ChordPractice.jsx'
 import ChordProgressions from './ChordProgressions.jsx'
+import ChordTest from './ChordTest.jsx'
 import SimpleDictionary from './SimpleDictionary.jsx'
 
 // Acordes: dicionário (desenhos no braço), progressões (campo harmônico e tocar junto) e treino.
@@ -82,7 +84,14 @@ function readPractice(saved) {
   }
 }
 
+// A página: o treino, ou o teste de nível (que troca a tela inteira enquanto dura)
 export default function Chords() {
+  const [testing, setTesting] = useState(false)
+  if (testing) return <ChordTest leftHanded={readSettings().leftHanded} onExit={() => setTesting(false)} />
+  return <ChordsPractice onTest={() => setTesting(true)} />
+}
+
+function ChordsPractice({ onTest }) {
   const { t } = useI18n()
   const [settings, setSettings] = useState(readSettings)
   const update = (changes) => setSettings((s) => ({ ...s, ...changes }))
@@ -107,6 +116,8 @@ export default function Chords() {
         <h1 className="scl__title">{t('tools.chords.name')}</h1>
         <p className="scl__intro">{t(simple ? 'chords.simple.intro' : 'chords.intro')}</p>
       </header>
+
+      <ProficiencyCard skill="chords" onStart={onTest} />
 
       <div className="chd__top">
         <div className="chd__sections" role="group" aria-label={t('tools.chords.name')}>

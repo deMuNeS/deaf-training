@@ -7,6 +7,7 @@ import { SCALE_TOOL, STORAGE_KEYS, XP } from '../../config.js'
 import useMediaQuery from '../../hooks/useMediaQuery.js'
 import useMicNote from '../../hooks/useMicNote.js'
 import useShortcuts from '../../hooks/useShortcuts.js'
+import ProficiencyCard from '../../components/ProficiencyCard.jsx'
 import { useI18n } from '../../i18n/I18nContext.jsx'
 import { scrollToElement } from '../../scroll/smoothScroll.js'
 import { cellKey, STANDARD_GUITAR } from '../../music/fretboard.js'
@@ -27,6 +28,7 @@ import {
 import { itemMastery } from '../../progress/mastery.js'
 import { rewardPractice } from '../../progress/rewards.js'
 import { IGNORE_BELOW, PASS_ACCURACY, readScalesProgress, recordPass, saveScalesProgress, scaleItemKey } from '../../progress/scalesProgress.js'
+import ScaleTest from './ScaleTest.jsx'
 
 // Escalas: escolha o tom e a escala e veja as notas no braço (tônica em âmbar, graus opcionais),
 // decore um desenho por vez, ouça a escala com som de violão e treine junto com o metrônomo.
@@ -67,7 +69,14 @@ function readSettings() {
   }
 }
 
+// A página: o treino, ou o teste de nível (que troca a tela inteira enquanto dura)
 export default function Scales() {
+  const [testing, setTesting] = useState(false)
+  if (testing) return <ScaleTest leftHanded={readSettings().leftHanded} onExit={() => setTesting(false)} />
+  return <ScalesPractice onTest={() => setTesting(true)} />
+}
+
+function ScalesPractice({ onTest }) {
   const { t } = useI18n()
   const [settings, setSettings] = useState(readSettings)
   const [play, setPlay] = useState(null) // null | 'listen' (ouvir) | 'along' (tocar junto)
@@ -318,6 +327,8 @@ export default function Scales() {
         <h1 className="scl__title">{t('tools.scales.name')}</h1>
         <p className="scl__intro">{t('scales.intro')}</p>
       </header>
+
+      <ProficiencyCard skill="scales" onStart={onTest} />
 
       <div className="scl__controls">
         <label className="scl__field">

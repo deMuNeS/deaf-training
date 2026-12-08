@@ -1,7 +1,5 @@
 import { STORAGE_KEYS } from '../config.js'
-import { STANDARD_GUITAR } from '../music/fretboard.js'
-import { scalePositions, SCALES } from '../music/scales.js'
-import { averageMastery, reviewItem } from './mastery.js'
+import { reviewItem } from './mastery.js'
 
 // Progresso das escalas, salvo só no aparelho: { items: { "escala-desenho": item do modelo de domínio } }.
 // Um item é um desenho de uma escala (ex.: "minorPentatonic-1"). Vale em qualquer tom, porque no violão
@@ -13,11 +11,6 @@ export const PASS_ACCURACY = 0.9 // acertou 90% das notas da volta: conta como a
 export const IGNORE_BELOW = 0.5 // menos da metade: a pessoa provavelmente não estava tocando; não conta
 
 export const scaleItemKey = (scale, shape) => `${scale}-${shape}`
-
-// Todos os desenhos de todas as escalas (5 nas pentatônicas e no blues, 7 nas de 7 notas)
-const ALL_KEYS = Object.keys(SCALES).flatMap((scale) =>
-  scalePositions(STANDARD_GUITAR, 0, scale).map((_, i) => scaleItemKey(scale, i + 1)),
-)
 
 export function readScalesProgress() {
   try {
@@ -44,10 +37,4 @@ export function recordPass(progress, { scale, shape, hits, total, msPerNote, now
   const key = scaleItemKey(scale, shape)
   const item = reviewItem(progress.items[key], { correct: accuracy >= PASS_ACCURACY, ms: msPerNote, mode: 'scale', now })
   return { ...progress, items: { ...progress.items, [key]: item } }
-}
-
-// Nível da habilidade no radar: domínio médio de todos os desenhos, calculado na hora
-// (cai sozinho se a pessoa passar dias sem treinar, como no braço)
-export function scalesLevel(progress = readScalesProgress(), now = Date.now()) {
-  return averageMastery(progress.items, ALL_KEYS, now)
 }

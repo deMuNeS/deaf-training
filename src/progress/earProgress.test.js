@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { earLevel, recordAnswer } from './earProgress.js'
+import { recordAnswer } from './earProgress.js'
 
 const NOW = Date.UTC(2026, 0, 1)
 const EMPTY = { items: {}, count: {}, recent: {}, reps: 0, practiceMs: 0 }
@@ -22,10 +22,5 @@ describe('progresso do treino de ouvido', () => {
     for (let i = 0; i < 25; i++) p = answer(p, true, { tracked: false }).progress
     expect(p.count.reference).toBe(3)
     expect(p.items['reference-0'].reps).toBe(25)
-  })
-
-  it('nível sobe com acertos e é 0 sem treino', () => {
-    expect(earLevel(EMPTY, NOW)).toBe(0)
-    expect(earLevel(answer(EMPTY, true).progress, NOW)).toBeGreaterThan(0)
   })
 })

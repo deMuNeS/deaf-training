@@ -180,6 +180,12 @@
   --flash: var(--color-danger);
 }
 
+/* Parte do teste (ex.: no ouvido, Notas, Intervalos, Acordes) */
+.pft__part {
+  color: var(--color-accent-light);
+  font-weight: 700;
+}
+
 .pft__prompt {
   margin-top: -0.25rem;
 }
@@ -482,6 +488,13 @@
   }
 }
 
+@media (max-width: 599px) {
+  .xpb {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+
 /* Nível na página inicial, ao lado do mapa */
 .player {
   display: grid;
@@ -522,4 +535,88 @@
   color: var(--color-text-muted);
   font-size: 0.85rem;
   line-height: 1.5;
+}
+
+/* Celular: o cartão do teste fica numa linha só, para o braço e as respostas caberem */
+@media (max-width: 599px) {
+  .pfc {
+    flex-wrap: nowrap;
+    gap: 0.75rem;
+    margin-block-end: 0.75rem;
+    padding: 0.5rem 0.6rem 0.5rem 0.85rem;
+  }
+
+  .pfc__score {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+    max-width: 7.5rem;
+  }
+
+  .pfc__value {
+    font-size: 1.45rem;
+  }
+
+  .pfc__label {
+    font-size: 0.75rem;
+    line-height: 1.25;
+  }
+
+  .pfc__wait {
+    flex: 1 1 0;
+    gap: 0.35rem;
+    min-width: 0;
+    font-size: 0.8rem;
+    line-height: 1.35;
+  }
+
+  .pfc__btn {
+    min-height: 2.75rem;
+    padding-inline: 0.9rem;
+    font-size: 0.9rem;
+  }
+}
+
+/* Celular: o teste inteiro cabe na tela (braço mais baixo, respostas em grade de 6 ou de 3) */
+@media (max-width: 599px) {
+  .pft--run {
+    gap: 0.6rem;
+  }
+
+  .pft .pft__stage .fretboard--vertical {
+    height: min(40svh, 22rem);
+  }
+
+  .pft__prompt {
+    font-size: 1.5rem;
+  }
+
+  .pft__choices {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+
+  .pft__choices[data-wide] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pft__choice {
+    min-height: 3rem;
+  }
+
+  .pft__choice .fbt__note-name {
+    font-size: 1.3rem;
+  }
+
+  .pft__choices[data-wide] .fbt__note-name {
+    font-size: 0.85rem;
+  }
+
+  .pft__choices[data-wide] .fbt__note-alt {
+    display: none;
+  }
+
+  .pft__skip-row {
+    gap: 0.4rem;
+  }
 }

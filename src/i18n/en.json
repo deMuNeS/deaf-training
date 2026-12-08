@@ -906,7 +906,8 @@
     },
     "chords": {
       "about": "{n} chord shapes on the neck: the 14 open chords every guitarist uses and 8 barre chords. Pick the name out of 6 options.",
-      "keys": "Keyboard: 1 to 6 pick. 0 = Don't know."
+      "keys": "Keyboard: 1 to 6 pick. 0 = Don't know.",
+      "barreItem": "{chord}, barre"
     },
     "scales": {
       "about": "{n} scale shapes on the neck, 2 of each of the 11 scales, with the root in amber. Say which scale it is.",

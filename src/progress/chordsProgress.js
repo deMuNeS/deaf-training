@@ -1,5 +1,5 @@
 import { STORAGE_KEYS } from '../config.js'
-import { averageMastery, reviewItem } from './mastery.js'
+import { reviewItem } from './mastery.js'
 
 // Progresso dos acordes, salvo só no aparelho:
 // { items: { "quiz-raiz-tipo" | "change-par": item do modelo de domínio }, best: { par: recorde de trocas por minuto } }
@@ -10,7 +10,7 @@ import { averageMastery, reviewItem } from './mastery.js'
 const EMPTY = { items: {}, best: {} }
 export const PASS_PER_MINUTE = 30
 
-// Acordes abertos que todo violonista aprende primeiro: a base do nível do radar
+// Acordes abertos que todo violonista aprende primeiro (entram no teste de nível)
 export const CORE_CHORDS = [
   [0, 'maj'], [2, 'maj'], [4, 'maj'], [7, 'maj'], [9, 'maj'],
   [2, 'min'], [4, 'min'], [9, 'min'],
@@ -75,12 +75,4 @@ export function recordChanges(progress, { pair, count, seconds, now }) {
       best: record ? { ...progress.best, [pair]: perMinute } : progress.best,
     },
   }
-}
-
-// Nível no radar: metade reconhecer os acordes básicos, metade trocar entre eles.
-// Calculado na hora: cai sozinho se a pessoa passar dias sem treinar
-export function chordsLevel(progress = readChordsProgress(), now = Date.now()) {
-  const quiz = averageMastery(progress.items, CORE_CHORDS.map(([r, t]) => quizKey(r, t)), now)
-  const changes = averageMastery(progress.items, BEGINNER_PAIRS.map(([a, b]) => `change-${pairKey(a, b)}`), now)
-  return (quiz + changes) / 2
 }

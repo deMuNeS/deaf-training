@@ -1,6 +1,6 @@
 import { STORAGE_KEYS } from '../config.js'
-import { canUnlock, CHORD_ORDER, INTERVALS, START_COUNT } from '../music/ear.js'
-import { averageMastery, itemMastery, reviewItem } from './mastery.js'
+import { canUnlock, START_COUNT } from '../music/ear.js'
+import { itemMastery, reviewItem } from './mastery.js'
 
 // Progresso do treino de ouvido, salvo só no aparelho:
 // { items: { "trilha-item": item do modelo de domínio }, count: { trilha: itens liberados },
@@ -10,16 +10,6 @@ import { averageMastery, itemMastery, reviewItem } from './mastery.js'
 
 export const EAR_MODES = ['reference', 'pure']
 const EMPTY = { items: {}, count: {}, recent: {}, reps: 0, practiceMs: 0 }
-const PCS = Array.from({ length: 12 }, (_, pc) => pc)
-
-// Partes do nível do radar: cada exercício vale o mesmo. tracks = trilhas do exercício, items = todos os itens
-const LEVEL_PARTS = [
-  { tracks: EAR_MODES, items: PCS }, // que nota é (com e sem referência)
-  { tracks: ['find'], items: PCS }, // ache no violão
-  { tracks: ['interval'], items: INTERVALS },
-  { tracks: ['chord'], items: CHORD_ORDER },
-  { tracks: ['melody'], items: [2, 3, 4, 5] }, // repita a melodia: frases de até 5 notas já enchem o nível
-]
 
 export function readEarProgress() {
   try {
@@ -86,15 +76,3 @@ export function itemWeights(progress, track, items, now = Date.now()) {
   return Object.fromEntries(items.map((item) => [item, 1.5 - itemMastery(progress.items[`${track}-${item}`], now)]))
 }
 
-// Nível no radar: domínio médio de cada exercício (todos os itens de todas as trilhas dele),
-// e a média dos exercícios. Calculado na hora: cai sozinho se a pessoa passar dias sem treinar
-export function earLevel(progress = readEarProgress(), now = Date.now()) {
-  const levels = LEVEL_PARTS.map(({ tracks, items }) =>
-    averageMastery(
-      progress.items,
-      tracks.flatMap((track) => items.map((item) => `${track}-${item}`)),
-      now,
-    ),
-  )
-  return levels.reduce((sum, level) => sum + level, 0) / levels.length
-}

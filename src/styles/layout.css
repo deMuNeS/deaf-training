@@ -58,6 +58,20 @@
   gap: 0.6rem;
 }
 
+/* Celular: a coluna do meio (habilidades) some, então o espaço entre as colunas também diminui,
+   para caber marca, apoio, nível e idioma numa linha */
+@media (max-width: 599px) {
+  .header__inner {
+    column-gap: 0.25rem;
+  }
+  .header__end {
+    gap: 0.3rem;
+  }
+  .utility-nav {
+    gap: 0.25rem;
+  }
+}
+
 /* Itens que entram e saem conforme o estado */
 .header__slot {
   transition:
@@ -324,5 +338,13 @@
 @media (max-width: 1079px) {
   .app--tool .main {
     padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  }
+}
+
+/* Celular estreito (360 px ou menos): a marca um pouco menor */
+@media (max-width: 400px) {
+  .brand__name {
+    font-size: 1.55rem;
+    letter-spacing: 0.12em;
   }
 }

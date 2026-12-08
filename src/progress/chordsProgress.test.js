@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chordsLevel, pairKey, recordChanges, recordQuiz } from './chordsProgress.js'
+import { pairKey, recordChanges } from './chordsProgress.js'
 
 const EMPTY = { items: {}, best: {} }
 const NOW = Date.UTC(2026, 0, 1)
@@ -24,12 +24,4 @@ describe('progresso dos acordes', () => {
     expect(r.progress).toBe(EMPTY)
   })
 
-  it('o nível sobe com o treino e cai com o tempo', () => {
-    let p = EMPTY
-    p = recordQuiz(p, { root: 0, type: 'maj', correct: true, ms: 2000, now: NOW })
-    p = recordChanges(p, { pair: pairKey([9, 'min'], [4, 'maj']), count: 50, seconds: 60, now: NOW }).progress
-    const level = chordsLevel(p, NOW)
-    expect(level).toBeGreaterThan(0)
-    expect(chordsLevel(p, NOW + 30 * 24 * 3600 * 1000)).toBeLessThan(level)
-  })
 })

@@ -14,7 +14,7 @@ import Icon from './Icon.jsx'
 // - keyFor(event, question): tecla → id da resposta (opcional)
 // - itemLabel(key): nome de um item, para as listas do resultado
 // - renderSummary(items): extra no resultado (ex.: o braço pintado), opcional
-// - choiceWidth: largura mínima de cada botão de resposta
+// - choiceWidth: largura mínima de cada botão de resposta (uma pergunta pode trocar com question.choiceWidth)
 
 export default function ProficiencyTest({
   skill,
@@ -268,8 +268,8 @@ export default function ProficiencyTest({
         className="pft__choices"
         role="group"
         aria-label={question.prompt}
-        style={{ '--choice': choiceWidth }}
-        data-wide={parseFloat(choiceWidth) > 5 || undefined}
+        style={{ '--choice': question.choiceWidth ?? choiceWidth }}
+        data-wide={parseFloat(question.choiceWidth ?? choiceWidth) > 5 || undefined}
       >
         {question.choices.map((c) => (
           <button
