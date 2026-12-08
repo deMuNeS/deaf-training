@@ -142,11 +142,25 @@
   list-style: none;
 }
 
+/* Meu treino: depois das habilidades, com um fio vertical antes */
+.header__nav-workout {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.header__nav-workout::before {
+  content: '';
+  width: 1px;
+  height: 1.25rem;
+  background: var(--color-border);
+}
+
 .header__link {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  padding: 0 1rem;
+  padding: 0 0.75rem; /* 6 links (habilidades e Meu treino) cabem a partir de 1080 px */
   border-radius: 999px;
   color: var(--color-text-muted);
   font-weight: 600;
@@ -193,6 +207,7 @@
   font-size: 0.92rem;
   font-weight: 700;
   text-decoration: none;
+  white-space: nowrap; /* "Meu treino" numa linha só */
   transition:
     background-color 0.2s,
     color 0.2s;
@@ -286,7 +301,8 @@
 
 .tabbar ul {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column; /* uma coluna por aba */
   margin: 0;
   padding: 0;
   list-style: none;

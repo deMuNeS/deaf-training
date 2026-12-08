@@ -39,6 +39,7 @@ export const STORAGE_KEYS = {
   chordsProgress: 'deaf-treino.chords-memory', // domínio dos acordes e recordes das trocas
   proficiency: 'deaf-treino.proficiency', // medição discreta do domínio de cada item (o que o radar mostra)
   player: 'deaf-treino.player', // perfil do jogador: XP, nível, estatísticas e conquistas
+  workouts: 'deaf-treino.workouts', // treino montado (rascunho) e os treinos salvos pela pessoa
 }
 
 // Medição discreta do domínio (o que o radar mostra): algumas perguntas do treino medem, sem aviso.
@@ -66,6 +67,9 @@ export const XP = {
   scalePass: 20, // uma volta certa numa escala, conferida pelo microfone
   techniquePass: 20, // uma volta certa num exercício de técnica, conferida pelo microfone
   changesRound: 15, // uma rodada de trocas de acordes (conta só uma vez por rodada: o toque é da própria pessoa)
+  workoutBlock: 10, // um bloco do treino montado feito até a meta
+  workoutMinute: 10, // cada minuto de um bloco por tempo (técnica, escalas, progressões), com ou sem microfone
+  workoutDone: 50, // o treino montado inteiro, sem pular nenhum bloco
   levelBase: 100, // XP para ir do nível 1 ao 2; cada nível pede um pouco mais (levelBase × nível^levelGrowth)
   levelGrowth: 1.3,
   days: 400, // quantos dias de XP guardar (para sequência de dias e ranking no futuro)
@@ -239,4 +243,54 @@ export const TECHNIQUE_TOOL = {
   cleanPasses: 3, // voltas limpas seguidas (90% das notas) para a escada subir o andamento
   routineMinutes: 2, // cada passo da rotina do dia
   defaults: { section: 'exercises', exercise: 'chromatic', order: '1234', pair: '12', start: 5, bpm: 60, perBeat: 2, guide: true, ladder: true },
+}
+
+// Meu treino: a pessoa junta blocos de várias habilidades (ex.: 50 notas, 10 acordes, 5 min de progressões)
+// e o site roda um depois do outro, abrindo a ferramenta de cada bloco (src/pages/Workout.jsx).
+// Cada atividade diz:
+// - skill: para qual habilidade vão as respostas e o tempo; page: a ferramenta que abre
+// - preset: opções forçadas na ferramenta (a parte e o exercício certos)
+// - unit: answers (perguntas), rounds (rodadas) ou minutes; amount: quantidade sugerida
+// - seconds: quanto cada pergunta ou rodada leva, em média (só para estimar a duração do treino)
+// No menu principal (depois das habilidades) e na barra de abas do celular.
+export const WORKOUT = {
+  path: '/workout',
+  maxBlocks: 12,
+  nextMs: 4000, // depois de bater a meta, o próximo bloco começa sozinho depois disso
+  units: {
+    answers: { min: 5, max: 200, step: 5 },
+    rounds: { min: 1, max: 20, step: 1 },
+    minutes: { min: 1, max: 60, step: 1 },
+  },
+  activities: [
+    { id: 'fretboard', skill: 'fretboard', page: 'fretboard', unit: 'answers', amount: 30, seconds: 5 },
+    { id: 'chromatic', skill: 'technique', page: 'technique', preset: { section: 'exercises', exercise: 'chromatic' }, unit: 'minutes', amount: 5 },
+    { id: 'spider', skill: 'technique', page: 'technique', preset: { section: 'exercises', exercise: 'spider' }, unit: 'minutes', amount: 3 },
+    { id: 'skip', skill: 'technique', page: 'technique', preset: { section: 'exercises', exercise: 'skip' }, unit: 'minutes', amount: 3 },
+    { id: 'legato', skill: 'technique', page: 'technique', preset: { section: 'exercises', exercise: 'legato' }, unit: 'minutes', amount: 3 },
+    { id: 'picking', skill: 'technique', page: 'technique', preset: { section: 'exercises', exercise: 'picking' }, unit: 'minutes', amount: 3 },
+    { id: 'scales', skill: 'technique', page: 'theory', preset: { section: 'scales' }, unit: 'minutes', amount: 5 },
+    { id: 'earNote', skill: 'ear', page: 'ear', preset: { exercise: 'note' }, unit: 'answers', amount: 20, seconds: 7 },
+    { id: 'earFind', skill: 'ear', page: 'ear', preset: { exercise: 'find' }, unit: 'answers', amount: 15, seconds: 9 },
+    { id: 'earInterval', skill: 'ear', page: 'ear', preset: { exercise: 'interval' }, unit: 'answers', amount: 20, seconds: 7 },
+    { id: 'earChord', skill: 'ear', page: 'ear', preset: { exercise: 'chord' }, unit: 'answers', amount: 15, seconds: 7 },
+    { id: 'earMelody', skill: 'ear', page: 'ear', preset: { exercise: 'melody' }, unit: 'answers', amount: 10, seconds: 15 },
+    { id: 'chordQuiz', skill: 'chords', page: 'chords', preset: { section: 'practice', practice: { exercise: 'quiz' } }, unit: 'answers', amount: 10, seconds: 6 },
+    { id: 'chordChanges', skill: 'chords', page: 'chords', preset: { section: 'practice', practice: { exercise: 'changes' } }, unit: 'rounds', amount: 3, seconds: 75 },
+    { id: 'progressions', skill: 'chords', page: 'theory', preset: { section: 'progressions' }, unit: 'minutes', amount: 5 },
+    { id: 'theory', skill: 'theory', page: 'theory', preset: { section: 'practice' }, unit: 'answers', amount: 20, seconds: 12 },
+  ],
+  // A atividade principal de cada habilidade (usada nas sugestões)
+  main: { fretboard: 'fretboard', technique: 'chromatic', ear: 'earNote', chords: 'chordQuiz', theory: 'theory' },
+  warmup: ['chromatic', 3], // sugestão de aquecer antes, se o treino não começa pela técnica
+  // Rotinas prontas: aquecimento primeiro, depois o que pede atenção, e a música (progressões) no fim
+  routines: [
+    { id: 'warmup', blocks: [['chromatic', 4], ['spider', 3], ['legato', 3]] },
+    { id: 'quick', blocks: [['chromatic', 3], ['fretboard', 20], ['earNote', 15]] },
+    { id: 'balanced', blocks: [['chromatic', 5], ['fretboard', 30], ['chordChanges', 3], ['earNote', 20], ['progressions', 5]] },
+    { id: 'full', blocks: [['chromatic', 5], ['skip', 5], ['fretboard', 50], ['chordQuiz', 10], ['earNote', 50], ['progressions', 5]] },
+    { id: 'ears', blocks: [['earNote', 25], ['earInterval', 20], ['earChord', 15], ['theory', 20]] },
+    { id: 'speed', blocks: [['chromatic', 4], ['picking', 4], ['skip', 4], ['legato', 4], ['scales', 4]] },
+  ],
+  home: ['warmup', 'balanced', 'full'], // as que aparecem na página inicial (se a pessoa ainda não salvou treinos)
 }

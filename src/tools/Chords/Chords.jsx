@@ -62,9 +62,13 @@ function readPractice(saved) {
   }
 }
 
-export default function Chords() {
+// preset: opções forçadas ao abrir (o treino montado abre a parte e o exercício do bloco, src/pages/Workout.jsx)
+export default function Chords({ preset }) {
   const { t } = useI18n()
-  const [settings, setSettings] = useState(readSettings)
+  const [settings, setSettings] = useState(() => {
+    const s = readSettings()
+    return preset ? { ...s, ...preset, practice: { ...s.practice, ...preset.practice } } : s
+  })
   const update = (changes) => setSettings((s) => ({ ...s, ...changes }))
 
   useEffect(() => {

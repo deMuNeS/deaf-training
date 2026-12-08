@@ -32,9 +32,10 @@ function readSettings() {
   return settings
 }
 
-export default function EarTraining() {
+// preset: opções forçadas ao abrir (o treino montado abre a parte e o exercício do bloco, src/pages/Workout.jsx)
+export default function EarTraining({ preset }) {
   const { t } = useI18n()
-  const [settings, setSettings] = useState(readSettings)
+  const [settings, setSettings] = useState(() => ({ ...readSettings(), ...preset }))
   const [started, setStarted] = useState(false) // a pessoa já apertou para ouvir nesta visita
   const { exercise } = settings
   const Exercise = EXERCISES[exercise]

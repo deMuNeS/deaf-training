@@ -25,7 +25,10 @@
     "skillsEmpty": "Seu mapa ainda está vazio. Abra uma habilidade e treine: ele vai enchendo com o que você sabe de verdade.",
     "chartLabel": "Mapa de habilidades",
     "privacy": "Seu progresso fica salvo só neste aparelho.",
-    "utilitiesTitle": "Ferramentas de apoio"
+    "utilitiesTitle": "Ferramentas de apoio",
+    "planTitle": "Monte seu treino",
+    "planLead": "Junte blocos de várias habilidades num treino só, como 50 notas no braço, 10 acordes e 5 minutos de progressões. O site passa de um bloco para o outro sozinho, e tudo conta para o seu XP.",
+    "planCta": "Montar meu treino"
   },
   "tools": {
     "fretboard": { "name": "Notas no braço", "short": "Braço", "desc": "Descubra onde fica cada nota no braço." },
@@ -33,6 +36,7 @@
     "ear": { "name": "Treino de ouvido", "short": "Ouvido", "desc": "Reconheça notas, intervalos e acordes pelo som." },
     "chords": { "name": "Acordes", "short": "Acordes", "desc": "Desenhos de acordes no braço, com os dedos, e treino para reconhecer cada um." },
     "theory": { "name": "Teoria musical", "short": "Teoria", "desc": "Intervalos, tons, campo harmônico, escalas e progressões, aprendendo na prática." },
+    "workout": { "name": "Meu treino", "short": "Treino", "desc": "Junte blocos de várias habilidades num treino só." },
     "metronome": { "name": "Metrônomo", "short": "Metrônomo", "desc": "Mantenha o tempo de 30 a 300 BPM." },
     "tuner": { "name": "Afinador", "short": "Afinador", "desc": "Afine qualquer corda usando o microfone." }
   },
@@ -1060,6 +1064,136 @@
       "t4": "Na palhetada alternada, baixo e cima sempre, mesmo ao trocar de corda.",
       "t5": "De vez em quando, toque um trecho curto um pouco acima do seu limite e volte ao andamento confortável: ele vai parecer mais fácil.",
       "t6": "Pouco tempo todo dia rende mais que uma sessão longa. Se doer, pare e descanse."
+    }
+  },
+  "workout": {
+    "intro": "Escolha os blocos e a meta de cada um. Ao começar, o treino abre cada exercício na hora certa e passa para o próximo quando você bate a meta. As respostas e os minutos contam para o seu XP.",
+    "editTitle": "Seu treino",
+    "nameLabel": "Nome do treino",
+    "namePlaceholder": "Ex.: treino de terça",
+    "listLabel": "Blocos do treino, em ordem",
+    "empty": "Seu treino ainda está vazio. Comece por uma rotina pronta ou adicione um bloco aqui embaixo.",
+    "addLabel": "Adicionar um bloco",
+    "add": "Adicionar",
+    "full": "O treino já tem {n} blocos, o máximo.",
+    "amountLabel": "Meta de {name}",
+    "less": "Menos",
+    "more": "Mais",
+    "moveUp": "Subir {name}",
+    "moveDown": "Descer {name}",
+    "remove": "Tirar {name} do treino",
+    "about": "cerca de {n} min",
+    "meta": "{blocks} blocos, cerca de {minutes} min",
+    "metaOne": "1 bloco, cerca de {minutes} min",
+    "noBlocks": "Nenhum bloco ainda",
+    "suggestTitle": "Sugestões para você",
+    "why": {
+      "weak": "{skill} está entre as mais fracas no seu mapa",
+      "empty": "{skill} ainda está vazia no seu mapa",
+      "warmup": "para aquecer as mãos antes"
+    },
+    "save": "Salvar treino",
+    "saveChanges": "Salvar alterações",
+    "saved": "Salvo em Meus treinos.",
+    "loaded": "{name} está pronto para começar.",
+    "unnamed": "Treino sem nome",
+    "start": "Começar treino",
+    "routinesTitle": "Rotinas prontas",
+    "routinesHint": "Toque numa para abrir no editor. Dá para mudar o que quiser antes de começar.",
+    "savedTitle": "Meus treinos",
+    "delete": "Apagar",
+    "confirmDelete": "Apagar mesmo?",
+    "routines": {
+      "warmup": {
+        "name": "Aquecimento",
+        "desc": "Dez minutos para soltar os dedos antes de tocar."
+      },
+      "quick": {
+        "name": "Dia corrido",
+        "desc": "Pouco tempo? Um pouco de técnica, de braço e de ouvido."
+      },
+      "balanced": {
+        "name": "Equilibrado",
+        "desc": "Aquece, treina o braço, os acordes e o ouvido, e termina tocando."
+      },
+      "full": {
+        "name": "Completo",
+        "desc": "O treino longo, com mais repetições de cada habilidade."
+      },
+      "ears": {
+        "name": "Ouvido e teoria",
+        "desc": "Ouvir e entender. Quase tudo dá para fazer só escutando."
+      },
+      "speed": {
+        "name": "Velocidade",
+        "desc": "Cinco exercícios de mão com o metrônomo, do cromático às escalas."
+      }
+    },
+    "activities": {
+      "fretboard": "Notas no braço",
+      "chromatic": "Cromático",
+      "spider": "Aranha cruzada",
+      "skip": "Pulando cordas",
+      "legato": "Ligados",
+      "picking": "Palhetada alternada",
+      "scales": "Escalas, tocando junto",
+      "earNote": "Que nota é?",
+      "earFind": "Ache no violão",
+      "earInterval": "Intervalos de ouvido",
+      "earChord": "Acordes de ouvido",
+      "earMelody": "Repita a melodia",
+      "chordQuiz": "Que acorde é esse?",
+      "chordChanges": "Trocas de acordes",
+      "progressions": "Progressões, tocando junto",
+      "theory": "Perguntas de teoria"
+    },
+    "units": {
+      "answers": "{n} perguntas",
+      "round": "{n} rodada",
+      "rounds": "{n} rodadas",
+      "minutes": "{n} min"
+    },
+    "blockOf": "Bloco {n} de {total}",
+    "progress": {
+      "answers": "{done} de {total} perguntas",
+      "rounds": "{done} de {total} rodadas",
+      "minutes": "faltam {time}",
+      "paused": "pausado, faltam {time}",
+      "done": "Feito",
+      "skipped": "Pulado"
+    },
+    "then": "Depois: {name}, {amount}",
+    "lastBlock": "Último bloco",
+    "pause": "Pausar",
+    "resume": "Continuar",
+    "skip": "Pular bloco",
+    "stop": "Encerrar",
+    "loading": "Abrindo o exercício…",
+    "xp": "+{xp} XP",
+    "between": {
+      "done": "{name}: feito!",
+      "skipped": "{name}: pulado.",
+      "next": "Agora: {name}, {amount}",
+      "auto": "Começa sozinho em alguns segundos.",
+      "now": "Começar agora"
+    },
+    "summary": {
+      "title": "Treino feito!",
+      "stopped": "Treino encerrado",
+      "blocks": "Blocos feitos",
+      "blocksValue": "{done} de {total}",
+      "time": "Tempo",
+      "answers": "Respostas",
+      "answersValue": "{n}, {pct}% certas",
+      "xp": "XP ganho",
+      "bonus": "Inclui +{xp} XP por fazer o treino inteiro.",
+      "status": {
+        "done": "feito",
+        "skipped": "pulado",
+        "notDone": "não feito"
+      },
+      "again": "Fazer de novo",
+      "edit": "Editar o treino"
     }
   }
 }

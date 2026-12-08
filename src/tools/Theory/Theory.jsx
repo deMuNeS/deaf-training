@@ -42,10 +42,11 @@ function readSettings(asked) {
   }
 }
 
-export default function Theory() {
+// preset: opções forçadas ao abrir (o treino montado abre a parte e o exercício do bloco, src/pages/Workout.jsx)
+export default function Theory({ preset }) {
   const { t } = useI18n()
   const [params, setParams] = useSearchParams()
-  const [settings, setSettings] = useState(() => readSettings(params.get('section')))
+  const [settings, setSettings] = useState(() => readSettings(preset?.section ?? params.get('section')))
   const update = (changes) => setSettings((s) => ({ ...s, ...changes }))
 
   // O endereço antigo de Escalas chega com ?section=scales: depois de abrir, limpa o endereço

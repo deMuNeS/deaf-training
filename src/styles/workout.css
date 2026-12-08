@@ -1,0 +1,763 @@
+/* ---------- Meu treino ----------
+   Um treino é como o setlist de um show: blocos numerados, em ordem, com a meta de cada um.
+   Página inicial (.plan), montar (.wkt-edit), rodar (.wkt-bar + a ferramenta) e o resumo (.wkt-sum). */
+
+/* A fonte dos títulos tem números "antigos" (o 1 parece um i pequeno): aqui eles ficam na altura das letras */
+:is(.plan, .wkt, .wkt-run) :is(h1, h2, h3, .plan__set-num, .wkt-row__num, .wkt-set__name, dd) {
+  font-variant-numeric: lining-nums;
+}
+
+/* ---------- Página inicial: Monte seu treino ---------- */
+.plan {
+  padding-block: clamp(1rem, 3vw, 2rem) clamp(4rem, 10vw, 7rem);
+}
+
+.plan__intro {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+}
+
+.plan__title {
+  font-size: clamp(2.4rem, 6vw, 3.8rem);
+}
+
+.plan__lead {
+  max-width: 34rem;
+  color: var(--color-text-muted);
+  font-size: 1.1rem;
+}
+
+.plan__cta {
+  margin-top: 0.5rem;
+}
+
+.plan__sets {
+  display: grid;
+  gap: 2.25rem 2.5rem;
+  margin: clamp(2.25rem, 5vw, 3.5rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 760px) {
+  .plan__sets {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Cada setlist: um fio âmbar em cima (fica ciano ao passar o mouse); o treino inteiro é clicável */
+.plan__set {
+  position: relative;
+  padding-top: 1rem;
+  border-top: 2px solid var(--color-accent);
+  transition: border-color 0.25s;
+}
+
+.plan__set-name {
+  font-size: clamp(1.7rem, 3vw, 2.1rem);
+  line-height: 1.1;
+  transition: color 0.25s;
+}
+
+.plan__set-name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.plan__set-name a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.plan__set-name a:focus-visible {
+  outline: none;
+}
+
+.plan__set:has(a:focus-visible) {
+  border-top-color: var(--color-primary);
+  outline: 3px solid var(--color-accent-light);
+  outline-offset: 8px;
+  border-radius: 2px;
+}
+
+@media (hover: hover) {
+  .plan__set:hover {
+    border-top-color: var(--color-primary);
+  }
+  .plan__set:hover .plan__set-name {
+    color: var(--color-accent-light);
+  }
+}
+
+.plan__set-meta {
+  margin-top: 0.35rem;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.plan__set-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan__set-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.plan__set-num {
+  min-width: 1.1rem;
+  color: var(--color-accent-light);
+  font-family: var(--font-title);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+/* O nome do bloco puxa uma linha pontilhada até a meta (como no setlist e no sumário de um livro) */
+.plan__set-block {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.plan__set-block::after {
+  content: '';
+  flex: 1;
+  min-width: 0.75rem;
+  border-bottom: 1px dotted color-mix(in srgb, var(--color-text) 30%, transparent);
+}
+
+.plan__set-amount {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- Montar ---------- */
+.wkt__grid {
+  display: grid;
+  gap: 1.75rem;
+}
+
+@media (min-width: 960px) {
+  .wkt__grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    align-items: start;
+  }
+}
+
+.wkt-edit {
+  gap: 1rem;
+}
+
+.wkt-edit__name input {
+  min-height: 2.75rem;
+  max-width: 24rem;
+  padding: 0 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-surface) 45%, transparent);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.wkt-edit__name input::placeholder {
+  color: color-mix(in srgb, var(--color-text) 45%, transparent);
+  font-weight: 500;
+}
+
+.wkt-edit__empty {
+  padding: 1rem 1.1rem;
+  border: 1px dashed var(--color-border);
+  border-radius: 14px;
+  color: var(--color-text-muted);
+}
+
+/* A lista de blocos (e o resumo do fim) */
+.wkt-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-border);
+}
+
+.wkt-row {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.wkt-row__num {
+  color: var(--color-accent-light);
+  font-family: var(--font-title);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+}
+
+.wkt-row__main {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.wkt-row__name {
+  font-weight: 700;
+}
+
+.wkt-row__meta {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+/* Meta do bloco: − quantidade + */
+.wkt-row__amount {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.wkt-row__amount output {
+  min-width: 7.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.wkt-row__amount .fbt__chip {
+  justify-content: center;
+  width: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+}
+
+.wkt-row__amount .fbt__chip:disabled {
+  opacity: 0.35;
+}
+
+.wkt-row__tools {
+  display: flex;
+}
+
+/* Botões só de ícone (subir, descer, tirar) */
+.wkt-icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-muted);
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+
+.wkt-icon:disabled {
+  opacity: 0.3;
+}
+
+@media (hover: hover) {
+  .wkt-icon:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-surface) 60%, transparent);
+    color: var(--color-text);
+  }
+  .wkt-row__remove:hover {
+    color: var(--color-danger);
+  }
+}
+
+/* Celular: nome e botões (subir, descer, tirar) numa linha; a meta na de baixo */
+@media (max-width: 599px) {
+  .wkt-list:not(.wkt-list--done) .wkt-row {
+    grid-template-columns: 1.6rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      'num main tools'
+      '. amount amount';
+    row-gap: 0.4rem;
+    column-gap: 0.5rem;
+  }
+  .wkt-row__num {
+    grid-area: num;
+  }
+  .wkt-row__main {
+    grid-area: main;
+  }
+  .wkt-row__amount {
+    grid-area: amount;
+  }
+  .wkt-row__tools {
+    grid-area: tools;
+    align-self: start;
+  }
+  .wkt-row__amount output {
+    min-width: 6.25rem;
+  }
+}
+
+/* Adicionar um bloco */
+.wkt-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.wkt-add .scl__field {
+  flex: 1 1 14rem;
+}
+
+.wkt-add select {
+  width: 100%;
+}
+
+.wkt-add__btn {
+  min-height: 2.75rem;
+  padding-inline: 1.25rem;
+}
+
+.wkt-add__btn:disabled {
+  opacity: 0.4;
+}
+
+/* Sugestões: tracejado ciano = ainda não está no treino */
+.wkt-suggest ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.45rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wkt-suggest__btn {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.95rem 0.55rem 0.7rem;
+  border: 1px dashed color-mix(in srgb, var(--color-primary) 55%, transparent);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+.wkt-suggest__btn svg {
+  flex: none;
+  color: var(--color-primary);
+}
+
+.wkt-suggest__btn > span {
+  display: grid;
+}
+
+.wkt-suggest__name {
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.wkt-suggest__why {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+@media (hover: hover) {
+  .wkt-suggest__btn:hover {
+    border-style: solid;
+    background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+  }
+}
+
+.wkt-edit__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.wkt-edit__total {
+  color: var(--color-text-muted);
+  font-weight: 650;
+}
+
+.wkt-edit__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.wkt-edit__actions .btn {
+  min-height: 3rem;
+  padding-inline: 1.4rem;
+}
+
+.wkt-edit__actions .btn:disabled {
+  opacity: 0.4;
+}
+
+/* Reserva a linha do aviso: aparecer "Salvo" não empurra nada */
+.wkt-edit__notice {
+  min-height: 1.4em;
+  margin-top: -0.4rem;
+  color: var(--color-success);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+/* Rotinas prontas e treinos salvos */
+.wkt-side {
+  display: grid;
+  gap: 2rem;
+}
+
+.wkt-side__title {
+  font-size: clamp(1.6rem, 4vw, 2rem);
+  line-height: 1.1;
+}
+
+.wkt-side .scl__hint {
+  margin-top: 0.3rem;
+}
+
+.wkt-sets {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wkt-set {
+  display: grid;
+  gap: 0.1rem;
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border: 0;
+  border-left: 2px solid var(--color-border);
+  border-radius: 0 12px 12px 0;
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+.wkt-set[aria-current] {
+  border-left-color: var(--color-primary);
+}
+
+@media (hover: hover) {
+  .wkt-set:hover {
+    border-left-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-surface) 35%, transparent);
+  }
+}
+
+.wkt-set__name {
+  font-family: var(--font-title);
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.wkt-set__meta {
+  color: var(--color-accent-light);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.wkt-set__desc {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.wkt-saved {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.wkt-saved .wkt-set {
+  flex: 1;
+  min-width: 0;
+}
+
+.wkt-saved__delete {
+  flex: none;
+  min-height: 2.5rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+@media (hover: hover) {
+  .wkt-saved__delete:hover {
+    border-color: color-mix(in srgb, var(--color-danger) 55%, transparent);
+    color: var(--color-danger);
+  }
+}
+
+/* ---------- Rodando: a barra do treino em cima e a ferramenta embaixo ---------- */
+.wkt-bar {
+  border-bottom: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  outline: none;
+}
+
+/* Telas maiores: a barra fica presa logo abaixo do cabeçalho enquanto a pessoa rola a ferramenta */
+@media (min-width: 600px) {
+  .wkt-bar {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 20;
+  }
+}
+
+.wkt-bar__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    'text count actions'
+    'meter meter meter'
+    'next next next';
+  align-items: center;
+  gap: 0.55rem 1.5rem;
+  max-width: 68rem;
+  padding-block: 0.85rem 0.75rem;
+}
+
+.wkt-bar__text {
+  grid-area: text;
+  min-width: 0;
+}
+
+.wkt-bar__step {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.wkt-bar__name {
+  font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+  line-height: 1.1;
+}
+
+.wkt-bar__count {
+  grid-area: count;
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.wkt-bar__meter {
+  grid-area: meter;
+}
+
+.wkt-bar__next {
+  grid-area: next;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.wkt-bar__actions {
+  grid-area: actions;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.wkt-bar__btn {
+  min-height: 2.6rem;
+  padding: 0 1rem;
+  font-size: 0.92rem;
+}
+
+/* Celular: só os ícones nos botões (o nome continua para o leitor de tela) */
+@media (max-width: 599px) {
+  .wkt-bar__inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'text actions'
+      'meter meter'
+      'count next';
+    gap: 0.5rem 0.75rem;
+  }
+  .wkt-bar__next {
+    justify-self: end;
+    text-align: right;
+  }
+  .wkt-bar__count {
+    font-size: 1rem;
+  }
+  .wkt-bar__btn {
+    width: 2.6rem;
+    padding: 0;
+  }
+  .wkt-bar__btn span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Dentro do treino, a ferramenta perde o título e a troca de parte: o bloco já diz o que fazer */
+.wkt-stage :is(.fbt__head > div:first-child, .scl__head, .chd__sections, .ear__exercises) {
+  display: none;
+}
+
+.wkt-stage__wait {
+  padding-block: 3rem;
+}
+
+/* Entre um bloco e outro */
+.wkt-between {
+  display: grid;
+  justify-items: start;
+  gap: 0.8rem;
+  max-width: 68rem;
+  padding-block: clamp(2.5rem, 8vw, 5rem);
+}
+
+.wkt-between__done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem;
+  color: var(--color-success);
+  font-weight: 700;
+}
+
+.wkt-between__xp {
+  color: var(--color-accent-light);
+}
+
+.wkt-between__next {
+  max-width: 40rem;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.1;
+}
+
+/* A corda vai acendendo até o próximo bloco começar */
+.wkt-between__timer {
+  width: min(100%, 24rem);
+  margin-block: 0.4rem;
+}
+
+.wkt-between__timer span {
+  transition: none;
+  animation: wkt-wait var(--wait) linear forwards;
+}
+
+@keyframes wkt-wait {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wkt-between__timer {
+    display: none;
+  }
+}
+
+.wkt-between__go {
+  margin-top: 0.4rem;
+}
+
+/* ---------- Resumo do fim ---------- */
+.wkt-sum__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 1.25rem;
+  margin: 0.5rem 0 0;
+}
+
+.wkt-sum__facts div {
+  padding-top: 0.6rem;
+  border-top: 2px solid var(--color-border);
+}
+
+.wkt-sum__facts dt {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.wkt-sum__facts dd {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-title);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.wkt-sum__bonus {
+  color: var(--color-accent-light);
+  font-weight: 650;
+}
+
+.wkt-list--done .wkt-row {
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+}
+
+.wkt-row__status {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.wkt-row[data-status='done'] .wkt-row__status {
+  color: var(--color-success);
+}
+
+.wkt-row[data-status='skipped'] .wkt-row__status {
+  color: var(--color-accent-light);
+}
+
+.wkt-row[data-status='notDone'] {
+  opacity: 0.6;
+}
+
+.wkt-row[data-status='notDone'] .wkt-row__status {
+  color: var(--color-text-muted);
+}
+
+.wkt-sum__actions .btn {
+  flex: 0 1 auto;
+}

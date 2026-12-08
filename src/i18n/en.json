@@ -25,7 +25,10 @@
     "skillsEmpty": "Your map is still empty. Open a skill and practice: it fills with what you really know.",
     "chartLabel": "Skill map",
     "privacy": "Your progress is saved only on this device.",
-    "utilitiesTitle": "Practice aids"
+    "utilitiesTitle": "Practice aids",
+    "planTitle": "Build your workout",
+    "planLead": "Put several skills into one workout, like 50 fretboard notes, 10 chords and 5 minutes of progressions. The site moves from one block to the next on its own, and everything counts toward your XP.",
+    "planCta": "Build my workout"
   },
   "tools": {
     "fretboard": { "name": "Fretboard notes", "short": "Fretboard", "desc": "Learn where every note lives on the neck." },
@@ -33,6 +36,7 @@
     "ear": { "name": "Ear training", "short": "Ear", "desc": "Recognize notes, intervals and chords by sound." },
     "chords": { "name": "Chords", "short": "Chords", "desc": "Chord shapes on the fretboard, with fingering, and practice to recognize each one." },
     "theory": { "name": "Music theory", "short": "Theory", "desc": "Intervals, keys, harmony, scales and progressions, learned by doing." },
+    "workout": { "name": "My workout", "short": "Workout", "desc": "Put blocks from several skills into one workout." },
     "metronome": { "name": "Metronome", "short": "Metronome", "desc": "Keep steady time from 30 to 300 BPM." },
     "tuner": { "name": "Tuner", "short": "Tuner", "desc": "Tune any string using your microphone." }
   },
@@ -1060,6 +1064,136 @@
       "t4": "With alternate picking, always down and up, even when changing strings.",
       "t5": "Now and then, play a short burst a bit above your limit and go back to the comfortable tempo: it will feel easier.",
       "t6": "A little every day works better than one long session. If it hurts, stop and rest."
+    }
+  },
+  "workout": {
+    "intro": "Pick the blocks and a goal for each one. Once you start, the workout opens each exercise at the right time and moves on when you hit the goal. Answers and minutes count toward your XP.",
+    "editTitle": "Your workout",
+    "nameLabel": "Workout name",
+    "namePlaceholder": "E.g. Tuesday practice",
+    "listLabel": "Workout blocks, in order",
+    "empty": "Your workout is empty. Start from a ready-made routine or add a block below.",
+    "addLabel": "Add a block",
+    "add": "Add",
+    "full": "The workout already has {n} blocks, the maximum.",
+    "amountLabel": "Goal for {name}",
+    "less": "Less",
+    "more": "More",
+    "moveUp": "Move {name} up",
+    "moveDown": "Move {name} down",
+    "remove": "Remove {name} from the workout",
+    "about": "about {n} min",
+    "meta": "{blocks} blocks, about {minutes} min",
+    "metaOne": "1 block, about {minutes} min",
+    "noBlocks": "No blocks yet",
+    "suggestTitle": "Suggestions for you",
+    "why": {
+      "weak": "{skill} is among the weakest on your map",
+      "empty": "{skill} is still empty on your map",
+      "warmup": "to warm up your hands first"
+    },
+    "save": "Save workout",
+    "saveChanges": "Save changes",
+    "saved": "Saved to My workouts.",
+    "loaded": "{name} is ready to start.",
+    "unnamed": "Untitled workout",
+    "start": "Start workout",
+    "routinesTitle": "Ready-made routines",
+    "routinesHint": "Tap one to open it in the editor. Change anything you like before you start.",
+    "savedTitle": "My workouts",
+    "delete": "Delete",
+    "confirmDelete": "Really delete?",
+    "routines": {
+      "warmup": {
+        "name": "Warm-up",
+        "desc": "Ten minutes to loosen your fingers before you play."
+      },
+      "quick": {
+        "name": "Busy day",
+        "desc": "Short on time? A little technique, fretboard and ear."
+      },
+      "balanced": {
+        "name": "Balanced",
+        "desc": "Warm up, train the fretboard, chords and ear, then finish by playing."
+      },
+      "full": {
+        "name": "Full session",
+        "desc": "The long one, with more reps of every skill."
+      },
+      "ears": {
+        "name": "Ear and theory",
+        "desc": "Listen and understand. Almost all of it works by just listening."
+      },
+      "speed": {
+        "name": "Speed",
+        "desc": "Five hand exercises with the click, from chromatic to scales."
+      }
+    },
+    "activities": {
+      "fretboard": "Fretboard notes",
+      "chromatic": "Chromatic",
+      "spider": "Crossing spider",
+      "skip": "String skipping",
+      "legato": "Legato",
+      "picking": "Alternate picking",
+      "scales": "Scales, play-along",
+      "earNote": "Name the note",
+      "earFind": "Find it on the guitar",
+      "earInterval": "Intervals by ear",
+      "earChord": "Chords by ear",
+      "earMelody": "Play it back",
+      "chordQuiz": "Name that chord",
+      "chordChanges": "Chord changes",
+      "progressions": "Progressions, play-along",
+      "theory": "Theory questions"
+    },
+    "units": {
+      "answers": "{n} questions",
+      "round": "{n} round",
+      "rounds": "{n} rounds",
+      "minutes": "{n} min"
+    },
+    "blockOf": "Block {n} of {total}",
+    "progress": {
+      "answers": "{done} of {total} questions",
+      "rounds": "{done} of {total} rounds",
+      "minutes": "{time} left",
+      "paused": "paused, {time} left",
+      "done": "Done",
+      "skipped": "Skipped"
+    },
+    "then": "Next: {name}, {amount}",
+    "lastBlock": "Last block",
+    "pause": "Pause",
+    "resume": "Resume",
+    "skip": "Skip block",
+    "stop": "End",
+    "loading": "Opening the exercise…",
+    "xp": "+{xp} XP",
+    "between": {
+      "done": "{name}: done!",
+      "skipped": "{name}: skipped.",
+      "next": "Now: {name}, {amount}",
+      "auto": "Starts on its own in a few seconds.",
+      "now": "Start now"
+    },
+    "summary": {
+      "title": "Workout done!",
+      "stopped": "Workout ended",
+      "blocks": "Blocks done",
+      "blocksValue": "{done} of {total}",
+      "time": "Time",
+      "answers": "Answers",
+      "answersValue": "{n}, {pct}% right",
+      "xp": "XP earned",
+      "bonus": "Includes +{xp} XP for finishing the whole workout.",
+      "status": {
+        "done": "done",
+        "skipped": "skipped",
+        "notDone": "not done"
+      },
+      "again": "Do it again",
+      "edit": "Edit the workout"
     }
   }
 }

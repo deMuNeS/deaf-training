@@ -3,22 +3,35 @@ import { Link } from 'react-router'
 import HeroBackdrop from '../components/HeroBackdrop.jsx'
 import Icon from '../components/Icon.jsx'
 import SkillRadar from '../components/SkillRadar.jsx'
-import { GAME_NAME, SKILLS } from '../config.js'
+import { GAME_NAME, SKILLS, WORKOUT } from '../config.js'
 import useReveal from '../hooks/useReveal.js'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import { levelOf, readPlayer } from '../progress/player.js'
 import { readSkillLevels } from '../progress/skillLevels.js'
+import { activityOf, readWorkouts, routineBlocks, routineById, workoutMinutes } from '../progress/workout.js'
 import { scrollToElement } from '../scroll/smoothScroll.js'
 
 export default function Home() {
   const { t, language } = useI18n()
   const skillsRef = useRef(null)
+  const planRef = useRef(null)
   const [levels] = useState(readSkillLevels)
   const [xp] = useState(() => readPlayer().xp)
   const player = levelOf(xp)
   const format = new Intl.NumberFormat(language)
   const isEmpty = SKILLS.every((skill) => levels[skill.id] === 0)
   useReveal(skillsRef)
+  useReveal(planRef)
+
+  // Treinos para começar: os que a pessoa salvou primeiro, depois as rotinas prontas (3 no máximo)
+  const [sets] = useState(() => [
+    ...readWorkouts().saved.map((w) => ({ id: `saved-${w.id}`, name: w.name, blocks: w.blocks, to: `/workout?saved=${w.id}` })),
+    ...WORKOUT.home.map((id) => ({ id, name: null, blocks: routineBlocks(routineById(id)), to: `/workout?routine=${id}` })),
+  ].slice(0, 3))
+  const amountText = (b) => {
+    const { unit } = activityOf(b.activity)
+    return t(unit === 'rounds' && b.amount === 1 ? 'workout.units.round' : `workout.units.${unit}`, { n: b.amount })
+  }
 
   // Rola (suave) até o mapa de habilidades, descontando o cabeçalho fixo, e leva o foco junto
   const goToSkills = () => {
@@ -90,6 +103,47 @@ export default function Home() {
           <div className="skills__chart">
             <SkillRadar levels={levels} />
           </div>
+        </div>
+      </section>
+
+      {/* Monte seu treino: blocos de várias habilidades, um depois do outro (página /workout) */}
+      <section className="plan" ref={planRef} aria-labelledby="plan-title">
+        <div className="container">
+          <div className="plan__intro">
+            <h2 className="plan__title" id="plan-title" data-reveal="">
+              {t('home.planTitle')}
+            </h2>
+            <p className="plan__lead" data-reveal="" style={{ '--reveal-delay': '100ms' }}>
+              {t('home.planLead')}
+            </p>
+            <Link className="btn btn--primary plan__cta" to="/workout" data-reveal="" style={{ '--reveal-delay': '200ms' }}>
+              <Icon name="workout" size={20} />
+              {t('home.planCta')}
+            </Link>
+          </div>
+
+          {/* Cada treino como o setlist de um show: os blocos em ordem, com a meta de cada um */}
+          <ul className="plan__sets">
+            {sets.map((set, i) => (
+              <li key={set.id} className="plan__set" data-reveal="" style={{ '--reveal-delay': `${150 + i * 100}ms` }}>
+                <h3 className="plan__set-name">
+                  <Link to={set.to}>{set.name ?? t(`workout.routines.${set.id}.name`)}</Link>
+                </h3>
+                <p className="plan__set-meta">{t(set.blocks.length === 1 ? 'workout.metaOne' : 'workout.meta', { blocks: set.blocks.length, minutes: workoutMinutes(set.blocks) })}</p>
+                <ol className="plan__set-list">
+                  {set.blocks.map((b, j) => (
+                    <li key={j}>
+                      <span className="plan__set-num" aria-hidden="true">
+                        {j + 1}
+                      </span>
+                      <span className="plan__set-block">{t(`workout.activities.${b.activity}`)}</span>
+                      <span className="plan__set-amount">{amountText(b)}</span>
+                    </li>
+                  ))}
+                </ol>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </>

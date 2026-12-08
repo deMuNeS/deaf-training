@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router'
-import { GAME_NAME, SKILLS, UTILITIES } from '../config.js'
+import { GAME_NAME, SKILLS, UTILITIES, WORKOUT } from '../config.js'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import Icon from './Icon.jsx'
 import LanguageSwitch from './LanguageSwitch.jsx'
@@ -37,6 +37,12 @@ export default function Header({ state }) {
                 </NavLink>
               </li>
             ))}
+            {/* Meu treino junta as habilidades: fica no fim, separado por um fio */}
+            <li className="header__nav-workout">
+              <NavLink to={WORKOUT.path} className={activeClass('header__link')}>
+                {t('tools.workout.short')}
+              </NavLink>
+            </li>
           </ul>
         </nav>
 

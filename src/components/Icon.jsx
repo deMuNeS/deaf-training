@@ -52,6 +52,24 @@ const PATHS = {
   stop: <rect x="6.5" y="6.5" width="11" height="11" rx="1.5" fill="currentColor" />,
   plus: <path d="M12 5v14M5 12h14" />,
   minus: <path d="M5 12h14" />,
+  up: <path d="M12 19V5m-6 6 6-6 6 6" />,
+  close: <path d="M6.5 6.5l11 11m0-11-11 11" />,
+  pause: <path d="M9 6v12m6-12v12" strokeWidth="2.6" />,
+  skip: (
+    <>
+      <path d="M6 6.5v11l8-5.5z" fill="currentColor" />
+      <path d="M17.5 6v12" strokeWidth="2.2" />
+    </>
+  ),
+  // Meu treino: uma lista de blocos (como o setlist de um show)
+  workout: (
+    <>
+      <path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h6" />
+      <circle cx="5" cy="6.5" r="1.1" fill="currentColor" />
+      <circle cx="5" cy="12" r="1.1" fill="currentColor" />
+      <circle cx="5" cy="17.5" r="1.1" fill="currentColor" />
+    </>
+  ),
   sound: (
     <>
       <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />

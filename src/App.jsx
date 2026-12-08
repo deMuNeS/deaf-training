@@ -17,6 +17,7 @@ const PAGES = {
   stats: () => import('./pages/Stats.jsx'),
   theory: () => import('./tools/Theory/Theory.jsx'),
   tuner: () => import('./tools/Tuner/Tuner.jsx'),
+  workout: () => import('./pages/Workout.jsx'),
 }
 
 // Página baixada sob demanda. Se o arquivo já chegou (ver preloadPages), ela aparece na hora,
@@ -41,12 +42,13 @@ const Technique = page(PAGES.technique)
 const Stats = page(PAGES.stats)
 const Theory = page(PAGES.theory)
 const Tuner = page(PAGES.tuner)
+const Workout = page(PAGES.workout)
 
 // Depois que o site abre, baixa as outras páginas sem pressa (quando o navegador está à toa).
 // Assim, ao trocar de página, ela já está pronta: nada de tela vazia esperando o arquivo chegar
 function preloadPages() {
   const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 1500))
-  idle(() => [Chords, EarTraining, Fretboard, Metronome, Stats, Technique, Theory, Tuner].forEach((p) => p.preload().catch(() => {})))
+  idle(() => [Chords, EarTraining, Fretboard, Metronome, Stats, Technique, Theory, Tuner, Workout].forEach((p) => p.preload().catch(() => {})))
 }
 
 // HashRouter (URLs com #) funciona em qualquer hospedagem estática, sem configurar redirecionamento.
@@ -80,7 +82,8 @@ export default function App() {
             <Route path="scales" element={<Navigate to="/theory?section=scales" replace />} />
             <Route path="progressions" element={<Navigate to="/theory?section=progressions" replace />} />
             <Route path="theory" element={<Theory />} />
-            {/* Ferramentas de apoio */}
+            {/* Ferramentas de apoio (o treino montado roda as habilidades, um bloco depois do outro) */}
+            <Route path="workout" element={<Workout />} />
             <Route path="metronome" element={<Metronome />} />
             <Route path="tuner" element={<Tuner />} />
             {/* Estatísticas do jogador (o nível no cabeçalho leva para cá) */}

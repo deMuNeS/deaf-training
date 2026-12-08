@@ -66,9 +66,10 @@ function readSettings() {
   }
 }
 
-export default function Technique() {
+// preset: opções forçadas ao abrir (o treino montado abre a parte e o exercício do bloco, src/pages/Workout.jsx)
+export default function Technique({ preset }) {
   const { t } = useI18n()
-  const [settings, setSettings] = useState(readSettings)
+  const [settings, setSettings] = useState(() => ({ ...readSettings(), ...preset }))
   const { mic, start: startMic, stop: stopMic, noteRef } = useMicNote()
   const micOn = mic === 'on'
   const along = usePlayAlong(noteRef) // tocar e conferir (src/hooks/usePlayAlong.js)

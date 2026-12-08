@@ -2,6 +2,9 @@ import { ACHIEVEMENTS, grantAchievements, newAchievements } from './achievements
 import { addPractice, addXp, announceXp, answerXp, levelOf, readPlayer, savePlayer } from './player.js'
 import { readSkillLevels } from './skillLevels.js'
 
+// Avisa a tela a cada resposta (o treino montado conta as respostas de cada bloco, src/pages/Workout.jsx)
+export const PRACTICE_EVENT = 'deaf:practice'
+
 // O que acontece a cada resposta (ou rodada) do treino, em qualquer habilidade:
 // conta nas estatísticas, dá XP se acertou (mais nos itens fracos) e confere as conquistas.
 // mastery: domínio do item antes da resposta (0 a 1). xp: troca a base (ex.: uma volta inteira de escala).
@@ -13,6 +16,20 @@ export function rewardPractice(skill, { correct, mastery = 0, xp, ms = 0, count 
   if (correct) player = addXp(player, answerXp(mastery, xp), now)
   player = savePlayer(checkAchievements(player, now))
   announceXp(before, player)
+  window.dispatchEvent(new CustomEvent(PRACTICE_EVENT, { detail: { skill, correct: Boolean(correct), ms, count } }))
+}
+
+// Treino montado: XP de um bloco (ou do treino inteiro) e o tempo dos blocos por tempo que as
+// ferramentas não contaram. Não conta como resposta (src/progress/workout.js, closeBlock)
+export function rewardWorkout({ skill, xp = 0, ms = 0 }) {
+  if (xp <= 0 && ms <= 0) return
+  const now = Date.now()
+  const before = readPlayer()
+  let player = before
+  if (skill && ms > 0) player = addPractice(player, skill, { correct: false, ms, count: 0 })
+  if (xp > 0) player = addXp(player, xp, now)
+  player = savePlayer(checkAchievements(player, now))
+  announceXp(before, player, 'workout')
 }
 
 // Conquistas novas (a lista ainda está vazia: src/progress/achievements.js)
