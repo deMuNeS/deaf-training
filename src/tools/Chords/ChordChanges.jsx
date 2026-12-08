@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { playCorrect } from '../../audio/feedbackSounds.js'
 import FretboardView from '../../components/FretboardView.jsx'
 import Icon from '../../components/Icon.jsx'
-import { CHORD_TOOL } from '../../config.js'
+import { CHORD_TOOL, XP } from '../../config.js'
 import useMediaQuery from '../../hooks/useMediaQuery.js'
 import useShortcuts from '../../hooks/useShortcuts.js'
 import { useI18n } from '../../i18n/I18nContext.jsx'
@@ -16,6 +16,7 @@ import {
   recordChanges,
   saveChordsProgress,
 } from '../../progress/chordsProgress.js'
+import { rewardPractice } from '../../progress/rewards.js'
 import { chordSymbol, chordTitle, fretsFor, pretty } from './chordLabels.js'
 
 // Trocas de 1 minuto: escolha dois acordes e troque de um para o outro o máximo de vezes que conseguir,
@@ -92,6 +93,8 @@ export default function ChordChanges({ options, setOptions, leftHanded, simple =
     playCorrect()
     const done = recordChanges(readChordsProgress(), { pair, count: countRef.current, seconds, now: Date.now() })
     saveChordsProgress(done.progress)
+    // Uma rodada vale XP fixo: os toques são da própria pessoa, então tocar rápido no botão não rende mais
+    if (countRef.current >= 2) rewardPractice('chords', { correct: true, xp: XP.changesRound })
     setProgress(done.progress)
     setResult({ count: countRef.current, perMinute: Math.round((countRef.current * 60) / seconds), record: done.record })
     setPhase('done')

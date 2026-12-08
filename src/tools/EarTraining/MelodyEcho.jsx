@@ -8,7 +8,8 @@ import useNoteOnsets from '../../hooks/useNoteOnsets.js'
 import { useI18n } from '../../i18n/I18nContext.jsx'
 import { makeMelody, MELODY_LENGTHS, MELODY_MOTIONS, melodyTonic } from '../../music/ear.js'
 import { SCALE_GROUPS, scalePitchClasses, spellScale } from '../../music/scales.js'
-import { readEarProgress, recordAnswer, saveEarProgress } from '../../progress/earProgress.js'
+import { earItemMastery, readEarProgress, recordAnswer, saveEarProgress } from '../../progress/earProgress.js'
+import { rewardPractice } from '../../progress/rewards.js'
 import { IDLE_MS } from '../../progress/mastery.js'
 import { letterToPc, noteName } from './noteNames.js'
 import { EarStage, MicBlock } from './parts.jsx'
@@ -115,6 +116,7 @@ export default function MelodyEcho({ settings, update }) {
     })
     setProgress(next)
     saveEarProgress(next)
+    rewardPractice('ear', { correct, mastery: earItemMastery(progress, TRACK, melody.notes.length) })
     setSession((s) => ({ right: s.right + (correct ? 1 : 0), total: s.total + 1 }))
     setResult({ correct })
     if (correct) {

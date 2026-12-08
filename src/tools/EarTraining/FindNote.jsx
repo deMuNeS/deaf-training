@@ -6,7 +6,8 @@ import useMicNote from '../../hooks/useMicNote.js'
 import useNoteOnsets from '../../hooks/useNoteOnsets.js'
 import { useI18n } from '../../i18n/I18nContext.jsx'
 import { EAR_ORDER, inPlay, nextItem, pickHeight, pickItem } from '../../music/ear.js'
-import { countOf, itemWeights, readEarProgress, recordAnswer, saveEarProgress } from '../../progress/earProgress.js'
+import { countOf, earItemMastery, itemWeights, readEarProgress, recordAnswer, saveEarProgress } from '../../progress/earProgress.js'
+import { rewardPractice } from '../../progress/rewards.js'
 import { IDLE_MS } from '../../progress/mastery.js'
 import { noteLabel, noteName, NOTE_PRESETS, PCS } from './noteNames.js'
 import { EarStage, ItemPicker, MicBlock, UnlockLevel } from './parts.jsx'
@@ -100,6 +101,7 @@ export default function FindNote({ settings, update }) {
     })
     setProgress(next)
     saveEarProgress(next)
+    rewardPractice('ear', { correct: firstTry, mastery: earItemMastery(progress, TRACK, question.item) })
     if (gotNew) setNewItem(nextItem(EAR_ORDER, count))
     setSession((s) => ({ right: s.right + (firstTry ? 1 : 0), total: s.total + 1 }))
     setResult({ found, attempts })

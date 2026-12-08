@@ -3,6 +3,7 @@ import { GAME_NAME, SKILLS, UTILITIES } from '../config.js'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import Icon from './Icon.jsx'
 import LanguageSwitch from './LanguageSwitch.jsx'
+import PlayerBadge from './PlayerBadge.jsx'
 
 const activeClass = (base) => ({ isActive }) => (isActive ? `${base} is-active` : base)
 
@@ -57,6 +58,7 @@ export default function Header({ state }) {
               </NavLink>
             ))}
           </nav>
+          <PlayerBadge />
           <LanguageSwitch />
         </div>
       </div>

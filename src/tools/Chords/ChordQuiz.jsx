@@ -13,6 +13,7 @@ import { midiAt, STANDARD_GUITAR } from '../../music/fretboard.js'
 import { ROOT_NAMES } from '../../music/scales.js'
 import { quizKey, readChordsProgress, recordQuiz, saveChordsProgress } from '../../progress/chordsProgress.js'
 import { itemMastery } from '../../progress/mastery.js'
+import { rewardPractice } from '../../progress/rewards.js'
 import { chordSymbol, chordTitle, fretsFor, pretty } from './chordLabels.js'
 
 // "Que acorde é esse?": o braço mostra um desenho e a pessoa escolhe o nome entre 4 opções.
@@ -79,7 +80,9 @@ export default function ChordQuiz({ options, setOptions, leftHanded, simple = fa
     if (!question || answer) return
     const correct = choice.root === question.root && choice.type === question.type
     const ms = performance.now() - question.at
-    saveChordsProgress(recordQuiz(readChordsProgress(), { root: question.root, type: question.type, correct, ms, now: Date.now() }))
+    const before = readChordsProgress()
+    saveChordsProgress(recordQuiz(before, { root: question.root, type: question.type, correct, ms, now: Date.now() }))
+    rewardPractice('chords', { correct, mastery: itemMastery(before.items[quizKey(question.root, question.type)], Date.now()) })
     setAnswer({ pick: choice, correct })
     setStats((s) => ({ right: s.right + (correct ? 1 : 0), total: s.total + 1, streak: correct ? s.streak + 1 : 0 }))
     if (correct) {

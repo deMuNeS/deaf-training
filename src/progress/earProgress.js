@@ -78,6 +78,9 @@ export function recordAnswer(
   }
 }
 
+// Domínio de um item agora (0 a 1), para o XP: item fraco rende mais
+export const earItemMastery = (progress, track, item, now = Date.now()) => itemMastery(progress.items[`${track}-${item}`], now)
+
 // Peso de cada item no sorteio: os mais fracos saem mais
 export function itemWeights(progress, track, items, now = Date.now()) {
   return Object.fromEntries(items.map((item) => [item, 1.5 - itemMastery(progress.items[`${track}-${item}`], now)]))

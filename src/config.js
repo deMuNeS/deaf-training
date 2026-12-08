@@ -35,6 +35,41 @@ export const STORAGE_KEYS = {
   earProgress: 'deaf-treino.ear-memory', // domínio de cada nota no treino de ouvido e notas liberadas
   chords: 'deaf-treino.chords', // opções da página de acordes
   chordsProgress: 'deaf-treino.chords-memory', // domínio dos acordes e recordes das trocas
+  proficiency: 'deaf-treino.proficiency', // resultado dos testes de nível (o que o radar mostra)
+  player: 'deaf-treino.player', // XP e nível do jogador
+}
+
+// Teste de nível de cada habilidade: é o que o radar mostra. Treinar não mexe no radar; o teste mede.
+// - fast: resposta certa até aqui (ms) vale a questão inteira; slow: a partir daqui vale só floor
+// - unlockAfter: respostas de treino depois de um teste para liberar o próximo (o primeiro é livre)
+export const PROFICIENCY = {
+  fast: 3000,
+  slow: 10000,
+  floor: 0.2,
+  forgotten: 0.5, // valia pelo menos isso no teste anterior e agora errou: "esqueceu"
+  history: 30, // quantos resultados antigos guardar (para o gráfico de evolução, no futuro)
+  skills: {
+    fretboard: { unlockAfter: 100 },
+    ear: { unlockAfter: 60 },
+    chords: { unlockAfter: 40 },
+    scales: { unlockAfter: 40 },
+  },
+  feedbackMs: 450, // quanto a cor de certo ou errado fica antes da próxima questão
+  chordChoices: 6, // no teste de acordes são 6 opções (chutar fica mais difícil)
+}
+
+// XP e nível do jogador: medem o esforço, nunca descem. Base para personagem, loja e moedas no futuro.
+export const XP = {
+  answer: 10, // resposta certa no treino, num item que a pessoa ainda não domina (cai até 2 quando domina)
+  minAnswer: 2,
+  scalePass: 20, // uma volta certa numa escala, conferida pelo microfone
+  changesRound: 15, // uma rodada de trocas de acordes (conta só uma vez por rodada: o toque é da própria pessoa)
+  testBase: 50, // terminar um teste de nível
+  testScore: 300, // mais isso vezes a nota do teste (0 a 1)
+  testRecord: 1000, // e isso vezes o quanto passou do melhor resultado (ex.: +10% = +100 XP)
+  levelBase: 100, // XP para ir do nível 1 ao 2; cada nível pede um pouco mais (levelBase × nível^levelGrowth)
+  levelGrowth: 1.3,
+  days: 400, // quantos dias de XP guardar (para sequência de dias e ranking no futuro)
 }
 
 // Notas no braço: modo de resposta, trecho do braço e opções. Começa só com as notas naturais (mais fácil).

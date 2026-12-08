@@ -21,8 +21,8 @@
   },
   "home": {
     "skillsTitle": "Seu mapa de habilidades",
-    "skillsLead": "Cada ponta é uma habilidade. Quanto mais você treina, mais o desenho se enche.",
-    "skillsEmpty": "Seu mapa ainda está vazio. Escolha qualquer ponta para começar.",
+    "skillsLead": "Cada ponta é uma habilidade, medida pelo teste de nível dela. O treino libera o teste; o teste enche o desenho.",
+    "skillsEmpty": "Seu mapa ainda está vazio. Abra uma habilidade e faça o teste de nível para saber de onde você parte.",
     "chartLabel": "Mapa de habilidades",
     "privacy": "Seu progresso fica salvo só neste aparelho.",
     "utilitiesTitle": "Ferramentas de apoio"
@@ -834,5 +834,95 @@
       "pairs": "Escolha dois acordes",
       "intro": "Aprenda os primeiros acordes no violão, toque junto com sequências usadas em músicas e treine as trocas."
     }
+  },
+  "test": {
+    "title": "Teste de nível",
+    "ruleFast": "Resposta certa em até {s} segundos vale a pergunta inteira. Mais devagar vale menos.",
+    "ruleWrong": "Errar tira um pouco. Não sei não tira nada. Chutar não compensa.",
+    "ruleSame": "O teste é sempre igual: sem dicas e sem opções para facilitar.",
+    "ruleRadar": "O resultado vai para o seu mapa de habilidades e substitui o anterior.",
+    "last": "Último teste: {score}%, {when}.",
+    "today": "hoje",
+    "yesterday": "ontem",
+    "daysAgo": "há {n} dias",
+    "start": "Começar o teste",
+    "back": "Voltar ao treino",
+    "scoreLabel": "de domínio em {skill}",
+    "firstResult": "Primeiro teste. Este é o seu ponto de partida.",
+    "same": "Igual ao teste anterior.",
+    "up": "{n} pontos a mais que no teste anterior.",
+    "down": "{n} pontos a menos que no teste anterior.",
+    "facts": {
+      "right": "Certas",
+      "fast": "Em até {s} s",
+      "wrong": "Erradas",
+      "skipped": "Não sei"
+    },
+    "lists": {
+      "forgotten": "Você acertava e errou agora ({n})",
+      "learned": "Aprendeu desde o último teste ({n})",
+      "weak": "Para treinar ({n})"
+    },
+    "more": "e mais {n}",
+    "firstNote": "No próximo teste você vê o que aprendeu e o que esqueceu desde hoje.",
+    "xp": "+{xp} XP",
+    "nextTest": "O próximo teste libera depois de {n} respostas no treino.",
+    "backPractice": "Voltar ao treino",
+    "count": "Pergunta {n} de {total}",
+    "progress": "Progresso do teste",
+    "quit": "Sair sem salvar",
+    "skip": "Não sei",
+    "cardLabel": "Teste de nível",
+    "cardMeasured": "de domínio no último teste",
+    "cardNone": "Domínio ainda não medido",
+    "cardFirst": "Fazer o teste de nível",
+    "cardAgain": "Fazer o teste de novo",
+    "cardRemaining": "Mais {n} respostas no treino para liberar o próximo teste.",
+    "legend": {
+      "fast": "Certa em até {s} s",
+      "slow": "Certa, mas devagar",
+      "wrong": "Errou ou não sabia"
+    },
+    "fretboard": {
+      "about": "As {n} casas do braço, da 0 à 12, nas 6 cordas. Cada casa aparece uma vez, em ordem sorteada: diga a nota de cada uma.",
+      "keys": "Teclado: A a G respondem; com Shift, sustenido. 0 = Não sei.",
+      "mapLabel": "Resultado no braço: cada casa pintada conforme a sua resposta",
+      "cell": "Corda {n}, casa {fret}: {note}",
+      "openCell": "Corda {n} solta: {note}"
+    },
+    "ear": {
+      "about": "{n} perguntas de ouvido: as 12 notas (com o Dó tocando antes), os 12 intervalos e os 9 tipos de acorde. Cada um aparece uma vez. O tempo conta a partir do som.",
+      "keys": "Teclado: nas notas, A a G (com Shift, sustenido); nos intervalos e acordes, os números escolhem na ordem. 0 = Não sei.",
+      "sections": {
+        "note": "Notas, com o Dó antes",
+        "interval": "Intervalos",
+        "chord": "Tipos de acorde"
+      },
+      "replay": "Ouvir de novo",
+      "wait": "Ouça…",
+      "note": "Nota {name}",
+      "interval": "Intervalo: {name}",
+      "chord": "Acorde {name}"
+    },
+    "chords": {
+      "about": "{n} desenhos de acorde no braço: os 14 abertos que todo violonista usa e 8 com pestana. Escolha o nome entre 6 opções.",
+      "keys": "Teclado: 1 a 6 escolhem. 0 = Não sei."
+    },
+    "scales": {
+      "about": "{n} desenhos de escala no braço, 2 de cada uma das 11 escalas, com a tônica em âmbar. Diga que escala é.",
+      "keys": "Teclado: 0 = Não sei.",
+      "prompt": "Que escala é essa?",
+      "item": "{scale}, desenho {n}"
+    }
+  },
+  "player": {
+    "badge": "Nv {level}",
+    "label": "Nível {level}. {into} de {need} XP até o nível {next}.",
+    "levelUp": "Nível {level}!",
+    "gained": "+{xp} XP",
+    "title": "Nível {level}",
+    "progress": "{into} de {need} XP até o nível {next}",
+    "total": "{xp} XP no total",
+    "about": "O XP vem do treino e dos testes. Resposta certa rende mais nos itens que você ainda não domina. O XP nunca cai; o mapa mostra o quanto você sabe."
   }
 }

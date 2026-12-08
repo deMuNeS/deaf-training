@@ -5,13 +5,17 @@ import SkillRadar from '../components/SkillRadar.jsx'
 import { GAME_NAME, SKILLS } from '../config.js'
 import useReveal from '../hooks/useReveal.js'
 import { useI18n } from '../i18n/I18nContext.jsx'
+import { levelOf, readPlayer } from '../progress/player.js'
 import { readSkillLevels } from '../progress/skillLevels.js'
 import { scrollToElement } from '../scroll/smoothScroll.js'
 
 export default function Home() {
-  const { t } = useI18n()
+  const { t, language } = useI18n()
   const skillsRef = useRef(null)
   const [levels] = useState(readSkillLevels)
+  const [xp] = useState(() => readPlayer().xp)
+  const player = levelOf(xp)
+  const format = new Intl.NumberFormat(language)
   const isEmpty = SKILLS.every((skill) => levels[skill.id] === 0)
   useReveal(skillsRef)
 
@@ -60,6 +64,20 @@ export default function Home() {
                 {t('home.skillsEmpty')}
               </p>
             )}
+            {/* Nível do jogador: o esforço (XP). O mapa ao lado mostra o quanto a pessoa sabe */}
+            <div className="player" data-reveal="" style={{ '--reveal-delay': '250ms' }}>
+              <div className="player__top">
+                <p className="player__title">{t('player.title', { level: player.level })}</p>
+                <p className="player__total">{t('player.total', { xp: format.format(xp) })}</p>
+              </div>
+              <div className="pfc__meter" aria-hidden="true">
+                <span style={{ '--done': player.into / player.need }} />
+              </div>
+              <p className="player__progress">
+                {t('player.progress', { into: format.format(player.into), need: format.format(player.need), next: player.level + 1 })}
+              </p>
+              <p className="player__about">{t('player.about')}</p>
+            </div>
             <p className="skills__privacy" data-reveal="" style={{ '--reveal-delay': '300ms' }}>
               {t('home.privacy')}
             </p>

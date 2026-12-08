@@ -5,7 +5,8 @@ import Icon from '../../components/Icon.jsx'
 import { EAR_TOOL } from '../../config.js'
 import { useI18n } from '../../i18n/I18nContext.jsx'
 import { inPlay, nextItem, pickItem } from '../../music/ear.js'
-import { countOf, itemWeights, readEarProgress, recordAnswer, saveEarProgress } from '../../progress/earProgress.js'
+import { countOf, earItemMastery, itemWeights, readEarProgress, recordAnswer, saveEarProgress } from '../../progress/earProgress.js'
+import { rewardPractice } from '../../progress/rewards.js'
 import { IDLE_MS } from '../../progress/mastery.js'
 import { EarStage, ItemPicker, UnlockLevel } from './parts.jsx'
 
@@ -113,6 +114,7 @@ export default function EarQuiz({
     })
     setProgress(next)
     saveEarProgress(next)
+    rewardPractice('ear', { correct, mastery: earItemMastery(progress, track, question.item) })
     if (gotNew) setNewItem(nextItem(order, count))
     setSession((s) => ({ right: s.right + (correct ? 1 : 0), total: s.total + 1 }))
     setResult({ correct, chosen: item })

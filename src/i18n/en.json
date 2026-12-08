@@ -21,8 +21,8 @@
   },
   "home": {
     "skillsTitle": "Your skill map",
-    "skillsLead": "Each point is a skill. The more you train, the more the shape fills in.",
-    "skillsEmpty": "Your map is empty for now. Pick any point to start.",
+    "skillsLead": "Each point is a skill, measured by its level test. Practice unlocks the test; the test fills the shape.",
+    "skillsEmpty": "Your map is still empty. Open a skill and take its level test to see where you start.",
     "chartLabel": "Skill map",
     "privacy": "Your progress is saved only on this device.",
     "utilitiesTitle": "Practice aids"
@@ -834,5 +834,95 @@
       "pairs": "Pick two chords",
       "intro": "Learn your first guitar chords, play along with sequences used in songs, and practice the changes."
     }
+  },
+  "test": {
+    "title": "Level test",
+    "ruleFast": "A right answer within {s} seconds is worth the whole question. Slower is worth less.",
+    "ruleWrong": "A wrong answer costs a little. Don't know costs nothing. Guessing doesn't pay off.",
+    "ruleSame": "The test is always the same: no hints and no options to make it easier.",
+    "ruleRadar": "The result goes to your skill map and replaces the previous one.",
+    "last": "Last test: {score}%, {when}.",
+    "today": "today",
+    "yesterday": "yesterday",
+    "daysAgo": "{n} days ago",
+    "start": "Start the test",
+    "back": "Back to practice",
+    "scoreLabel": "mastery of {skill}",
+    "firstResult": "First test. This is your starting point.",
+    "same": "Same as the previous test.",
+    "up": "{n} points more than the previous test.",
+    "down": "{n} points less than the previous test.",
+    "facts": {
+      "right": "Right",
+      "fast": "Within {s} s",
+      "wrong": "Wrong",
+      "skipped": "Don't know"
+    },
+    "lists": {
+      "forgotten": "You knew these and missed them now ({n})",
+      "learned": "Learned since the last test ({n})",
+      "weak": "To practice ({n})"
+    },
+    "more": "and {n} more",
+    "firstNote": "On your next test you'll see what you learned and what you forgot since today.",
+    "xp": "+{xp} XP",
+    "nextTest": "The next test unlocks after {n} practice answers.",
+    "backPractice": "Back to practice",
+    "count": "Question {n} of {total}",
+    "progress": "Test progress",
+    "quit": "Quit without saving",
+    "skip": "Don't know",
+    "cardLabel": "Level test",
+    "cardMeasured": "mastery on the last test",
+    "cardNone": "Mastery not measured yet",
+    "cardFirst": "Take the level test",
+    "cardAgain": "Take the test again",
+    "cardRemaining": "{n} more practice answers to unlock the next test.",
+    "legend": {
+      "fast": "Right within {s} s",
+      "slow": "Right, but slow",
+      "wrong": "Wrong or didn't know"
+    },
+    "fretboard": {
+      "about": "All {n} spots on the neck, frets 0 to 12, on all 6 strings. Each spot shows up once, in random order: name the note of each one.",
+      "keys": "Keyboard: A to G answer; with Shift, sharp. 0 = Don't know.",
+      "mapLabel": "Result on the neck: each spot colored by your answer",
+      "cell": "String {n}, fret {fret}: {note}",
+      "openCell": "Open string {n}: {note}"
+    },
+    "ear": {
+      "about": "{n} ear questions: the 12 notes (with a C playing first), the 12 intervals and the 9 chord types. Each one shows up once. Time counts from the sound.",
+      "keys": "Keyboard: for notes, A to G (with Shift, sharp); for intervals and chords, numbers pick in order. 0 = Don't know.",
+      "sections": {
+        "note": "Notes, with a C first",
+        "interval": "Intervals",
+        "chord": "Chord types"
+      },
+      "replay": "Play again",
+      "wait": "Listen…",
+      "note": "Note {name}",
+      "interval": "Interval: {name}",
+      "chord": "Chord {name}"
+    },
+    "chords": {
+      "about": "{n} chord shapes on the neck: the 14 open chords every guitarist uses and 8 barre chords. Pick the name out of 6 options.",
+      "keys": "Keyboard: 1 to 6 pick. 0 = Don't know."
+    },
+    "scales": {
+      "about": "{n} scale shapes on the neck, 2 of each of the 11 scales, with the root in amber. Say which scale it is.",
+      "keys": "Keyboard: 0 = Don't know.",
+      "prompt": "Which scale is this?",
+      "item": "{scale}, shape {n}"
+    }
+  },
+  "player": {
+    "badge": "Lv {level}",
+    "label": "Level {level}. {into} of {need} XP to level {next}.",
+    "levelUp": "Level {level}!",
+    "gained": "+{xp} XP",
+    "title": "Level {level}",
+    "progress": "{into} of {need} XP to level {next}",
+    "total": "{xp} XP in total",
+    "about": "XP comes from practice and tests. Right answers earn more on things you haven't mastered yet. XP never drops; the map shows how much you know."
   }
 }

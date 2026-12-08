@@ -3,7 +3,7 @@ import { playReference } from '../../audio/referenceTone.js'
 import { createScalePlayer } from '../../audio/scalePlayer.js'
 import FretboardView from '../../components/FretboardView.jsx'
 import Icon from '../../components/Icon.jsx'
-import { SCALE_TOOL, STORAGE_KEYS } from '../../config.js'
+import { SCALE_TOOL, STORAGE_KEYS, XP } from '../../config.js'
 import useMediaQuery from '../../hooks/useMediaQuery.js'
 import useMicNote from '../../hooks/useMicNote.js'
 import useShortcuts from '../../hooks/useShortcuts.js'
@@ -24,7 +24,9 @@ import {
   scaleSteps,
   spellScale,
 } from '../../music/scales.js'
-import { readScalesProgress, recordPass, saveScalesProgress } from '../../progress/scalesProgress.js'
+import { itemMastery } from '../../progress/mastery.js'
+import { rewardPractice } from '../../progress/rewards.js'
+import { IGNORE_BELOW, PASS_ACCURACY, readScalesProgress, recordPass, saveScalesProgress, scaleItemKey } from '../../progress/scalesProgress.js'
 
 // Escalas: escolha o tom e a escala e veja as notas no braço (tônica em âmbar, graus opcionais),
 // decore um desenho por vez, ouça a escala com som de violão e treine junto com o metrônomo.
@@ -239,7 +241,14 @@ export default function Scales() {
         // Fim de uma volta no desenho: vira uma resposta do modelo de domínio
         if (p.index === runRef.current.length - 1) {
           const pass = { scale: j.scale, shape: j.shape, hits: j.passHits, total: j.passTotal, msPerNote: j.stepMs }
-          saveScalesProgress(recordPass(readScalesProgress(), { ...pass, now: Date.now() }))
+          const before = readScalesProgress()
+          saveScalesProgress(recordPass(before, { ...pass, now: Date.now() }))
+          // XP e treino para o teste: só voltas em que a pessoa estava tocando (como no modelo de domínio)
+          const accuracy = pass.hits / pass.total
+          if (accuracy >= IGNORE_BELOW) {
+            const mastery = itemMastery(before.items[scaleItemKey(pass.scale, pass.shape)], Date.now())
+            rewardPractice('scales', { correct: accuracy >= PASS_ACCURACY, mastery, xp: XP.scalePass })
+          }
           j.last = Math.round((100 * j.passHits) / j.passTotal)
           j.passHits = 0
           j.passTotal = 0
