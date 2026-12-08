@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import { levelOf, readPlayer, XP_EVENT } from '../progress/player.js'
 
@@ -7,6 +8,7 @@ const LENGTH = 2 * Math.PI * R
 
 // Nível do jogador no cabeçalho: o número dentro de um anel que enche com o XP.
 // Ganhou XP: "+8 XP" sobe do anel. Subiu de nível: o anel acende e o leitor de tela anuncia.
+// Clicar abre as estatísticas.
 export default function PlayerBadge() {
   const { t, language } = useI18n()
   const [xp, setXp] = useState(() => readPlayer().xp)
@@ -34,7 +36,7 @@ export default function PlayerBadge() {
   const label = t('player.label', { level, into: format.format(into), need: format.format(need), next: level + 1 })
 
   return (
-    <div className="xpb" role="img" aria-label={label} title={label} data-up={pop?.up || undefined}>
+    <Link className="xpb" to="/stats" aria-label={`${label} ${t('stats.open')}`} title={label} data-up={pop?.up || undefined}>
       <svg className="xpb__ring" viewBox="0 0 44 44" aria-hidden="true">
         <circle className="xpb__track" cx="22" cy="22" r={R} />
         <circle
@@ -56,6 +58,6 @@ export default function PlayerBadge() {
       <span className="sr-only" aria-live="polite">
         {pop?.up ? pop.text : ''}
       </span>
-    </div>
+    </Link>
   )
 }

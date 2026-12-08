@@ -14,6 +14,7 @@ const PAGES = {
   fretboard: () => import('./tools/Fretboard/Fretboard.jsx'),
   metronome: () => import('./tools/Metronome/Metronome.jsx'),
   scales: () => import('./tools/Scales/Scales.jsx'),
+  stats: () => import('./pages/Stats.jsx'),
   theory: () => import('./tools/Theory/Theory.jsx'),
   tuner: () => import('./tools/Tuner/Tuner.jsx'),
 }
@@ -37,6 +38,7 @@ const EarTraining = page(PAGES.ear)
 const Fretboard = page(PAGES.fretboard)
 const Metronome = page(PAGES.metronome)
 const Scales = page(PAGES.scales)
+const Stats = page(PAGES.stats)
 const Theory = page(PAGES.theory)
 const Tuner = page(PAGES.tuner)
 
@@ -44,7 +46,7 @@ const Tuner = page(PAGES.tuner)
 // Assim, ao trocar de página, ela já está pronta: nada de tela vazia esperando o arquivo chegar
 function preloadPages() {
   const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 1500))
-  idle(() => [Chords, EarTraining, Fretboard, Metronome, Scales, Theory, Tuner].forEach((p) => p.preload().catch(() => {})))
+  idle(() => [Chords, EarTraining, Fretboard, Metronome, Scales, Stats, Theory, Tuner].forEach((p) => p.preload().catch(() => {})))
 }
 
 // HashRouter (URLs com #) funciona em qualquer hospedagem estática, sem configurar redirecionamento.
@@ -80,6 +82,8 @@ export default function App() {
             {/* Ferramentas de apoio */}
             <Route path="metronome" element={<Metronome />} />
             <Route path="tuner" element={<Tuner />} />
+            {/* Estatísticas do jogador (o nível no cabeçalho leva para cá) */}
+            <Route path="stats" element={<Stats />} />
             <Route path="*" element={<Home />} />
           </Route>
         </Routes>

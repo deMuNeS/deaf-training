@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { Link } from 'react-router'
 import HeroBackdrop from '../components/HeroBackdrop.jsx'
 import Icon from '../components/Icon.jsx'
 import SkillRadar from '../components/SkillRadar.jsx'
@@ -77,6 +78,9 @@ export default function Home() {
                 <span>{t('player.progress', { into: format.format(player.into), need: format.format(player.need) })}</span>
                 <span>{t('player.remaining', { n: format.format(player.need - player.into), next: player.level + 1 })}</span>
               </div>
+              <Link className="player__link" to="/stats">
+                {t('stats.open')}
+              </Link>
             </div>
             <p className="skills__privacy" data-reveal="" style={{ '--reveal-delay': '300ms' }}>
               {t('home.privacy')}
