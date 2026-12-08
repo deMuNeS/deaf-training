@@ -27,6 +27,24 @@ export const BEGINNER_PAIRS = [
 ]
 
 export const quizKey = (root, type) => `quiz-${root}-${type}`
+
+// O que o domínio de acordes mede (src/progress/proficiency.js): os 14 abertos básicos e
+// 8 desenhos com pestana (maior, menor, 7 e m7 nos desenhos de Mi e de Lá, em qualquer tônica)
+const BARRE_SHAPES = ['E', 'A']
+const BARRE_TYPES = ['maj', 'min', 'dom7', 'min7']
+export const CHORD_DOMAIN = [
+  ...CORE_CHORDS.map(([root, type]) => quizKey(root, type)),
+  ...BARRE_SHAPES.flatMap((shape) => BARRE_TYPES.map((type) => `barre-${shape}-${type}`)),
+]
+
+// O item do domínio que um desenho mostra (ou null, se esse desenho não entra na medida)
+export function chordDomainKey(root, type, voicing) {
+  if (voicing.shape === 'open') return CORE_CHORDS.some(([r, t]) => r === root && t === type) ? quizKey(root, type) : null
+  if (BARRE_SHAPES.includes(voicing.shape) && BARRE_TYPES.includes(type) && voicing.barres.length) {
+    return `barre-${voicing.shape}-${type}`
+  }
+  return null
+}
 // O par vale nos dois sentidos: Am → E é o mesmo treino que E → Am
 export const pairKey = (a, b) => [`${a[0]}${a[1]}`, `${b[0]}${b[1]}`].sort().join('-')
 

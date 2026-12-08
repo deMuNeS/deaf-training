@@ -1,16 +1,21 @@
 import { STORAGE_KEYS, XP } from '../config.js'
 
-// XP e nível do jogador. O XP mede o esforço: nunca desce (errar só não ganha).
-// O quanto a pessoa SABE fica no radar, medido pelos testes de nível (src/progress/proficiency.js).
+// Perfil do jogador: XP, nível, estatísticas e conquistas. Hoje fica só no aparelho; no futuro vai para a conta.
+// O XP mede o esforço: nunca desce (errar só não ganha). O quanto a pessoa SABE fica no radar,
+// medido de forma discreta durante o treino (src/progress/proficiency.js).
 // Para não dar para "farmar": uma resposta certa num item que a pessoa já domina vale pouco (2 XP);
 // num item fraco ou novo vale bem mais (10 XP). Repetir o fácil rende pouco; treinar o difícil rende mais.
 //
-// Salvo no aparelho: { v, xp, days: { "2026-12-07": XP ganho no dia } }.
-// O "v" (versão) e os dias deixam espaço para o que vem depois: sequência de dias, ranking, moedas, loja.
+// Formato (v2), pensado para virar a conta depois:
+// { v, id, createdAt,               ← id aleatório do perfil, para ligar a uma conta no futuro
+//   name, title,                    ← nome e título escolhido (perfil, ainda sem tela)
+//   xp, days: { "2026-12-07": XP },  ← XP total e de cada dia (sequência de dias, ranking semanal)
+//   stats: { fretboard: { answers, correct, ms } … },
+//   achievements: { id: quando ganhou }, titles: [títulos liberados] }   ← conquistas (ainda sem lista)
 
 export const XP_EVENT = 'deaf:xp' // avisa a tela (cabeçalho) quando a pessoa ganha XP
 
-const EMPTY = { v: 1, xp: 0, days: {} }
+const EMPTY = { v: 2, id: null, createdAt: null, name: null, title: null, xp: 0, days: {}, stats: {}, achievements: {}, titles: [] }
 
 // XP para ir do nível "level" ao próximo
 export const xpToNext = (level) => Math.round((XP.levelBase * level ** XP.levelGrowth) / 10) * 10
@@ -32,11 +37,6 @@ export function answerXp(mastery = 0, base = XP.answer) {
   return Math.max(XP.minAnswer, Math.round(base * (1 - 0.8 * m)))
 }
 
-// XP de um teste de nível terminado: um tanto por terminar, mais pela nota, mais se bateu o próprio recorde
-export function testXp(score, previousBest = 0) {
-  return Math.round(XP.testBase + XP.testScore * score + XP.testRecord * Math.max(0, score - previousBest))
-}
-
 // Dia local no formato 2026-12-07 (para contar o XP de cada dia)
 export function dayKey(now) {
   const d = new Date(now)
@@ -54,29 +54,67 @@ export function addXp(player, amount, now) {
   return { ...player, xp: player.xp + gain, days: Object.fromEntries(keep.map((k) => [k, days[k]])) }
 }
 
+// Conta uma resposta (ou uma rodada) do treino nas estatísticas (puro). ms: tempo de treino que ela levou
+export function addPractice(player, skill, { correct, ms = 0, count = 1 }) {
+  const old = player.stats[skill] ?? { answers: 0, correct: 0, ms: 0 }
+  const now = {
+    answers: old.answers + count,
+    correct: old.correct + (correct ? count : 0),
+    ms: old.ms + Math.max(0, Math.round(ms)),
+  }
+  return { ...player, stats: { ...player.stats, [skill]: now } }
+}
+
+// Dias seguidos com treino, terminando hoje (ou ontem: a sequência só quebra se passar um dia inteiro)
+export function streakOf(days, now) {
+  const DAY = 86400000
+  let cursor = days[dayKey(now)] ? now : now - DAY
+  let count = 0
+  while (days[dayKey(cursor)]) {
+    count++
+    cursor -= DAY
+  }
+  return count
+}
+
+// XP ganho nos últimos n dias (contando hoje)
+export function xpInDays(days, now, n) {
+  let sum = 0
+  for (let i = 0; i < n; i++) sum += days[dayKey(now - i * 86400000)] ?? 0
+  return sum
+}
+
 // ---------- Salvo no aparelho ----------
 
+const newId = () => globalThis.crypto?.randomUUID?.() ?? `p-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+
+// Lê o perfil (o formato antigo, só com XP, vira o novo sozinho)
 export function readPlayer() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.player))
-    if (saved && Number.isFinite(saved.xp)) return { ...EMPTY, ...saved, days: { ...saved.days } }
+    if (saved && Number.isFinite(saved.xp)) {
+      return { ...EMPTY, ...saved, v: 2, days: { ...saved.days }, stats: { ...saved.stats }, achievements: { ...saved.achievements } }
+    }
   } catch {
     // dado corrompido ou localStorage bloqueado: começa do zero
   }
   return EMPTY
 }
 
-// Ganha XP e avisa a tela. source: de onde veio ('practice' ou 'test'), para a animação
-export function gainXp(amount, source = 'practice') {
-  const before = readPlayer()
-  const after = addXp(before, amount, Date.now())
-  if (after === before) return 0
+export function savePlayer(player) {
+  const out = { ...player, id: player.id ?? newId(), createdAt: player.createdAt ?? Date.now() }
   try {
-    localStorage.setItem(STORAGE_KEYS.player, JSON.stringify(after))
+    localStorage.setItem(STORAGE_KEYS.player, JSON.stringify(out))
   } catch {
     // sem problema: só não fica salvo
   }
+  return out
+}
+
+// Avisa a tela que o XP mudou. source: de onde veio ('practice' ou, no futuro, 'achievement')
+export function announceXp(before, after, source = 'practice') {
+  const gained = after.xp - before.xp
+  if (gained <= 0) return
   const levelUp = levelOf(after.xp).level > levelOf(before.xp).level
-  window.dispatchEvent(new CustomEvent(XP_EVENT, { detail: { gained: after.xp - before.xp, xp: after.xp, levelUp, source } }))
-  return after.xp - before.xp
+  window.dispatchEvent(new CustomEvent(XP_EVENT, { detail: { gained, xp: after.xp, levelUp, source } }))
 }

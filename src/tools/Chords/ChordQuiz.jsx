@@ -11,8 +11,9 @@ import { CHORD_GROUPS, chordChoices, chordPitchClasses, quizPool, spellChord, vo
 import { pickItem } from '../../music/ear.js'
 import { midiAt, STANDARD_GUITAR } from '../../music/fretboard.js'
 import { ROOT_NAMES } from '../../music/scales.js'
-import { quizKey, readChordsProgress, recordQuiz, saveChordsProgress } from '../../progress/chordsProgress.js'
-import { itemMastery } from '../../progress/mastery.js'
+import { chordDomainKey, quizKey, readChordsProgress, recordQuiz, saveChordsProgress } from '../../progress/chordsProgress.js'
+import { IDLE_MS, itemMastery } from '../../progress/mastery.js'
+import { nextProbe, saveAnswer } from '../../progress/proficiency.js'
 import { rewardPractice } from '../../progress/rewards.js'
 import { chordSymbol, chordTitle, fretsFor, pretty } from './chordLabels.js'
 
@@ -29,7 +30,7 @@ const NEXT_MS = 1100 // acertou: a próxima vem sozinha depois disso
 export default function ChordQuiz({ options, setOptions, leftHanded, simple = false }) {
   const { t } = useI18n()
   const { types, shapes, sound } = simple ? SIMPLE_QUIZ : options
-  const [question, setQuestion] = useState(null) // { root, type, voicing, choices, at }
+  const [question, setQuestion] = useState(null) // { root, type, voicing, choices, probe, at }
   const [answer, setAnswer] = useState(null) // { pick, correct }
   const [stats, setStats] = useState({ right: 0, total: 0, streak: 0 })
   const [pluck, setPluck] = useState(null)
@@ -68,10 +69,23 @@ export default function ChordQuiz({ options, setOptions, leftHanded, simple = fa
     const keys = pool.map((c) => `${c.root}-${c.type}`)
     const weights = Object.fromEntries(pool.map((c, i) => [keys[i], 1.5 - itemMastery(progress.items[quizKey(c.root, c.type)], now)]))
     const prev = question ? `${question.root}-${question.type}` : null
-    const pick = pool[keys.indexOf(pickItem({ items: keys, weights, prev }))]
-    const voicing = pick.voicings[Math.floor(Math.random() * pick.voicings.length)]
+    const random = (list) => list[Math.floor(Math.random() * list.length)]
+    // Às vezes a pergunta é uma medição discreta do domínio: um acorde (ou desenho com pestana)
+    // que não aparece há um tempo (src/progress/proficiency.js)
+    const options = pool
+      .flatMap((c) => c.voicings.map((voicing) => ({ ...c, voicing, key: chordDomainKey(c.root, c.type, voicing) })))
+      .filter((o) => o.key)
+    const probe = nextProbe('chords', [...new Set(options.map((o) => o.key))], now)
+    let pick, voicing
+    if (probe) {
+      pick = random(options.filter((o) => o.key === probe))
+      voicing = pick.voicing
+    } else {
+      pick = pool[keys.indexOf(pickItem({ items: keys, weights, prev }))]
+      voicing = random(pick.voicings)
+    }
     const choices = chordChoices({ root: pick.root, type: pick.type }, types, CHORD_TOOL.choices)
-    setQuestion({ root: pick.root, type: pick.type, voicing, choices, at: performance.now() })
+    setQuestion({ root: pick.root, type: pick.type, voicing, choices, probe, at: performance.now() })
     setAnswer(null)
     if (sound) strum(voicing)
   }
@@ -82,7 +96,13 @@ export default function ChordQuiz({ options, setOptions, leftHanded, simple = fa
     const ms = performance.now() - question.at
     const before = readChordsProgress()
     saveChordsProgress(recordQuiz(before, { root: question.root, type: question.type, correct, ms, now: Date.now() }))
-    rewardPractice('chords', { correct, mastery: itemMastery(before.items[quizKey(question.root, question.type)], Date.now()) })
+    const key = chordDomainKey(question.root, question.type, question.voicing)
+    if (key) saveAnswer('chords', key, { probe: question.probe === key, correct, ms, choices: question.choices.length })
+    rewardPractice('chords', {
+      correct,
+      mastery: itemMastery(before.items[quizKey(question.root, question.type)], Date.now()),
+      ms: Math.min(ms, IDLE_MS),
+    })
     setAnswer({ pick: choice, correct })
     setStats((s) => ({ right: s.right + (correct ? 1 : 0), total: s.total + 1, streak: correct ? s.streak + 1 : 0 }))
     if (correct) {

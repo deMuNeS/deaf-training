@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { addXp, answerXp, dayKey, levelOf, testXp, xpToNext } from './player.js'
+import { addPractice, addXp, answerXp, dayKey, levelOf, streakOf, xpInDays, xpToNext } from './player.js'
+
+const DAY = 86400000
+const NOW = new Date(2026, 11, 7, 15).getTime()
+const empty = () => ({ v: 2, xp: 0, days: {}, stats: {}, achievements: {}, titles: [] })
 
 describe('XP e nível', () => {
   it('cada nível pede um pouco mais de XP', () => {
@@ -21,19 +25,29 @@ describe('XP e nível', () => {
     expect(answerXp(0.5)).toBe(6)
   })
 
-  it('o teste dá mais XP com nota maior e com recorde', () => {
-    expect(testXp(0.5, 0.5)).toBe(200)
-    expect(testXp(0.6, 0.5)).toBeGreaterThan(testXp(0.6, 0.6))
+  it('soma o XP do dia e nunca desce', () => {
+    let player = empty()
+    player = addXp(player, 10, NOW)
+    player = addXp(player, 5, NOW)
+    player = addXp(player, -50, NOW)
+    expect(player.xp).toBe(15)
+    expect(player.days[dayKey(NOW)]).toBe(15)
+    expect(dayKey(NOW)).toBe('2026-12-07')
+  })
+})
+
+describe('estatísticas', () => {
+  it('conta respostas, acertos e tempo de cada habilidade', () => {
+    let player = addPractice(empty(), 'fretboard', { correct: true, ms: 1500 })
+    player = addPractice(player, 'fretboard', { correct: false, ms: 2500 })
+    expect(player.stats.fretboard).toEqual({ answers: 2, correct: 1, ms: 4000 })
   })
 
-  it('soma o XP do dia e nunca desce', () => {
-    const now = new Date(2026, 11, 7, 15).getTime()
-    let player = { v: 1, xp: 0, days: {} }
-    player = addXp(player, 10, now)
-    player = addXp(player, 5, now)
-    player = addXp(player, -50, now)
-    expect(player.xp).toBe(15)
-    expect(player.days[dayKey(now)]).toBe(15)
-    expect(dayKey(now)).toBe('2026-12-07')
+  it('sequência de dias: conta até hoje, ou até ontem se hoje ainda não treinou', () => {
+    const days = { [dayKey(NOW)]: 10, [dayKey(NOW - DAY)]: 5, [dayKey(NOW - 2 * DAY)]: 5, [dayKey(NOW - 4 * DAY)]: 5 }
+    expect(streakOf(days, NOW)).toBe(3)
+    expect(streakOf(days, NOW + DAY)).toBe(3) // amanhã cedo a sequência ainda vale
+    expect(streakOf(days, NOW + 2 * DAY)).toBe(0)
+    expect(xpInDays(days, NOW, 7)).toBe(25)
   })
 })

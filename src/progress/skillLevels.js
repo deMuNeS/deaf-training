@@ -1,10 +1,10 @@
 import { SKILLS } from '../config.js'
-import { readProficiency, skillRecord } from './proficiency.js'
+import { readProficiency, skillRecord, skillScore } from './proficiency.js'
 
-// Nível de cada habilidade no radar, de 0 a 1: a nota do último teste de nível (src/progress/proficiency.js).
-// Treinar não mexe no radar: o treino dá XP e libera o próximo teste; o teste mede de verdade.
+// Nível de cada habilidade no radar, de 0 a 1: o domínio medido de forma discreta no treino
+// (src/progress/proficiency.js). Teoria ainda não tem treino, então fica em 0.
 
 export function readSkillLevels() {
   const all = readProficiency()
-  return Object.fromEntries(SKILLS.map((skill) => [skill.id, skillRecord(all, skill.id).score]))
+  return Object.fromEntries(SKILLS.map((skill) => [skill.id, skillScore(skillRecord(all, skill.id), skill.id)]))
 }

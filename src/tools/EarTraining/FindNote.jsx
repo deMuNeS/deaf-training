@@ -101,7 +101,7 @@ export default function FindNote({ settings, update }) {
     })
     setProgress(next)
     saveEarProgress(next)
-    rewardPractice('ear', { correct: firstTry, mastery: earItemMastery(progress, TRACK, question.item) })
+    rewardPractice('ear', { correct: firstTry, mastery: earItemMastery(progress, TRACK, question.item), ms: Math.min(ms, IDLE_MS) })
     if (gotNew) setNewItem(nextItem(EAR_ORDER, count))
     setSession((s) => ({ right: s.right + (firstTry ? 1 : 0), total: s.total + 1 }))
     setResult({ found, attempts })

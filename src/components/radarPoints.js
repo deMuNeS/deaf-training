@@ -4,7 +4,7 @@ import { CX, CY, R, RINGS, pointAt, polygonOf } from './radarGeometry.js'
 // Transforma o radar em pontinhos. Cada ponto tem uma "casa" (hx, hy) para onde sempre volta.
 // Função pura: os mesmos níveis geram sempre os mesmos pontos (sorteio com semente fixa).
 
-export const TONE = { PRIMARY: 0, TEXT: 1 } // ciano (dados) ou cor do texto (grade)
+export const TONE = { PRIMARY: 0, TEXT: 1, AMBER: 2 } // ciano (dados), cor do texto (grade) ou âmbar (o ponto de cada %)
 
 // Gerador de números "aleatórios" com semente: o desenho sai igual a cada visita
 function mulberry32(seed) {
@@ -82,7 +82,7 @@ export function sampleRadarPoints(levels) {
   fill(data, 6, TONE.PRIMARY, () => 0.5, 1.7)
   outline(data, 3.5, TONE.PRIMARY, 1, 2.1)
   SKILLS.forEach((skill, i) => {
-    if (levels[skill.id]) cluster(pointAt(i, levels[skill.id] * R), 3.2, 7, TONE.PRIMARY, 1, 2.4)
+    if (levels[skill.id]) cluster(pointAt(i, levels[skill.id] * R), 3.2, 7, TONE.AMBER, 1, 2.4)
   })
 
   return points

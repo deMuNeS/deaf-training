@@ -94,7 +94,7 @@ export default function ChordChanges({ options, setOptions, leftHanded, simple =
     const done = recordChanges(readChordsProgress(), { pair, count: countRef.current, seconds, now: Date.now() })
     saveChordsProgress(done.progress)
     // Uma rodada vale XP fixo: os toques são da própria pessoa, então tocar rápido no botão não rende mais
-    if (countRef.current >= 2) rewardPractice('chords', { correct: true, xp: XP.changesRound })
+    if (countRef.current >= 2) rewardPractice('chords', { correct: true, xp: XP.changesRound, ms: seconds * 1000 })
     setProgress(done.progress)
     setResult({ count: countRef.current, perMinute: Math.round((countRef.current * 60) / seconds), record: done.record })
     setPhase('done')

@@ -8,7 +8,12 @@ import { inPlay, nextItem, pickItem } from '../../music/ear.js'
 import { countOf, earItemMastery, itemWeights, readEarProgress, recordAnswer, saveEarProgress } from '../../progress/earProgress.js'
 import { rewardPractice } from '../../progress/rewards.js'
 import { IDLE_MS } from '../../progress/mastery.js'
+import { nextProbe, saveAnswer } from '../../progress/proficiency.js'
 import { EarStage, ItemPicker, UnlockLevel } from './parts.jsx'
+
+// Item do domínio de ouvido (src/progress/proficiency.js). Notas sem referência (ouvido absoluto) não entram
+const DOMAIN_PREFIX = { reference: 'note', interval: 'interval', chord: 'chord' }
+const domainKey = (track, item) => (DOMAIN_PREFIX[track] ? `${DOMAIN_PREFIX[track]}-${item}` : null)
 
 // Exercício de ouvido com botões de resposta: o site toca algo (uma nota, um intervalo, um acorde)
 // e a pessoa escolhe o que é. Serve para vários exercícios; cada um diz:
@@ -47,6 +52,7 @@ export default function EarQuiz({
   const [session, setSession] = useState({ right: 0, total: 0 })
   const [loadError, setLoadError] = useState(false)
   const askedAtRef = useRef(0)
+  const probeRef = useRef(null) // item sendo medido em segredo nesta pergunta (ou null)
   const timersRef = useRef([])
   const nextRef = useRef(null)
   const liveRef = useRef({})
@@ -87,7 +93,12 @@ export default function EarQuiz({
   }
 
   function ask(prevItem = question?.item ?? null) {
-    const item = pickItem({ items, weights: itemWeights(progress, track, items), prev: prevItem })
+    // Às vezes a pergunta é uma medição discreta do domínio (um item que não aparece há um tempo)
+    const probe = nextProbe('ear', items.map((i) => domainKey(track, i)).filter(Boolean))
+    probeRef.current = probe
+    const item =
+      items.find((i) => probe && domainKey(track, i) === probe) ??
+      pickItem({ items, weights: itemWeights(progress, track, items), prev: prevItem })
     const q = makeQuestion(item)
     liveRef.current.question = q
     setQuestion(q)
@@ -114,7 +125,10 @@ export default function EarQuiz({
     })
     setProgress(next)
     saveEarProgress(next)
-    rewardPractice('ear', { correct, mastery: earItemMastery(progress, track, question.item) })
+    const key = domainKey(track, question.item)
+    if (key) saveAnswer('ear', key, { probe: probeRef.current === key, correct, ms, choices: items.length })
+    probeRef.current = null
+    rewardPractice('ear', { correct, mastery: earItemMastery(progress, track, question.item), ms: Math.min(ms, IDLE_MS) })
     if (gotNew) setNewItem(nextItem(order, count))
     setSession((s) => ({ right: s.right + (correct ? 1 : 0), total: s.total + 1 }))
     setResult({ correct, chosen: item })

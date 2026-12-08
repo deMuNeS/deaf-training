@@ -121,7 +121,7 @@
 }
 
 .radar__dot {
-  fill: var(--color-primary);
+  fill: var(--color-accent-light); /* o ponto de cada % em âmbar */
   stroke: var(--color-bg);
   stroke-width: 2;
 }

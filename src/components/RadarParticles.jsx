@@ -24,7 +24,7 @@ const PLUCK_AMP = 7 // afastamento máximo da linha (unidades do viewBox)
 const PLUCK_HZ = 7 // vibrações por segundo: devagar o bastante para o olho acompanhar
 const PLUCK_DECAY = 0.3 // segundos para a vibração cair a ~37%
 const PLUCK_MS = 1500 // depois disso a vibração é invisível
-const TONES = { [TONE.PRIMARY]: COLORS.primary, [TONE.TEXT]: COLORS.text }
+const TONES = { [TONE.PRIMARY]: COLORS.primary, [TONE.TEXT]: COLORS.text, [TONE.AMBER]: COLORS.accentLight }
 
 const clamp = (v, max) => Math.max(-max, Math.min(max, v))
 

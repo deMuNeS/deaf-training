@@ -3,7 +3,6 @@ import { playCorrect, playWrong, WRONG_SOUND_MS } from '../../audio/feedbackSoun
 import { MAX_FREQ, MIN_FREQ, openMicrophone, readA4 } from '../../audio/pitchInput.js'
 import FretboardView from '../../components/FretboardView.jsx'
 import Icon from '../../components/Icon.jsx'
-import ProficiencyCard from '../../components/ProficiencyCard.jsx'
 import { FRETBOARD, STORAGE_KEYS } from '../../config.js'
 import useMediaQuery from '../../hooks/useMediaQuery.js'
 import { useI18n } from '../../i18n/I18nContext.jsx'
@@ -20,9 +19,9 @@ import {
 import { FLAT_NAMES, frequencyToMidi, SHARP_NAMES } from '../../music/notes.js'
 import { readFretboardProgress, saveFretboardProgress } from '../../progress/fretboardProgress.js'
 import { IDLE_MS, itemMastery, reviewItem } from '../../progress/mastery.js'
+import { nextProbe, saveAnswer } from '../../progress/proficiency.js'
 import { rewardPractice } from '../../progress/rewards.js'
 import { scrollToElement } from '../../scroll/smoothScroll.js'
-import FretboardTest from './FretboardTest.jsx'
 
 // Treino de notas no braço, com dois jeitos de responder:
 // - na tela: uma casa acende no braço e a pessoa escolhe o nome da nota;
@@ -60,14 +59,7 @@ function readSettings() {
   }
 }
 
-// A página: o treino, ou o teste de nível (que troca a tela inteira enquanto dura)
 export default function Fretboard() {
-  const [testing, setTesting] = useState(false)
-  if (testing) return <FretboardTest leftHanded={readSettings().leftHanded} onExit={() => setTesting(false)} />
-  return <FretboardPractice onTest={() => setTesting(true)} />
-}
-
-function FretboardPractice({ onTest }) {
   const { t, language } = useI18n()
   const vertical = useMediaQuery('(max-width: 599px)') // celular em pé: braço em pé
   const [settings, setSettings] = useState(readSettings)
@@ -92,6 +84,7 @@ function FretboardPractice({ onTest }) {
   const chipRef = useRef(null)
   const askedAtRef = useRef(0)
   const mutedUntilRef = useRef(0)
+  const probeRef = useRef(null) // casa sendo medida em segredo nesta pergunta (ou null)
 
   const { mode, maxFret, naturalOnly } = settings
   const cells = cellsInRange(OPEN, maxFret, naturalOnly)
@@ -109,11 +102,16 @@ function FretboardPractice({ onTest }) {
     }
   }, [settings])
 
-  // Próxima pergunta: as casas menos dominadas aparecem mais
+  // Próxima pergunta: às vezes é uma medição discreta do domínio (uma casa que não aparece
+  // há um tempo, src/progress/proficiency.js); se não, as casas menos dominadas aparecem mais
   function nextQuestion() {
     clearTimeout(timerRef.current)
     const now = Date.now()
-    setQuestion((last) => pickCell(cells, (c) => 1.05 - itemMastery(progress.items[cellKey(c)], now), last))
+    const probe = nextProbe('fretboard', cells.map(cellKey), now)
+    probeRef.current = probe
+    setQuestion((last) =>
+      cells.find((c) => cellKey(c) === probe) ?? pickCell(cells, (c) => 1.05 - itemMastery(progress.items[cellKey(c)], now), last),
+    )
     setResult(null)
     setMisses(0)
     setOctaveHint(false)
@@ -164,7 +162,17 @@ function FretboardPractice({ onTest }) {
     }
     setProgress(next)
     saveFretboardProgress(next)
-    rewardPractice('fretboard', { correct: firstTry, mastery: itemMastery(progress.items[key], now) })
+    // Domínio: a resposta vale para a casa perguntada (no violão, a mesma nota em outra casa também vale)
+    const asked = cellKey(question)
+    saveAnswer('fretboard', asked, {
+      probe: probeRef.current === asked,
+      correct: firstTry,
+      ms,
+      skipped: Boolean(details.revealed),
+      choices: mode === 'screen' ? pcs.length : null, // no violão não dá para chutar
+    })
+    probeRef.current = null
+    rewardPractice('fretboard', { correct: firstTry, mastery: itemMastery(progress.items[key], now), ms: Math.min(ms, IDLE_MS) })
     const timed = firstTry && ms <= IDLE_MS
     setSession((s) => ({
       right: s.right + (firstTry ? 1 : 0),
@@ -394,7 +402,6 @@ function FretboardPractice({ onTest }) {
         </div>
       </header>
 
-      <ProficiencyCard skill="fretboard" onStart={onTest} />
 
       {mode === 'screen' ? (
         <>

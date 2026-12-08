@@ -70,13 +70,13 @@ export default function Home() {
                 <p className="player__title">{t('player.title', { level: player.level })}</p>
                 <p className="player__total">{t('player.total', { xp: format.format(xp) })}</p>
               </div>
-              <div className="pfc__meter" aria-hidden="true">
+              <div className="meter" aria-hidden="true">
                 <span style={{ '--done': player.into / player.need }} />
               </div>
-              <p className="player__progress">
-                {t('player.progress', { into: format.format(player.into), need: format.format(player.need), next: player.level + 1 })}
-              </p>
-              <p className="player__about">{t('player.about')}</p>
+              <div className="player__row">
+                <span>{t('player.progress', { into: format.format(player.into), need: format.format(player.need) })}</span>
+                <span>{t('player.remaining', { n: format.format(player.need - player.into), next: player.level + 1 })}</span>
+              </div>
             </div>
             <p className="skills__privacy" data-reveal="" style={{ '--reveal-delay': '300ms' }}>
               {t('home.privacy')}

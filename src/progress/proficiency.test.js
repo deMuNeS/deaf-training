@@ -1,63 +1,89 @@
 import { describe, expect, it } from 'vitest'
-import { answerCredit, compareItems, recordTest, scoreTest, skillRecord, testStatus } from './proficiency.js'
+import { applyAnswer, canProbe, DOMAINS, pickProbe, probeCredit, skillRecord, skillScore } from './proficiency.js'
 
-const RULES = { fast: 3000, slow: 10000, floor: 0.2, forgotten: 0.5, history: 30 }
-const right = (key, ms = 1000) => ({ key, correct: true, ms, choices: 12 })
-const wrong = (key) => ({ key, correct: false, ms: 1000, choices: 12 })
-const skip = (key) => ({ key, correct: false, skipped: true, ms: 1000, choices: 12 })
+const RULES = {
+  fast: 3000,
+  slow: 10000,
+  floor: 0.2,
+  chance: 0.5,
+  unseenMs: 3600000,
+  reprobeMs: 12 * 3600000,
+  forgotten: 0.5,
+  changesKept: 30,
+}
+const HOUR = 3600000
+const empty = () => skillRecord({}, 'fretboard')
+const always = () => 0 // "sorteio" que sempre mede e pega o primeiro
 
-describe('teste de nível', () => {
+describe('medição discreta do domínio', () => {
   it('certa e rápida vale 1; devagar vale menos, até o piso', () => {
-    expect(answerCredit(right('a', 2900), RULES)).toBe(1)
-    expect(answerCredit(right('a', 6500), RULES)).toBeCloseTo(0.6)
-    expect(answerCredit(right('a', 30000), RULES)).toBe(0.2)
+    expect(probeCredit({ correct: true, ms: 2900 }, RULES)).toBe(1)
+    expect(probeCredit({ correct: true, ms: 6500 }, RULES)).toBeCloseTo(0.6)
+    expect(probeCredit({ correct: true, ms: 30000 }, RULES)).toBe(0.2)
   })
 
-  it('errar tira ponto e "não sei" vale zero', () => {
-    expect(answerCredit(wrong('a'), RULES)).toBeCloseTo(-1 / 11)
-    expect(answerCredit(skip('a'), RULES)).toBe(0)
+  it('errar tira ponto (anula o chute); mostrar a resposta vale zero', () => {
+    expect(probeCredit({ correct: false, ms: 1000, choices: 12 }, RULES)).toBeCloseTo(-1 / 11)
+    expect(probeCredit({ correct: false, ms: 1000, choices: null }, RULES)).toBe(0) // no violão não dá para chutar
+    expect(probeCredit({ correct: false, skipped: true, ms: 1000, choices: 12 }, RULES)).toBe(0)
   })
 
   it('chutar tudo dá zero na média', () => {
-    // 12 opções: 1 em 12 sai certo
-    const answers = Array.from({ length: 1200 }, (_, i) => (i % 12 === 0 ? right(`k${i}`) : wrong(`k${i}`)))
-    expect(scoreTest(answers, RULES).score).toBeCloseTo(0, 5)
+    const credits = Array.from({ length: 1200 }, (_, i) => probeCredit({ correct: i % 12 === 0, ms: 1000, choices: 12 }, RULES))
+    expect(credits.reduce((a, b) => a + b, 0)).toBeCloseTo(0, 5)
   })
 
-  it('domínio total = tudo certo em até 3 s', () => {
-    const answers = Array.from({ length: 78 }, (_, i) => right(`k${i}`, 2500))
-    const result = scoreTest(answers, RULES)
-    expect(result.score).toBe(1)
-    expect(result.fast).toBe(78)
+  it('só mede o que não apareceu na última hora e não foi medido nas últimas 12 h', () => {
+    let record = empty()
+    expect(canProbe(record, '0-3', 0, RULES)).toBe(true)
+    record = applyAnswer(record, '0-3', { probe: false }, 10 * HOUR, RULES) // apareceu no treino
+    expect(canProbe(record, '0-3', 10.5 * HOUR, RULES)).toBe(false)
+    expect(canProbe(record, '0-3', 11 * HOUR, RULES)).toBe(true)
+    record = applyAnswer(record, '0-3', { probe: true, credit: 1 }, 11 * HOUR, RULES)
+    expect(canProbe(record, '0-3', 20 * HOUR, RULES)).toBe(false) // medido há menos de 12 h
+    expect(canProbe(record, '0-3', 23 * HOUR, RULES)).toBe(true)
   })
 
-  it('o resultado nunca fica abaixo de zero', () => {
-    expect(scoreTest([wrong('a'), wrong('b')], RULES).score).toBe(0)
+  it('metade das perguntas mede, e o que nunca foi medido vem primeiro', () => {
+    let record = applyAnswer(empty(), 'a', { probe: true, credit: 1 }, 0, RULES)
+    const now = 13 * HOUR
+    expect(pickProbe(record, ['a', 'b'], now, always, RULES)).toBe('b')
+    expect(pickProbe(record, ['a', 'b'], now, () => 0.9, RULES)).toBe(null) // desta vez é pergunta normal
+    record = applyAnswer(record, 'b', { probe: false }, now, RULES)
+    expect(pickProbe(record, ['b'], now, always, RULES)).toBe(null) // acabou de aparecer
   })
 
-  it('mostra o que esqueceu e o que aprendeu desde o teste anterior', () => {
-    const before = { a: 1, b: 0.8, c: 0, d: -0.09 }
-    const now = { a: -0.09, b: 0.7, c: 1, d: 0 }
-    expect(compareItems(before, now, RULES)).toEqual({ forgotten: ['a'], learned: ['c'] })
+  it('a medição nova substitui a anterior e anota o que esqueceu e o que aprendeu', () => {
+    let record = applyAnswer(empty(), 'a', { probe: true, credit: 1 }, 0, RULES)
+    record = applyAnswer(record, 'b', { probe: true, credit: -0.09 }, 0, RULES)
+    record = applyAnswer(record, 'a', { probe: true, credit: -0.09 }, 13 * HOUR, RULES)
+    record = applyAnswer(record, 'b', { probe: true, credit: 0.9 }, 13 * HOUR, RULES)
+    expect(record.items.a.c).toBe(-0.09)
+    expect(record.changes.map((c) => [c.key, c.change])).toEqual([
+      ['a', 'learned'], // primeira medição já certa conta como aprendido
+      ['a', 'forgotten'],
+      ['b', 'learned'],
+    ])
   })
 
-  it('o primeiro teste é livre; o próximo pede treino', () => {
-    let record = skillRecord({}, 'fretboard')
-    expect(testStatus(record, 100).available).toBe(true)
-    record = recordTest(record, [right('a'), wrong('b')], 1000, RULES).record
-    expect(testStatus(record, 100)).toEqual({ available: false, remaining: 100, first: false })
-    expect(testStatus({ ...record, practice: 100 }, 100).available).toBe(true)
+  it('domínio = soma das notas de todos os itens; o que nunca foi medido vale 0', () => {
+    const keys = DOMAINS.fretboard
+    expect(keys).toHaveLength(78)
+    let record = empty()
+    keys.slice(0, 39).forEach((key) => (record = applyAnswer(record, key, { probe: true, credit: 1 }, 0, RULES)))
+    expect(skillScore(record, 'fretboard')).toBeCloseTo(0.5)
+    keys.forEach((key) => (record = applyAnswer(record, key, { probe: true, credit: 1 }, 0, RULES)))
+    expect(skillScore(record, 'fretboard')).toBe(1)
   })
 
-  it('o teste novo substitui o anterior: errar o que sabia faz a nota cair', () => {
-    const first = recordTest(skillRecord({}, 'fretboard'), [right('a'), right('b')], 1000, RULES)
-    expect(first.record.score).toBe(1)
-    expect(first.result.previous).toBe(null)
-    const second = recordTest(first.record, [right('a'), wrong('b')], 2000, RULES)
-    expect(second.record.score).toBeLessThan(0.5)
-    expect(second.record.best).toBe(1)
-    expect(second.result.previous).toBe(1)
-    expect(second.result.forgotten).toEqual(['b'])
-    expect(second.record.history).toHaveLength(2)
+  it('aceita o formato antigo (teste de nível) sem perder o resultado', () => {
+    const old = { fretboard: { score: 1, at: 5, items: { '0-3': 1 } } }
+    expect(skillRecord(old, 'fretboard').items['0-3']).toEqual({ c: 1, at: 5 })
+  })
+
+  it('cada habilidade tem a sua lista de itens', () => {
+    expect(DOMAINS.ear).toHaveLength(33)
+    expect(DOMAINS.chords).toHaveLength(22)
+    expect(DOMAINS.scales.length).toBeGreaterThan(60)
   })
 })

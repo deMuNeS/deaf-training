@@ -116,7 +116,7 @@ export default function MelodyEcho({ settings, update }) {
     })
     setProgress(next)
     saveEarProgress(next)
-    rewardPractice('ear', { correct, mastery: earItemMastery(progress, TRACK, melody.notes.length) })
+    rewardPractice('ear', { correct, mastery: earItemMastery(progress, TRACK, melody.notes.length), ms: Math.min(ms, IDLE_MS) })
     setSession((s) => ({ right: s.right + (correct ? 1 : 0), total: s.total + 1 }))
     setResult({ correct })
     if (correct) {

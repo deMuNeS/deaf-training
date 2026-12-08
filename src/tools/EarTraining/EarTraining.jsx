@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react'
 import { EAR_TOOL, STORAGE_KEYS } from '../../config.js'
-import ProficiencyCard from '../../components/ProficiencyCard.jsx'
 import { useI18n } from '../../i18n/I18nContext.jsx'
 import Chords from './Chords.jsx'
-import EarTest from './EarTest.jsx'
 import FindNote from './FindNote.jsx'
 import Intervals from './Intervals.jsx'
 import MelodyEcho from './MelodyEcho.jsx'
@@ -34,14 +32,7 @@ function readSettings() {
   return settings
 }
 
-// A página: o treino, ou o teste de nível (que troca a tela inteira enquanto dura)
 export default function EarTraining() {
-  const [testing, setTesting] = useState(false)
-  if (testing) return <EarTest onExit={() => setTesting(false)} />
-  return <EarTrainingPractice onTest={() => setTesting(true)} />
-}
-
-function EarTrainingPractice({ onTest }) {
   const { t } = useI18n()
   const [settings, setSettings] = useState(readSettings)
   const [started, setStarted] = useState(false) // a pessoa já apertou para ouvir nesta visita
@@ -66,8 +57,6 @@ function EarTrainingPractice({ onTest }) {
           <p className="fbt__intro">{t('ear.intro')}</p>
         </div>
       </header>
-
-      <ProficiencyCard skill="ear" onStart={onTest} />
 
       <div className="ear__exercises" role="group" aria-label={t('ear.exerciseLabel')}>
         {Object.keys(EXERCISES).map((id) => (
