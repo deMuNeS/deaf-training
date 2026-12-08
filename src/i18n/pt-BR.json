@@ -2,7 +2,7 @@
   "loading": "afinando…",
   "meta": {
     "title": "{game} Treino | Ferramentas gratuitas para violão e guitarra",
-    "description": "Treino gratuito de violão e guitarra: notas no braço, escalas, treino de ouvido, acordes e progressões, e teoria musical, além de metrônomo e afinador. Sem cadastro. Nada sai do seu aparelho."
+    "description": "Treino gratuito de violão e guitarra: notas no braço, treino de ouvido, acordes e teoria musical (intervalos, escalas, campo harmônico e progressões), além de metrônomo e afinador. Sem cadastro. Nada sai do seu aparelho."
   },
   "a11y": {
     "skip": "Pular para o conteúdo",
@@ -29,10 +29,10 @@
   },
   "tools": {
     "fretboard": { "name": "Notas no braço", "short": "Braço", "desc": "Descubra onde fica cada nota no braço." },
-    "scales": { "name": "Escalas", "short": "Escalas", "desc": "Veja e toque qualquer escala, em qualquer tom." },
+    "technique": { "name": "Técnica", "short": "Técnica", "desc": "Velocidade, precisão e som limpo nas duas mãos." },
     "ear": { "name": "Treino de ouvido", "short": "Ouvido", "desc": "Reconheça notas, intervalos e acordes pelo som." },
-    "chords": { "name": "Acordes", "short": "Acordes", "desc": "Desenhos de acordes no braço, campo harmônico e progressões para tocar junto." },
-    "theory": { "name": "Teoria musical", "short": "Teoria", "desc": "Intervalos, tons e acordes, aprendendo na prática." },
+    "chords": { "name": "Acordes", "short": "Acordes", "desc": "Desenhos de acordes no braço, com os dedos, e treino para reconhecer cada um." },
+    "theory": { "name": "Teoria musical", "short": "Teoria", "desc": "Intervalos, tons, campo harmônico, escalas e progressões, aprendendo na prática." },
     "metronome": { "name": "Metrônomo", "short": "Metrônomo", "desc": "Mantenha o tempo de 30 a 300 BPM." },
     "tuner": { "name": "Afinador", "short": "Afinador", "desc": "Afine qualquer corda usando o microfone." }
   },
@@ -501,7 +501,7 @@
     }
   },
   "chords": {
-    "intro": "Veja qualquer acorde no braço, com os dedos e a pestana, ouça como ele soa e monte progressões para tocar junto.",
+    "intro": "Veja qualquer acorde no braço, com os dedos e a pestana, ouça como ele soa e treine para reconhecer cada um.",
     "sections": {
       "dictionary": "Dicionário",
       "progressions": "Progressões",
@@ -881,6 +881,101 @@
     "earChord": "Acorde {name}",
     "barre": "Pestana {shape}, {type}",
     "scaleShape": "{name}, desenho {n}",
+    "theoryInterval": "Intervalo: {name}",
+    "theoryFret": "{name} no braço",
+    "theoryKey": "Armadura de {key}",
+    "theoryDegree": "Grau {roman} do campo harmônico",
+    "theoryChord": "Acorde {name}",
     "when": "{skill}, {date}"
+  },
+  "theory": {
+    "intro": "Intervalos, tons, campo harmônico, escalas e progressões. Treine com os assuntos misturados e veja tudo no braço.",
+    "sectionsLabel": "Partes da teoria",
+    "sections": {
+      "practice": "Treino",
+      "intervals": "Intervalos",
+      "scales": "Escalas",
+      "progressions": "Progressões",
+      "circle": "Círculo das quintas"
+    },
+    "topics": {
+      "intervals": "Intervalos",
+      "fretIntervals": "Intervalos no braço",
+      "keys": "Tons e armaduras",
+      "harmony": "Campo harmônico",
+      "chords": "Acordes",
+      "scales": "Escalas",
+      "progressions": "Progressões"
+    },
+    "noAccidentals": "nenhum acidente",
+    "sharp": "1 sustenido",
+    "sharps": "{n} sustenidos",
+    "flat": "1 bemol",
+    "flats": "{n} bemóis",
+    "semitone": "1 semitom",
+    "semitones": "{n} semitons",
+    "majorKey": "{name} maior",
+    "minorKey": "{name} menor",
+    "practice": {
+      "topicsLabel": "Assuntos do treino",
+      "boardLabel": "Braço com a tônica e a casa da pergunta",
+      "hear": "Ouvir",
+      "choicesLabel": "Respostas",
+      "correct": "Certo!",
+      "wrong": "Era {answer}.",
+      "next": "Próxima",
+      "skip": "Pular",
+      "session": "Nesta sessão: {right} de {total}",
+      "keys": "As teclas 1 a 4 respondem. Enter passa para a próxima."
+    },
+    "q": {
+      "intervalName": "Que intervalo vai de {from} até {to}, subindo?",
+      "intervalBuild": "Qual nota está {interval} acima de {from}?",
+      "fretInterval": "Que intervalo vai da tônica (1) até a casa marcada com ?",
+      "keyAccidentals": "Quantos acidentes tem a armadura de {key}?",
+      "keyFromSignature": "Qual tom maior tem {count} na armadura?",
+      "relativeMinor": "Qual é a relativa menor de {key}?",
+      "circleNext": "No círculo das quintas, que tom vem depois de {key}, no sentido horário?",
+      "degreeChord": "Em {key}, qual acorde é o {roman}?",
+      "chordDegree": "Em {key}, que grau é o acorde {chord}?",
+      "chordNotes": "Quais notas formam o acorde {chord}?",
+      "chordName": "Que acorde as notas {notes} formam?",
+      "scaleNotes": "Quais são as notas da escala {scale} de {root}?",
+      "scaleName": "Que escala tem as notas {notes}?",
+      "transpose": "Em {key}, quais acordes formam {romans}?",
+      "capo": "Capotraste na casa {fret}, tocando com os desenhos de {shape}. Em que tom a música soa?"
+    },
+    "explain": {
+      "interval": "De {from} até {to}: {n}, {name}.",
+      "fretInterval": "Cada casa é um semitom. Da tônica até a marca: {n}, {name}. O desenho vale em qualquer casa, mas ao passar da 3ª para a 2ª corda ele anda uma casa para o lado do corpo do instrumento.",
+      "keyFull": "{key} tem {count} na armadura ({notes}). A relativa menor é {relative}. No círculo das quintas, fica entre {previous} e {next}.",
+      "keyNone": "{key} não tem sustenidos nem bemóis. A relativa menor é {relative}. No círculo das quintas, fica entre {previous} e {next}.",
+      "field": "Campo harmônico de {key}: {field}. Na escala maior, I, IV e V são maiores; ii, iii e vi são menores; vii° é diminuto.",
+      "chord": "{chord} = {notes} (graus {degrees}).",
+      "scale": "Escala {scale} de {root}: {notes} (graus {degrees}).",
+      "capo": "Cada casa de capotraste sobe meio tom: os desenhos de {shape} com o capo na casa {fret} soam em {key}."
+    },
+    "intervals": {
+      "intro": "Os 12 intervalos a partir da nota escolhida: o nome, quantos semitons tem, a nota de chegada e o som. Escolha um para ver o desenho no braço.",
+      "from": "Nota de partida",
+      "tableLabel": "Os 12 intervalos",
+      "name": "Intervalo",
+      "semitones": "Semitons",
+      "example": "Exemplo",
+      "hearOne": "Ouvir {name}",
+      "boardLabel": "{name} a partir de {root} no braço",
+      "boardHint": "1 é a nota de partida; as outras marcas mostram onde fica: {name}."
+    },
+    "circle": {
+      "intro": "Os 12 tons maiores por fora e as relativas menores por dentro. No sentido horário, cada tom tem um sustenido a mais (ou um bemol a menos). Escolha um tom.",
+      "label": "Círculo das quintas",
+      "signature": "Armadura",
+      "relativeMinor": "Relativa menor",
+      "relativeMajor": "Relativa maior",
+      "neighbors": "Tons vizinhos",
+      "field": "Campo harmônico",
+      "play": "Tocar o campo harmônico",
+      "hint": "Tons vizinhos no círculo dividem quase todas as notas, por isso passar de um para o outro soa natural."
+    }
   }
 }

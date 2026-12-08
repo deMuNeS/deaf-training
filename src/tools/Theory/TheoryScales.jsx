@@ -68,7 +68,7 @@ function readSettings() {
   }
 }
 
-export default function Scales() {
+export default function TheoryScales() {
   const { t } = useI18n()
   const [settings, setSettings] = useState(readSettings)
   const [play, setPlay] = useState(null) // null | 'listen' (ouvir) | 'along' (tocar junto)
@@ -323,11 +323,8 @@ export default function Scales() {
   const toneOf = (step) => (step === 0 ? 'root' : step === color ? 'color' : 'note')
 
   return (
-    <section className="container scl">
-      <header className="scl__head">
-        <h1 className="scl__title">{t('tools.scales.name')}</h1>
-        <p className="scl__intro">{t('scales.intro')}</p>
-      </header>
+    <div className="thy__section">
+      <p className="scl__intro">{t('scales.intro')}</p>
 
       <div className="scl__controls">
         <label className="scl__field">
@@ -620,6 +617,6 @@ export default function Scales() {
           ))}
         </ol>
       </details>
-    </section>
+    </div>
   )
 }

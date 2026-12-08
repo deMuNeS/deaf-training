@@ -2,6 +2,7 @@ import { PROFICIENCY, STORAGE_KEYS } from '../config.js'
 import { INTERVALS, CHORD_ORDER } from '../music/ear.js'
 import { cellKey, cellsInRange, FULL_NECK, STANDARD_GUITAR } from '../music/fretboard.js'
 import { scalePositions, SCALES } from '../music/scales.js'
+import { THEORY_DOMAIN } from '../music/theoryQuiz.js'
 import { CHORD_DOMAIN } from './chordsProgress.js'
 import { dayKey } from './player.js'
 import { scaleItemKey } from './scalesProgress.js'
@@ -34,10 +35,13 @@ export const DOMAINS = {
   ],
   // 14 acordes abertos e 8 desenhos com pestana
   chords: CHORD_DOMAIN,
-  // todos os desenhos das 11 escalas, tocados com o microfone
+  // todos os desenhos das 11 escalas, tocados com o microfone (o "tocar junto" das escalas, em Teoria;
+  // continua salvo, mas fora do radar desde que Escalas virou parte de Teoria)
   scales: Object.keys(SCALES).flatMap((scale) =>
     scalePositions(STANDARD_GUITAR, 0, scale).map((_, i) => scaleItemKey(scale, i + 1)),
   ),
+  // teoria: intervalos (no papel e no braço), tons, graus do campo harmônico, acordes e escalas
+  theory: THEORY_DOMAIN,
 }
 
 // Quanto vale uma medição. choices = quantos botões de resposta (null = não dá para chutar, ex.: no violão)

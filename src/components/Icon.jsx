@@ -22,7 +22,8 @@ const PATHS = {
       <circle cx="11.2" cy="12" r="1.1" fill="currentColor" stroke="none" />
     </>
   ),
-  scales: <path d="M3 19h4.5v-4.5H12V10h4.5V5.5H21" />,
+  // Palheta: técnica (velocidade e limpeza)
+  technique: <path d="M12 20.5c-1.3 0-6.6-7.4-7.3-11C4.1 6.3 7.7 3.5 12 3.5s7.9 2.8 7.3 6c-.7 3.6-6 11-7.3 11z" />,
   ear: (
     <>
       <path d="M6.5 9.5a5.5 5.5 0 0 1 11 0c0 3.2-2.4 4.3-3 6-.6 1.8-1.7 3.5-3.7 3.5-1.4 0-2.5-1-2.5-2.3" />

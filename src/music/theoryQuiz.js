@@ -85,9 +85,9 @@ function intervalQuestion(key, n, rand) {
   const from = pick(roots, rand)
   const to = spellInterval(from, n)
   const low = noteToMidi(`${from}3`)
-  const explain = { id: 'interval', params: { from: { k: 'note', v: from }, to: { k: 'note', v: to }, n, name: { k: 'interval', v: n } } }
+  const explain = { id: 'interval', params: { from: { k: 'note', v: from }, to: { k: 'note', v: to }, n: { k: 'semitones', v: n }, name: { k: 'interval', v: n } } }
   const sound = [low, low + n]
-  if (rand() < 0.5) {
+  if (n === 12 || rand() < 0.5) { // oitava acima é a mesma nota: só pergunta o nome
     const { choices, answer } = withChoices(n, nearSizes(n), rand)
     return { key, variant: 'intervalName', kind: 'interval', choices, answer, explain, sound, params: { from: { k: 'note', v: from }, to: { k: 'note', v: to } } }
   }
@@ -122,11 +122,11 @@ function fretIntervalQuestion(key, n, rand) {
         frets: Math.max(5, fret + 2, target.fret + 2),
         marks: [
           { string, fret, tone: 'root', text: '1' },
-          { string: target.string, fret: target.fret, tone: 'ask', text: '?' },
+          { string: target.string, fret: target.fret, tone: 'note', text: '?' }, // tônica em âmbar, pergunta em ciano
         ],
       },
       sound: [root, root + n],
-      explain: { id: 'fretInterval', params: { n, name: { k: 'interval', v: n } } },
+      explain: { id: 'fretInterval', params: { n: { k: 'semitones', v: n }, name: { k: 'interval', v: n } } },
     }
   }
   return intervalQuestion(key, n, rand) // não achou desenho (não deve acontecer): pergunta no papel

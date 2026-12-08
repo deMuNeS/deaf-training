@@ -2,7 +2,7 @@
   "loading": "tuning…",
   "meta": {
     "title": "{game} Training | Free guitar practice tools",
-    "description": "Free guitar training: fretboard notes, scales, ear training, chords and progressions, and music theory, plus a metronome and tuner. No account. Nothing leaves your device."
+    "description": "Free guitar training: fretboard notes, ear training, chords and music theory (intervals, scales, keys and progressions), plus a metronome and tuner. No account. Nothing leaves your device."
   },
   "a11y": {
     "skip": "Skip to content",
@@ -29,10 +29,10 @@
   },
   "tools": {
     "fretboard": { "name": "Fretboard notes", "short": "Fretboard", "desc": "Learn where every note lives on the neck." },
-    "scales": { "name": "Scales", "short": "Scales", "desc": "See and play any scale, in any key." },
+    "technique": { "name": "Technique", "short": "Technique", "desc": "Speed, accuracy and clean playing with both hands." },
     "ear": { "name": "Ear training", "short": "Ear", "desc": "Recognize notes, intervals and chords by sound." },
-    "chords": { "name": "Chords", "short": "Chords", "desc": "Chord shapes on the fretboard, keys and progressions to play along with." },
-    "theory": { "name": "Music theory", "short": "Theory", "desc": "Intervals, keys and chords, learned by doing." },
+    "chords": { "name": "Chords", "short": "Chords", "desc": "Chord shapes on the fretboard, with fingering, and practice to recognize each one." },
+    "theory": { "name": "Music theory", "short": "Theory", "desc": "Intervals, keys, harmony, scales and progressions, learned by doing." },
     "metronome": { "name": "Metronome", "short": "Metronome", "desc": "Keep steady time from 30 to 300 BPM." },
     "tuner": { "name": "Tuner", "short": "Tuner", "desc": "Tune any string using your microphone." }
   },
@@ -501,7 +501,7 @@
     }
   },
   "chords": {
-    "intro": "See any chord on the fretboard, with fingers and barre, hear how it sounds, and build progressions to play along with.",
+    "intro": "See any chord on the fretboard, with fingers and barre, hear how it sounds, and practice recognizing each one.",
     "sections": {
       "dictionary": "Dictionary",
       "progressions": "Progressions",
@@ -881,6 +881,101 @@
     "earChord": "{name} chord",
     "barre": "Barre, {shape}, {type}",
     "scaleShape": "{name}, shape {n}",
+    "theoryInterval": "Interval: {name}",
+    "theoryFret": "{name} on the neck",
+    "theoryKey": "{key} key signature",
+    "theoryDegree": "Degree {roman} of the key",
+    "theoryChord": "{name} chord",
     "when": "{skill}, {date}"
+  },
+  "theory": {
+    "intro": "Intervals, keys, harmony, scales and progressions. Practice with the topics mixed and see everything on the fretboard.",
+    "sectionsLabel": "Theory sections",
+    "sections": {
+      "practice": "Practice",
+      "intervals": "Intervals",
+      "scales": "Scales",
+      "progressions": "Progressions",
+      "circle": "Circle of fifths"
+    },
+    "topics": {
+      "intervals": "Intervals",
+      "fretIntervals": "Intervals on the neck",
+      "keys": "Keys and signatures",
+      "harmony": "Diatonic chords",
+      "chords": "Chords",
+      "scales": "Scales",
+      "progressions": "Progressions"
+    },
+    "noAccidentals": "no sharps or flats",
+    "sharp": "1 sharp",
+    "sharps": "{n} sharps",
+    "flat": "1 flat",
+    "flats": "{n} flats",
+    "semitone": "1 semitone",
+    "semitones": "{n} semitones",
+    "majorKey": "{name} major",
+    "minorKey": "{name} minor",
+    "practice": {
+      "topicsLabel": "Practice topics",
+      "boardLabel": "Fretboard with the root and the asked fret",
+      "hear": "Listen",
+      "choicesLabel": "Answers",
+      "correct": "Correct!",
+      "wrong": "It was {answer}.",
+      "next": "Next",
+      "skip": "Skip",
+      "session": "This session: {right} of {total}",
+      "keys": "Keys 1 to 4 answer. Enter goes to the next one."
+    },
+    "q": {
+      "intervalName": "What interval is it from {from} up to {to}?",
+      "intervalBuild": "Which note is a {interval} above {from}?",
+      "fretInterval": "What interval is it from the root (1) to the fret marked ?",
+      "keyAccidentals": "How many sharps or flats are in the key signature of {key}?",
+      "keyFromSignature": "Which major key has {count} in its key signature?",
+      "relativeMinor": "What is the relative minor of {key}?",
+      "circleNext": "On the circle of fifths, which key comes after {key}, going clockwise?",
+      "degreeChord": "In {key}, which chord is the {roman}?",
+      "chordDegree": "In {key}, which degree is the {chord} chord?",
+      "chordNotes": "Which notes make up {chord}?",
+      "chordName": "Which chord do the notes {notes} make?",
+      "scaleNotes": "What are the notes of {root} {scale}?",
+      "scaleName": "Which scale has the notes {notes}?",
+      "transpose": "In {key}, which chords are {romans}?",
+      "capo": "Capo on fret {fret}, playing {shape} shapes. What key does it sound in?"
+    },
+    "explain": {
+      "interval": "From {from} to {to}: {n}, {name}.",
+      "fretInterval": "Each fret is a semitone. From the root to the mark: {n}, {name}. The shape works on any fret, but when it crosses from the 3rd to the 2nd string it moves one fret toward the body.",
+      "keyFull": "{key} has {count} ({notes}). Its relative minor is {relative}. On the circle of fifths it sits between {previous} and {next}.",
+      "keyNone": "{key} has no sharps or flats. Its relative minor is {relative}. On the circle of fifths it sits between {previous} and {next}.",
+      "field": "Chords of {key}: {field}. In a major key, I, IV and V are major; ii, iii and vi are minor; vii° is diminished.",
+      "chord": "{chord} = {notes} (degrees {degrees}).",
+      "scale": "{root} {scale}: {notes} (degrees {degrees}).",
+      "capo": "Each capo fret raises everything a half step: {shape} shapes with the capo on fret {fret} sound in {key}."
+    },
+    "intervals": {
+      "intro": "The 12 intervals from the note you pick: the name, how many semitones, the note you land on and the sound. Pick one to see its shape on the neck.",
+      "from": "Starting note",
+      "tableLabel": "The 12 intervals",
+      "name": "Interval",
+      "semitones": "Semitones",
+      "example": "Example",
+      "hearOne": "Hear {name}",
+      "boardLabel": "{name} from {root} on the fretboard",
+      "boardHint": "1 is the starting note; the other marks show where the {name} is."
+    },
+    "circle": {
+      "intro": "The 12 major keys on the outside and their relative minors inside. Going clockwise, each key has one more sharp (or one less flat). Pick a key.",
+      "label": "Circle of fifths",
+      "signature": "Key signature",
+      "relativeMinor": "Relative minor",
+      "relativeMajor": "Relative major",
+      "neighbors": "Neighbor keys",
+      "field": "Diatonic chords",
+      "play": "Play these chords",
+      "hint": "Keys next to each other share almost every note, so moving between them sounds natural."
+    }
   }
 }

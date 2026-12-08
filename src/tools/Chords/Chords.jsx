@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { CHORD_TOOL, STORAGE_KEYS } from '../../config.js'
 import { useI18n } from '../../i18n/I18nContext.jsx'
-import { CHORD_TYPES, PROGRESSIONS } from '../../music/chords.js'
+import { CHORD_TYPES } from '../../music/chords.js'
 import ChordDictionary from './ChordDictionary.jsx'
 import ChordPractice from './ChordPractice.jsx'
-import ChordProgressions from './ChordProgressions.jsx'
+import ChordProgressions, { readProg } from './ChordProgressions.jsx'
 import SimpleDictionary from './SimpleDictionary.jsx'
 
-// Acordes: dicionário (desenhos no braço), progressões (campo harmônico e tocar junto) e treino.
+// Acordes: dicionário (desenhos no braço) e treino. No iniciante, também as sequências prontas em tom fácil
+// (as progressões completas, com o campo harmônico, ficam na página de Teoria).
 // As opções ficam salvas no aparelho.
 
 const SECTIONS = { dictionary: ChordDictionary, progressions: ChordProgressions, practice: ChordPractice }
@@ -34,27 +35,6 @@ function readSettings() {
     leftHanded: Boolean(s.leftHanded),
     prog: readProg(s.prog),
     practice: readPractice(s.practice),
-  }
-}
-
-// Opções das progressões: confere cada uma (um valor estranho volta ao padrão)
-function readProg(saved) {
-  const d = CHORD_TOOL.defaults.prog
-  const p = { ...d, ...(saved && typeof saved === 'object' ? saved : {}) }
-  const degrees = Array.isArray(p.custom) ? p.custom.filter((n) => Number.isInteger(n) && n >= 0 && n < 7) : d.custom
-  return {
-    root: Number.isInteger(p.root) && p.root >= 0 && p.root < 12 ? p.root : d.root,
-    mode: p.mode === 'minor' ? 'minor' : 'major',
-    sevenths: Boolean(p.sevenths),
-    preset: p.preset === 'custom' || PROGRESSIONS.some((x) => x.id === p.preset) ? p.preset : d.preset,
-    custom: degrees.slice(0, CHORD_TOOL.maxSteps),
-    voicing: CHORD_TOOL.voicings.includes(p.voicing) ? p.voicing : d.voicing,
-    bpm: Number.isFinite(p.bpm) ? Math.min(CHORD_TOOL.maxBpm, Math.max(CHORD_TOOL.minBpm, Math.round(p.bpm))) : d.bpm,
-    beats: CHORD_TOOL.beats.includes(p.beats) ? p.beats : d.beats,
-    pattern: CHORD_TOOL.patterns.includes(p.pattern) ? p.pattern : d.pattern,
-    clicks: p.clicks !== false,
-    guide: p.guide !== false,
-    ghost: p.ghost !== false,
   }
 }
 
@@ -95,10 +75,11 @@ export default function Chords() {
     }
   }, [settings])
 
-  const sections = CHORD_TOOL.sections.filter((id) => id in SECTIONS)
   // Iniciante: só o essencial, com palavras simples. Avançado: tudo (tipos, teoria e opções)
   const simple = settings.level === 'beginner'
-  const Section = simple && settings.section === 'dictionary' ? SimpleDictionary : SECTIONS[settings.section]
+  const sections = CHORD_TOOL.sections.filter((id) => id in SECTIONS && (simple || id !== 'progressions'))
+  const section = sections.includes(settings.section) ? settings.section : sections[0]
+  const Section = simple && section === 'dictionary' ? SimpleDictionary : SECTIONS[section]
   const words = simple ? 'chords.simple.sections' : 'chords.sections'
 
   return (
@@ -115,7 +96,7 @@ export default function Chords() {
               key={id}
               type="button"
               className="fbt__chip"
-              aria-pressed={settings.section === id}
+              aria-pressed={section === id}
               onClick={() => update({ section: id })}
             >
               {t(`${words}.${id}`)}

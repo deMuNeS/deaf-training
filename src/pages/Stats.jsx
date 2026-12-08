@@ -3,10 +3,11 @@ import { Link } from 'react-router'
 import { SKILLS } from '../config.js'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import { midiAt, pcOf, STANDARD_GUITAR } from '../music/fretboard.js'
+import { keyName } from '../music/theory.js'
 import { readPlayer } from '../progress/player.js'
 import { readProficiency, skillRecord } from '../progress/proficiency.js'
 import { MEASURED_SKILLS, noteMastery, overview, recentChanges, skillSummary, splitDuration } from '../progress/stats.js'
-import { chordSymbol } from '../tools/Chords/chordLabels.js'
+import { chordSymbol, pretty } from '../tools/Chords/chordLabels.js'
 import { noteName } from '../tools/EarTraining/noteNames.js'
 
 // Painel de estatísticas: nível e XP, o que a pessoa já treinou, o domínio de cada habilidade,
@@ -14,6 +15,7 @@ import { noteName } from '../tools/EarTraining/noteNames.js'
 // Lê tudo uma vez ao abrir (aqui não se treina, então nada muda enquanto a página está aberta).
 
 const pathOf = (skill) => SKILLS.find((s) => s.id === skill).path
+const MAJOR_ROMANS = ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°']
 
 function readStats() {
   const now = Date.now()
@@ -70,7 +72,18 @@ export default function Stats() {
       if (parts[0] === 'quiz') return chordSymbol(t, Number(parts[1]), parts[2])
       return t('stats.barre', { shape: t(`chords.shapes.${parts[1]}`), type: t(`chords.types.${parts[2]}`) })
     }
+    if (skill === 'theory') return theoryItemName(parts)
     return t('stats.scaleShape', { name: t(`scales.names.${parts[0]}`), n: parts[1] })
+  }
+
+  // Itens de teoria (src/music/theoryQuiz.js): "interval-4", "fret-7", "key-2", "degree-1", "chord-min7", "scale-dorian"
+  function theoryItemName([kind, value]) {
+    if (kind === 'interval') return t('stats.theoryInterval', { name: t(`ear.interval.names.${value}`) })
+    if (kind === 'fret') return t('stats.theoryFret', { name: t(`ear.interval.names.${value}`) })
+    if (kind === 'key') return t('stats.theoryKey', { key: t('theory.majorKey', { name: pretty(keyName(Number(value))) }) })
+    if (kind === 'degree') return t('stats.theoryDegree', { roman: MAJOR_ROMANS[Number(value)] })
+    if (kind === 'chord') return t('stats.theoryChord', { name: t(`chords.types.${value}`) })
+    return t(`scales.names.${value}`)
   }
 
   const kpis = [

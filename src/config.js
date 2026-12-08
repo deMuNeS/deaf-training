@@ -34,6 +34,7 @@ export const STORAGE_KEYS = {
   ear: 'deaf-treino.ear', // opções do treino de ouvido
   earProgress: 'deaf-treino.ear-memory', // domínio de cada nota no treino de ouvido e notas liberadas
   chords: 'deaf-treino.chords', // opções da página de acordes
+  theory: 'deaf-treino.theory', // opções da página de teoria (parte aberta, progressões e assuntos do treino)
   chordsProgress: 'deaf-treino.chords-memory', // domínio dos acordes e recordes das trocas
   proficiency: 'deaf-treino.proficiency', // medição discreta do domínio de cada item (o que o radar mostra)
   player: 'deaf-treino.player', // perfil do jogador: XP, nível, estatísticas e conquistas
@@ -50,6 +51,7 @@ export const PROFICIENCY = {
   unseenMs: 60 * 60 * 1000,
   reprobeMs: 12 * 60 * 60 * 1000,
   scale: { fast: 250, slow: 1000, floor: 0.2 }, // escalas: ms de uma nota para a outra numa volta certa
+  theory: { fast: 5000, slow: 15000, floor: 0.2 }, // teoria: ler a pergunta leva mais tempo
   forgotten: 0.5, // valia pelo menos isso e agora errou: esqueceu
   changesKept: 30, // quantos esqueceu/aprendeu guardar (para as estatísticas)
   historyDays: 180, // quantos dias do domínio guardar (para gráficos no futuro)
@@ -143,10 +145,10 @@ export const METRONOME = {
 // Os textos ficam em src/i18n: tools.<id>.name, .short (menus) e .desc.
 export const SKILLS = [
   { id: 'fretboard', path: '/fretboard' },
-  { id: 'scales', path: '/scales' },
+  { id: 'technique', path: '/technique' }, // velocidade e limpeza (ainda em breve)
   { id: 'ear', path: '/ear' },
-  { id: 'chords', path: '/chords' }, // acordes; as progressões ficam dentro dela
-  { id: 'theory', path: '/theory' },
+  { id: 'chords', path: '/chords' },
+  { id: 'theory', path: '/theory' }, // intervalos, tons, campo harmônico, escalas e progressões
 ]
 
 // Ferramentas de apoio: não têm nível, então ficam fora do radar
@@ -155,7 +157,7 @@ export const UTILITIES = [
   { id: 'tuner', path: '/tuner' },
 ]
 
-// Acordes: dicionário (desenhos no braço), progressões e treino
+// Acordes: dicionário (desenhos no braço), sequências prontas (só no iniciante) e treino
 export const CHORD_TOOL = {
   frets: 15, // o braço vai até a casa 15 (os desenhos móveis também)
   strum: 0.035, // segundos entre uma corda e a próxima na batida
@@ -211,4 +213,14 @@ export const CHORD_TOOL = {
       changes: { a: [9, 'min'], b: [4, 'maj'], seconds: 60 }, // [tônica, tipo] de cada acorde
     },
   },
+}
+
+// Teoria musical: partes da página e o treino (perguntas de múltipla escolha, com explicação)
+export const THEORY_TOOL = {
+  sections: ['practice', 'intervals', 'scales', 'progressions', 'circle'],
+  defaults: {
+    section: 'practice',
+    topics: ['intervals', 'fretIntervals', 'keys', 'harmony', 'chords', 'scales', 'progressions'], // misturado
+  },
+  nextMs: 1800, // depois de um acerto, a próxima vem sozinha (dá tempo de ler a explicação); no erro, a pessoa avança
 }

@@ -33,6 +33,27 @@ const TIPS = ['t1', 't2', 't3', 't4', 't5']
 const SIMPLE_PATTERNS = ['whole', 'quarters']
 const clampBpm = (bpm) => Math.min(CHORD_TOOL.maxBpm, Math.max(CHORD_TOOL.minBpm, Math.round(bpm)))
 
+// Opções das progressões: confere cada uma (um valor estranho volta ao padrão)
+export function readProg(saved) {
+  const d = CHORD_TOOL.defaults.prog
+  const p = { ...d, ...(saved && typeof saved === 'object' ? saved : {}) }
+  const degrees = Array.isArray(p.custom) ? p.custom.filter((n) => Number.isInteger(n) && n >= 0 && n < 7) : d.custom
+  return {
+    root: Number.isInteger(p.root) && p.root >= 0 && p.root < 12 ? p.root : d.root,
+    mode: p.mode === 'minor' ? 'minor' : 'major',
+    sevenths: Boolean(p.sevenths),
+    preset: p.preset === 'custom' || PROGRESSIONS.some((x) => x.id === p.preset) ? p.preset : d.preset,
+    custom: degrees.slice(0, CHORD_TOOL.maxSteps),
+    voicing: CHORD_TOOL.voicings.includes(p.voicing) ? p.voicing : d.voicing,
+    bpm: Number.isFinite(p.bpm) ? Math.min(CHORD_TOOL.maxBpm, Math.max(CHORD_TOOL.minBpm, Math.round(p.bpm))) : d.bpm,
+    beats: CHORD_TOOL.beats.includes(p.beats) ? p.beats : d.beats,
+    pattern: CHORD_TOOL.patterns.includes(p.pattern) ? p.pattern : d.pattern,
+    clicks: p.clicks !== false,
+    guide: p.guide !== false,
+    ghost: p.ghost !== false,
+  }
+}
+
 export default function ChordProgressions({ settings, update: updateAll, simple = false }) {
   const { t } = useI18n()
   // Iniciante: a sequência escolhida num tom fácil, só acordes abertos, 4 tempos e duas batidas simples

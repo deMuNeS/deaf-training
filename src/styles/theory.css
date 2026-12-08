@@ -1,0 +1,427 @@
+/* ---------- Teoria musical ----------
+   Usa a base da página de escalas (.scl) e os botões de Acordes (.chd__sections, .chq__choice).
+   Seções: treino (thq), intervalos (thi) e círculo das quintas (thc). */
+.thy__section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(0.85rem, 2vh, 1.25rem);
+}
+
+/* ---------- Treino ---------- */
+/* Assuntos: filtros que ligam e desligam, mais leves que as abas das seções */
+.thq__topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.thq__topics .fbt__chip {
+  min-height: 2.25rem;
+  padding: 0 0.85rem;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.thq__topics .fbt__chip[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--color-primary) 70%, transparent);
+  background: color-mix(in srgb, var(--color-primary) 16%, transparent);
+  color: var(--color-text);
+}
+
+/* No computador: pergunta à esquerda, respostas à direita (cabe em 1280 x 720 sem rolar) */
+.thq__card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 19rem);
+  align-items: start;
+  gap: 1rem 1.75rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--radius) + 4px);
+  background: color-mix(in srgb, var(--color-surface) 25%, transparent);
+}
+
+.thq__ask,
+.thq__answer {
+  display: grid;
+  gap: 1rem;
+}
+
+.thq__topic {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.thq__prompt {
+  font-family: var(--font-title);
+  font-size: clamp(1.55rem, 3.6vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.thq__board {
+  display: grid;
+  justify-items: center;
+}
+
+.thq__board .fretboard--vertical {
+  width: min(100%, 20rem);
+  height: auto;
+}
+
+.thq__hear {
+  justify-self: start;
+  gap: 0.45rem;
+}
+
+/* As respostas: uma coluna ao lado da pergunta; 2 x 2 embaixo dela no tablet e no celular */
+.thq__choices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+}
+
+.thq__choice {
+  place-items: center;
+  min-height: 3.25rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.thq__feedback {
+  display: grid;
+  gap: 0.35rem;
+  min-height: 1.5rem;
+}
+
+.thq__verdict {
+  font-weight: 800;
+}
+
+.thq__verdict[data-tone='correct'] {
+  color: var(--color-success);
+}
+
+.thq__verdict[data-tone='wrong'] {
+  color: var(--color-danger);
+}
+
+.thq__explain {
+  max-width: 40rem;
+  color: var(--color-text-muted);
+  line-height: 1.55;
+}
+
+.thq__actions {
+  margin-top: 0;
+}
+
+.thq__actions .btn {
+  flex: 0 1 auto;
+}
+
+.thq__stats {
+  text-align: start;
+}
+
+/* ---------- Intervalos ---------- */
+.thi__root {
+  justify-self: start;
+}
+
+.thi__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 23rem) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem 1.75rem;
+}
+
+.thi__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.thi__table :is(th, td) {
+  padding: 0.15rem 0.5rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: start;
+}
+
+.thi__table thead th {
+  padding-block: 0.4rem;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.thi__table tbody td {
+  color: var(--color-text-muted);
+}
+
+.thi__table tr[data-selected] {
+  background: color-mix(in srgb, var(--color-primary) 13%, transparent);
+}
+
+.thi__table tr[data-selected] td {
+  color: var(--color-text);
+}
+
+.thi__pick {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+
+.thi__pick[aria-pressed='true'] {
+  color: var(--color-primary);
+}
+
+.thi__hear {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .thi__pick:hover {
+    color: var(--color-primary);
+  }
+
+  .thi__hear:hover {
+    border-color: var(--color-primary);
+  }
+}
+
+.thi__board {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.thi__board .fretboard--vertical {
+  width: min(100%, 20rem);
+  height: auto;
+}
+
+/* ---------- Círculo das quintas ---------- */
+.thc {
+  display: grid;
+  grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 1.25rem 2rem;
+}
+
+.thc__svg {
+  justify-self: center;
+  width: 100%;
+  max-width: 27rem;
+  height: auto;
+  overflow: visible;
+  font-family: var(--font-text);
+}
+
+/* Fatias: a borda na cor do fundo separa um tom do outro */
+.thc__key {
+  cursor: pointer;
+  outline: none;
+}
+
+.thc__key path {
+  fill: color-mix(in srgb, var(--color-surface) 55%, transparent);
+  stroke: var(--color-bg);
+  stroke-width: 2;
+  transition: fill 0.2s var(--ease-out);
+}
+
+.thc__key[data-mode='minor'] path {
+  fill: color-mix(in srgb, var(--color-surface) 32%, transparent);
+}
+
+/* Ciano forte: o tom escolhido; ciano fraco: os vizinhos; âmbar: a relativa */
+.thc__key[data-role='neighbor'] path {
+  fill: color-mix(in srgb, var(--color-primary) 17%, transparent);
+}
+
+.thc__key[data-role='relative'] path {
+  fill: color-mix(in srgb, var(--color-accent) 34%, transparent);
+}
+
+.thc__key[data-role='selected'] path {
+  fill: color-mix(in srgb, var(--color-primary) 42%, transparent);
+}
+
+@media (hover: hover) {
+  .thc__key:not([data-role='selected']):hover path {
+    fill: color-mix(in srgb, var(--color-primary) 22%, transparent);
+  }
+}
+
+.thc__key:focus-visible path {
+  stroke: var(--color-accent-light);
+  stroke-width: 3;
+}
+
+.thc__key text {
+  fill: var(--color-text);
+  font-size: 15px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.thc__key[data-mode='minor'] text {
+  font-size: 12px;
+}
+
+.thc__count {
+  fill: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.thc__center {
+  fill: var(--color-text);
+  font-family: var(--font-title);
+  font-size: 34px;
+  font-weight: 700;
+}
+
+.thc__panel {
+  display: grid;
+  gap: 0.8rem;
+  align-self: start;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--radius) + 4px);
+  background: color-mix(in srgb, var(--color-surface) 25%, transparent);
+}
+
+.thc__title {
+  font-size: clamp(1.6rem, 4vw, 2rem);
+  line-height: 1.1;
+}
+
+.thc__facts {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.thc__facts > div {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.thc__facts dt,
+.thc__field-title {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.thc__facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.thc__notes {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.thc__field {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thc__field li {
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  padding: 0.45rem 0.2rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+.thc__roman {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.thc__chord {
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.thc__panel .btn {
+  justify-self: start;
+}
+
+/* ---------- Celular e tablet ---------- */
+@media (max-width: 899px) {
+  .thq__card,
+  .thi__layout,
+  .thc {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .thq__choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 599px) {
+  /* Assuntos numa linha só, que rola para o lado (como as abas), para a pergunta caber na tela */
+  .thq__topics {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .thq__topics .fbt__chip {
+    flex: none;
+  }
+
+  .thq__choices[data-wide] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .thc__facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+
+  .thc__field {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thc__key path {
+    transition: none;
+  }
+}

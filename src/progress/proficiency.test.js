@@ -85,5 +85,6 @@ describe('medição discreta do domínio', () => {
     expect(DOMAINS.ear).toHaveLength(33)
     expect(DOMAINS.chords).toHaveLength(22)
     expect(DOMAINS.scales.length).toBeGreaterThan(60)
+    expect(DOMAINS.theory).toHaveLength(63)
   })
 })
