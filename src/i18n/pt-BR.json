@@ -844,6 +844,7 @@
     "label": "Nível {level}. {into} de {need} XP até o nível {next}.",
     "levelUp": "Nível {level}!",
     "gained": "+{xp} XP",
+    "goalMet": "Meta do dia! +{xp} XP",
     "title": "Nível {level}",
     "progress": "{into} / {need} XP",
     "remaining": "Faltam {n} XP para o nível {next}",
@@ -1195,5 +1196,39 @@
       "again": "Fazer de novo",
       "edit": "Editar o treino"
     }
+  },
+  "streak": {
+    "title": "Ofensiva",
+    "lead": "Abrir o site num dia já conta para a ofensiva e dá {xp} XP. Bater a meta do dia dá um bônus.",
+    "days": "{n} dias de ofensiva",
+    "oneDay": "1 dia de ofensiva",
+    "dayUnit": "dia seguido",
+    "daysUnit": "dias seguidos",
+    "best": "Recorde: {n} dias",
+    "bestOne": "Recorde: 1 dia",
+    "todayLabel": "Hoje",
+    "ofGoal": "{xp} de {goal} XP",
+    "week": "Esta semana",
+    "month": "Este mês",
+    "xp": "{n} XP",
+    "today": "Hoje: {xp} de {goal} XP da meta",
+    "goalDone": "Meta do dia feita!",
+    "missing": "Faltam {n} XP para a meta",
+    "goalTitle": "Meta do dia",
+    "goalLead": "Escolha quanto XP quer fazer por dia. Metas mais difíceis dão um bônus maior quando você bate.",
+    "goals": {
+      "light": "Leve",
+      "regular": "Regular",
+      "serious": "Puxada",
+      "intense": "Intensa"
+    },
+    "perDay": "{xp} XP por dia",
+    "bonus": "bônus de +{xp} XP",
+    "calendarLabel": "Dias de {month}",
+    "dayNone": "{date}: sem treino",
+    "dayXp": "{date}: {xp} XP",
+    "dayGoal": "{date}: {xp} XP, meta feita",
+    "legendPlayed": "treinou",
+    "legendGoal": "bateu a meta"
   }
 }

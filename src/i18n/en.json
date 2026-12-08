@@ -844,6 +844,7 @@
     "label": "Level {level}. {into} of {need} XP to level {next}.",
     "levelUp": "Level {level}!",
     "gained": "+{xp} XP",
+    "goalMet": "Daily goal! +{xp} XP",
     "title": "Level {level}",
     "progress": "{into} / {need} XP",
     "remaining": "{n} XP to level {next}",
@@ -1195,5 +1196,39 @@
       "again": "Do it again",
       "edit": "Edit the workout"
     }
+  },
+  "streak": {
+    "title": "Streak",
+    "lead": "Opening the site on a day already counts toward your streak and gives {xp} XP. Hitting your daily goal gives a bonus.",
+    "days": "{n}-day streak",
+    "oneDay": "1-day streak",
+    "dayUnit": "day in a row",
+    "daysUnit": "days in a row",
+    "best": "Best: {n} days",
+    "bestOne": "Best: 1 day",
+    "todayLabel": "Today",
+    "ofGoal": "{xp} of {goal} XP",
+    "week": "This week",
+    "month": "This month",
+    "xp": "{n} XP",
+    "today": "Today: {xp} of {goal} XP goal",
+    "goalDone": "Daily goal done!",
+    "missing": "{n} XP to reach your goal",
+    "goalTitle": "Daily goal",
+    "goalLead": "Choose how much XP you want to earn each day. Harder goals give a bigger bonus when you hit them.",
+    "goals": {
+      "light": "Light",
+      "regular": "Regular",
+      "serious": "Serious",
+      "intense": "Intense"
+    },
+    "perDay": "{xp} XP a day",
+    "bonus": "+{xp} XP bonus",
+    "calendarLabel": "Days in {month}",
+    "dayNone": "{date}: no practice",
+    "dayXp": "{date}: {xp} XP",
+    "dayGoal": "{date}: {xp} XP, goal hit",
+    "legendPlayed": "practiced",
+    "legendGoal": "hit the goal"
   }
 }

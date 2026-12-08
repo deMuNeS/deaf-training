@@ -4,6 +4,7 @@ import Layout from './components/Layout.jsx'
 import TuningLoader from './components/TuningLoader.jsx'
 import { I18nProvider } from './i18n/I18nContext.jsx'
 import Home from './pages/Home.jsx'
+import { dailyCheckIn } from './progress/rewards.js'
 import { startSmoothScroll } from './scroll/smoothScroll.js'
 
 // Cada ferramenta vira um arquivo separado, baixado só quando a pessoa abre a página dela
@@ -63,7 +64,15 @@ export default function App() {
     document.documentElement.classList.remove('is-loading')
     document.documentElement.classList.add('is-ready')
     preloadPages()
-    return startSmoothScroll()
+    // Ofensiva: a primeira visita do dia dá um pouco de XP. Volta para a aba: confere de novo (pode ter virado o dia)
+    dailyCheckIn()
+    const onVisible = () => document.visibilityState === 'visible' && dailyCheckIn()
+    document.addEventListener('visibilitychange', onVisible)
+    const stopScroll = startSmoothScroll()
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible)
+      stopScroll?.()
+    }
   }, [ready])
 
   return (

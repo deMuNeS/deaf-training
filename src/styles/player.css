@@ -179,3 +179,40 @@ a.xpb:hover .xpb__track {
   font-size: 0.9rem;
   font-weight: 650;
 }
+
+/* Ofensiva no cartão do início: dias seguidos com a chama e a meta do dia */
+.player__streak {
+  display: grid;
+  gap: 0.35rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.player__streak-days {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 650;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.player__streak-days svg {
+  color: var(--color-accent-light);
+}
+
+.player__streak-goal {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.player__streak-goal[data-done] {
+  color: var(--color-accent-light);
+  font-weight: 650;
+}
+
+/* Medidor da meta do dia: só âmbar (o medidor de nível é ciano e âmbar) */
+.meter--goal span {
+  background: var(--color-accent-light);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--color-accent-light) 55%, transparent);
+}

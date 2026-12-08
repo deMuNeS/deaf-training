@@ -275,15 +275,6 @@ html:not(.is-ready) .app *::after {
 
 /* ---------- Respostas ao mouse e ao foco ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  /* Letras do DEAF: apontar uma letra faz ela vibrar como corda tocada
-     (letter-in continua na lista para não recomeçar a entrada) */
-  html.is-ready .hero__title span:hover {
-    animation:
-      letter-in 1.1s var(--ease-out) both,
-      letter-pluck 0.7s ease-out;
-    animation-delay: calc(var(--i) * 110ms + 150ms), 0s;
-  }
-
   /* Seta do botão do hero aponta para baixo, chamando para o radar */
   .hero__cta svg {
     transition: translate 0.25s var(--ease-out);
@@ -321,26 +312,6 @@ html:not(.is-ready) .app *::after {
   }
 }
 
-@keyframes letter-pluck {
-  0% {
-    transform: none;
-  }
-  15% {
-    transform: skewX(-9deg) scaleY(1.04);
-  }
-  32% {
-    transform: skewX(7deg);
-  }
-  50% {
-    transform: skewX(-4deg);
-  }
-  68% {
-    transform: skewX(2deg);
-  }
-  84% {
-    transform: skewX(-1deg);
-  }
-}
 @keyframes metro-swing {
   /* o pêndulo está desenhado inclinado 22,5° para a direita: -45° o leva ao mesmo ângulo do outro lado */
   to {

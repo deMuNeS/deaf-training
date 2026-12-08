@@ -61,6 +61,13 @@ const PATHS = {
       <path d="M17.5 6v12" strokeWidth="2.2" />
     </>
   ),
+  // Ofensiva (dias seguidos): uma chama
+  flame: (
+    <>
+      <path d="M12 21.2c3.7 0 6.2-2.5 6.2-5.9 0-3.4-2.3-5.4-3.6-8-.5 1.7-1.4 2.8-2.5 3.3.3-3-1-5.8-3.5-7.8.3 3.6-2.8 6.1-2.8 10.5 0 4.6 2.5 7.9 6.2 7.9Z" />
+      <path d="M12 21.2c-1.6 0-2.6-1.2-2.6-2.8 0-1.8 1.5-2.7 2-4.3 1.4 1 3.2 2.3 3.2 4.3 0 1.6-1 2.8-2.6 2.8Z" />
+    </>
+  ),
   // Meu treino: uma lista de blocos (como o setlist de um show)
   workout: (
     <>

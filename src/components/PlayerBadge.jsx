@@ -17,12 +17,17 @@ export default function PlayerBadge() {
 
   useEffect(() => {
     const onXp = (e) => {
-      const { gained, xp: total, levelUp } = e.detail
+      const { gained, xp: total, levelUp, goalBonus } = e.detail
       setXp(total)
       const level = levelOf(total).level
-      setPop({ id: performance.now(), up: levelUp, text: levelUp ? t('player.levelUp', { level }) : t('player.gained', { xp: gained }) })
+      // Subir de nível e bater a meta do dia são anunciados (e ficam mais tempo); o resto só aparece
+      let text = t('player.gained', { xp: gained })
+      if (levelUp) text = t('player.levelUp', { level })
+      else if (goalBonus) text = t('player.goalMet', { xp: gained })
+      const big = levelUp || Boolean(goalBonus)
+      setPop({ id: performance.now(), up: big, text })
       clearTimeout(timer.current)
-      timer.current = setTimeout(() => setPop(null), levelUp ? 2400 : 1200)
+      timer.current = setTimeout(() => setPop(null), big ? 2400 : 1200)
     }
     window.addEventListener(XP_EVENT, onXp)
     return () => {

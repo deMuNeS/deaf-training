@@ -11,11 +11,12 @@ import { STORAGE_KEYS, XP } from '../config.js'
 //   name, title,                    ← nome e título escolhido (perfil, ainda sem tela)
 //   xp, days: { "2026-12-07": XP },  ← XP total e de cada dia (sequência de dias, ranking semanal)
 //   stats: { fretboard: { answers, correct, ms } … },
-//   achievements: { id: quando ganhou }, titles: [títulos liberados] }   ← conquistas (ainda sem lista)
+//   achievements: { id: quando ganhou }, titles: [títulos liberados],   ← conquistas (ainda sem lista)
+//   goal, lastCheckIn, goalDays: { "2026-12-07": id da meta } }       ← meta do dia e ofensiva (src/progress/streak.js)
 
 export const XP_EVENT = 'deaf:xp' // avisa a tela (cabeçalho) quando a pessoa ganha XP
 
-const EMPTY = { v: 2, id: null, createdAt: null, name: null, title: null, xp: 0, days: {}, stats: {}, achievements: {}, titles: [] }
+const EMPTY = { v: 2, id: null, createdAt: null, name: null, title: null, xp: 0, days: {}, stats: {}, achievements: {}, titles: [], goal: null, lastCheckIn: null, goalDays: {} }
 
 // XP para ir do nível "level" ao próximo
 export const xpToNext = (level) => Math.round((XP.levelBase * level ** XP.levelGrowth) / 10) * 10
@@ -93,7 +94,7 @@ export function readPlayer() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.player))
     if (saved && Number.isFinite(saved.xp)) {
-      return { ...EMPTY, ...saved, v: 2, days: { ...saved.days }, stats: { ...saved.stats }, achievements: { ...saved.achievements } }
+      return { ...EMPTY, ...saved, v: 2, days: { ...saved.days }, stats: { ...saved.stats }, achievements: { ...saved.achievements }, goalDays: { ...saved.goalDays } }
     }
   } catch {
     // dado corrompido ou localStorage bloqueado: começa do zero
@@ -111,10 +112,11 @@ export function savePlayer(player) {
   return out
 }
 
-// Avisa a tela que o XP mudou. source: de onde veio ('practice' ou, no futuro, 'achievement')
-export function announceXp(before, after, source = 'practice') {
+// Avisa a tela que o XP mudou. source: de onde veio ('practice', 'workout', 'checkin', 'goal'…);
+// extra: detalhes a mais (ex.: { goalBonus } quando bateu a meta do dia)
+export function announceXp(before, after, source = 'practice', extra = {}) {
   const gained = after.xp - before.xp
   if (gained <= 0) return
   const levelUp = levelOf(after.xp).level > levelOf(before.xp).level
-  window.dispatchEvent(new CustomEvent(XP_EVENT, { detail: { gained, xp: after.xp, levelUp, source } }))
+  window.dispatchEvent(new CustomEvent(XP_EVENT, { detail: { gained, xp: after.xp, levelUp, source, ...extra } }))
 }

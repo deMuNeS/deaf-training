@@ -1,10 +1,14 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { SKILLS } from '../config.js'
+import Icon from '../components/Icon.jsx'
+import { SKILLS, XP } from '../config.js'
+import usePlayer from '../hooks/usePlayer.js'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import { midiAt, pcOf, STANDARD_GUITAR } from '../music/fretboard.js'
 import { keyName } from '../music/theory.js'
 import { readPlayer } from '../progress/player.js'
+import { chooseGoal } from '../progress/rewards.js'
+import { monthCalendar, streakSummary } from '../progress/streak.js'
 import { readProficiency, skillRecord } from '../progress/proficiency.js'
 import { MEASURED_SKILLS, noteMastery, overview, recentChanges, skillSummary, splitDuration } from '../progress/stats.js'
 import { chordSymbol, pretty } from '../tools/Chords/chordLabels.js'
@@ -33,7 +37,12 @@ function readStats() {
 export default function Stats() {
   const { t, language } = useI18n()
   const [data] = useState(readStats)
-  const { summary, skills, notes, changes } = data
+  const { skills, notes, changes } = data
+  // Nível, XP e ofensiva vêm do perfil ao vivo (a visita do dia e a troca de meta mudam enquanto a página está aberta)
+  const [player, refreshPlayer] = usePlayer()
+  const summary = overview(player, data.now)
+  const streak = streakSummary(player, data.now)
+  const calendar = monthCalendar(player, data.now)
 
   const number = new Intl.NumberFormat(language)
   const percent = new Intl.NumberFormat(language, { style: 'percent', maximumFractionDigits: 0 })
@@ -99,11 +108,26 @@ export default function Stats() {
     ['time', duration(summary.ms)],
     ['answers', number.format(summary.answers)],
     ['accuracy', pct(summary.accuracy)],
-    ['streak', number.format(summary.streak)],
     ['days', number.format(summary.daysPracticed)],
-    ['xpToday', number.format(summary.xpToday)],
-    ['xpWeek', number.format(summary.xpWeek)],
   ]
+
+  // Calendário do mês: nome do mês, iniciais dos dias (1º/11/2026 é domingo) e a descrição de cada dia
+  // Mês por extenso com só a primeira letra maiúscula (dezembro de 2026 → Dezembro de 2026)
+  const monthText = new Intl.DateTimeFormat(language, { month: 'long', year: 'numeric' }).format(new Date(calendar.year, calendar.month, 1))
+  const monthName = monthText.charAt(0).toUpperCase() + monthText.slice(1)
+  const weekday = new Intl.DateTimeFormat(language, { weekday: 'narrow' })
+  const weekdays = Array.from({ length: 7 }, (_, i) => weekday.format(new Date(2026, 10, 1 + i)))
+  const dateLabel = new Intl.DateTimeFormat(language, { day: 'numeric', month: 'long' })
+  function dayLabel(cell) {
+    const date = dateLabel.format(new Date(calendar.year, calendar.month, cell.day))
+    if (cell.future) return date
+    if (!cell.xp) return t('streak.dayNone', { date })
+    return t(cell.goal ? 'streak.dayGoal' : 'streak.dayXp', { date, xp: number.format(cell.xp) })
+  }
+  const pickGoal = (id) => {
+    chooseGoal(id)
+    refreshPlayer()
+  }
 
   return (
     <section className="container stats">
@@ -137,6 +161,92 @@ export default function Stats() {
           </div>
         ))}
       </dl>
+
+      {/* Ofensiva: dias seguidos, XP de hoje (com a meta), da semana e do mês, a meta e o calendário */}
+      <section className="stats__block" aria-labelledby="stats-streak">
+        <h2 id="stats-streak" className="stats__title">
+          {t('streak.title')}
+        </h2>
+        <p className="stats__lead">{t('streak.lead', { xp: XP.checkIn })}</p>
+
+        <div className="streak">
+          <div className="streak__count">
+            <Icon name="flame" size={34} />
+            <p>
+              <span className="streak__number">{number.format(streak.streak)}</span>
+              <span className="streak__unit">{t(streak.streak === 1 ? 'streak.dayUnit' : 'streak.daysUnit')}</span>
+            </p>
+            <p className="streak__best">
+              {streak.best === 1 ? t('streak.bestOne') : t('streak.best', { n: number.format(streak.best) })}
+            </p>
+          </div>
+
+          <dl className="streak__periods">
+            <div className="streak__period streak__period--today">
+              <dt>{t('streak.todayLabel')}</dt>
+              <dd>{t('streak.ofGoal', { xp: number.format(streak.xpToday), goal: number.format(streak.goal.xp) })}</dd>
+              <div className="meter meter--goal" aria-hidden="true">
+                <span style={{ '--done': Math.min(1, streak.xpToday / streak.goal.xp) }} />
+              </div>
+              <p className="streak__left" data-done={streak.goalDone || undefined}>
+                {streak.goalDone
+                  ? t('streak.goalDone')
+                  : t('streak.missing', { n: number.format(Math.max(0, streak.goal.xp - streak.xpToday)) })}
+              </p>
+            </div>
+            <div className="streak__period">
+              <dt>{t('streak.week')}</dt>
+              <dd>{t('streak.xp', { n: number.format(streak.xpWeek) })}</dd>
+            </div>
+            <div className="streak__period">
+              <dt>{t('streak.month')}</dt>
+              <dd>{t('streak.xp', { n: number.format(streak.xpMonth) })}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div className="streak__goals">
+          <h3 className="streak__subtitle" id="streak-goal">
+            {t('streak.goalTitle')}
+          </h3>
+          <p className="stats__lead">{t('streak.goalLead')}</p>
+          <div className="streak__goal-list" role="group" aria-labelledby="streak-goal">
+            {XP.goals.map((g) => (
+              <button key={g.id} type="button" className="streak__goal" aria-pressed={g.id === streak.goal.id} onClick={() => pickGoal(g.id)}>
+                <span className="streak__goal-name">{t(`streak.goals.${g.id}`)}</span>
+                <span className="streak__goal-xp">{t('streak.perDay', { xp: number.format(g.xp) })}</span>
+                <span className="streak__goal-bonus">{t('streak.bonus', { xp: number.format(g.bonus) })}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="streak__cal">
+          <h3 className="streak__subtitle streak__month">{monthName}</h3>
+          <div className="streak__grid streak__weekdays" aria-hidden="true">
+            {weekdays.map((d, i) => (
+              <span key={i}>{d}</span>
+            ))}
+          </div>
+          <ol className="streak__grid streak__days" aria-label={t('streak.calendarLabel', { month: monthName })} style={{ '--first': calendar.firstWeekday + 1 }}>
+            {calendar.cells.map((cell) => (
+              <li
+                key={cell.key}
+                aria-label={dayLabel(cell)}
+                title={dayLabel(cell)}
+                data-state={cell.future ? 'future' : cell.goal ? 'goal' : cell.xp ? 'played' : 'empty'}
+                data-today={cell.today || undefined}
+              >
+                <span aria-hidden="true">{cell.day}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="streak__legend" aria-hidden="true">
+            <span data-state="played">{t('streak.legendPlayed')}</span>
+            <span data-state="goal">{t('streak.legendGoal')}</span>
+          </p>
+        </div>
+      </section>
 
       <section className="stats__block" aria-labelledby="stats-skills">
         <h2 id="stats-skills" className="stats__title">

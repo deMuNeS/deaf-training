@@ -4,10 +4,12 @@ import HeroBackdrop from '../components/HeroBackdrop.jsx'
 import Icon from '../components/Icon.jsx'
 import SkillRadar from '../components/SkillRadar.jsx'
 import { GAME_NAME, SKILLS, WORKOUT } from '../config.js'
+import usePlayer from '../hooks/usePlayer.js'
 import useReveal from '../hooks/useReveal.js'
 import { useI18n } from '../i18n/I18nContext.jsx'
-import { levelOf, readPlayer } from '../progress/player.js'
+import { levelOf } from '../progress/player.js'
 import { readSkillLevels } from '../progress/skillLevels.js'
+import { streakSummary } from '../progress/streak.js'
 import { activityOf, readWorkouts, routineBlocks, routineById, workoutMinutes } from '../progress/workout.js'
 import { scrollToElement } from '../scroll/smoothScroll.js'
 
@@ -16,8 +18,11 @@ export default function Home() {
   const skillsRef = useRef(null)
   const planRef = useRef(null)
   const [levels] = useState(readSkillLevels)
-  const [xp] = useState(() => readPlayer().xp)
+  const [profile] = usePlayer() // atualiza sozinho (ex.: o XP da primeira visita do dia)
+  const { xp } = profile
   const player = levelOf(xp)
+  const streak = streakSummary(profile, Date.now())
+  const goalPart = Math.min(1, streak.xpToday / streak.goal.xp)
   const format = new Intl.NumberFormat(language)
   const isEmpty = SKILLS.every((skill) => levels[skill.id] === 0)
   useReveal(skillsRef)
@@ -90,6 +95,21 @@ export default function Home() {
               <div className="player__row">
                 <span>{t('player.progress', { into: format.format(player.into), need: format.format(player.need) })}</span>
                 <span>{t('player.remaining', { n: format.format(player.need - player.into), next: player.level + 1 })}</span>
+              </div>
+              {/* Ofensiva: dias seguidos e a meta do dia */}
+              <div className="player__streak">
+                <p className="player__streak-days">
+                  <Icon name="flame" size={18} />
+                  {streak.streak === 1 ? t('streak.oneDay') : t('streak.days', { n: format.format(streak.streak) })}
+                </p>
+                <p className="player__streak-goal" data-done={streak.goalDone || undefined}>
+                  {streak.goalDone
+                    ? t('streak.goalDone')
+                    : t('streak.today', { xp: format.format(streak.xpToday), goal: format.format(streak.goal.xp) })}
+                </p>
+                <div className="meter meter--goal" aria-hidden="true">
+                  <span style={{ '--done': goalPart }} />
+                </div>
               </div>
               <Link className="player__link" to="/stats">
                 {t('stats.open')}

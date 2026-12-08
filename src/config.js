@@ -70,6 +70,16 @@ export const XP = {
   workoutBlock: 10, // um bloco do treino montado feito até a meta
   workoutMinute: 10, // cada minuto de um bloco por tempo (técnica, escalas, progressões), com ou sem microfone
   workoutDone: 50, // o treino montado inteiro, sem pular nenhum bloco
+  // Ofensiva (dias seguidos): abrir o site no dia já conta e dá um pouco de XP.
+  // Meta do dia (a pessoa escolhe): bater a meta dá um bônus, maior nas metas mais difíceis (uma vez por dia)
+  checkIn: 5,
+  goals: [
+    { id: 'light', xp: 30, bonus: 5 },
+    { id: 'regular', xp: 100, bonus: 20 },
+    { id: 'serious', xp: 200, bonus: 50 },
+    { id: 'intense', xp: 400, bonus: 120 },
+  ],
+  defaultGoal: 'regular',
   levelBase: 100, // XP para ir do nível 1 ao 2; cada nível pede um pouco mais (levelBase × nível^levelGrowth)
   levelGrowth: 1.3,
   days: 400, // quantos dias de XP guardar (para sequência de dias e ranking no futuro)
