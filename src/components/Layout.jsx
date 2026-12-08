@@ -60,6 +60,8 @@ export default function Layout() {
       </button>
       <Header state={headerState} />
       <main id="main" className="main" tabIndex={-1} ref={mainRef}>
+        {/* Troca de página: uma linha de luz corre sob o cabeçalho, como uma corda tocada (ver motion.css) */}
+        {!isHome && <div key={`sweep-${pathname}`} className="page-sweep" aria-hidden="true" />}
         {/* Troca de página animada (ver motion.css). O roteador já navega dentro de startTransition,
             e o React usa a View Transitions API do navegador; sem suporte, a troca é instantânea */}
         <ViewTransition key={pathname} default="none" enter="page-enter" exit="page-exit">

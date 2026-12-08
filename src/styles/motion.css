@@ -48,6 +48,47 @@ html:not(.is-ready) .app *::after {
   animation-delay: calc(0.25s + var(--i) * 90ms);
 }
 
+/* Telas das ferramentas: as partes da página entram uma depois da outra (título, opções, braço…),
+   em vez de tudo de uma vez. Vale para toda página de ferramenta (section.container dentro do main) */
+.app--tool .main > .container > :not(.placeholder) {
+  animation: page-part 0.55s var(--ease-out) both;
+}
+
+.app--tool .main > .container > :nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.app--tool .main > .container > :nth-child(3) {
+  animation-delay: 120ms;
+}
+
+.app--tool .main > .container > :nth-child(4) {
+  animation-delay: 180ms;
+}
+
+.app--tool .main > .container > :nth-child(5) {
+  animation-delay: 240ms;
+}
+
+.app--tool .main > .container > :nth-child(n + 6) {
+  animation-delay: 300ms;
+}
+
+/* Linha de luz que corre da esquerda para a direita logo abaixo do cabeçalho */
+.page-sweep {
+  position: fixed;
+  top: var(--header-h);
+  left: 0;
+  z-index: 40;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--color-primary) 45%, var(--color-accent-light) 55%, transparent);
+  box-shadow: 0 0 10px var(--color-primary);
+  opacity: 0;
+  pointer-events: none;
+  animation: page-sweep 0.8s var(--ease-out) both;
+}
+
 /* Telas das ferramentas: o cartão sobe ao abrir */
 .placeholder {
   animation: reveal-up 0.8s var(--ease-out) 0.1s both;
@@ -59,6 +100,27 @@ html:not(.is-ready) .app *::after {
   from {
     opacity: 0;
     translate: 0 26px;
+  }
+}
+
+@keyframes page-part {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+
+@keyframes page-sweep {
+  from {
+    opacity: 1;
+    transform: translateX(-100%);
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(100%);
   }
 }
 
@@ -96,16 +158,14 @@ html:not(.is-ready) .app *::after {
 }
 
 /* ---------- Troca de página ----------
-   A página antiga apaga rápido; a nova entra varrida da esquerda para a direita, com a borda
-   suave, como luz passando pelas cordas. Só com movimento liberado. */
+   A página antiga apaga rápido (View Transitions); a nova entra por partes (page-part, acima),
+   com a linha de luz sob o cabeçalho. Só com movimento liberado. */
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(.page-exit) {
-    animation: page-out 0.16s var(--ease-out) both;
+    animation: page-out 0.2s var(--ease-out) both;
   }
   ::view-transition-new(.page-enter) {
-    mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
-    mask-size: 250% 100%;
-    animation: page-in 0.5s var(--ease-out) 0.06s both;
+    animation: none;
   }
 }
 /* Com movimento reduzido, nem o esmaecer padrão do navegador: a troca é imediata */
@@ -121,16 +181,6 @@ html:not(.is-ready) .app *::after {
     opacity: 0;
     transform: translateY(-6px);
     filter: blur(2px);
-  }
-}
-@keyframes page-in {
-  from {
-    opacity: 0.2;
-    transform: translateY(10px);
-    mask-position: 100% 0;
-  }
-  to {
-    mask-position: 0 0;
   }
 }
 

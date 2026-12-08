@@ -8,13 +8,44 @@ import { startSmoothScroll } from './scroll/smoothScroll.js'
 
 // Cada ferramenta vira um arquivo separado, baixado só quando a pessoa abre a página dela
 // (a página inicial abre mais rápido). A espera fica por conta do <Suspense> em Layout.jsx.
-const Chords = lazy(() => import('./tools/Chords/Chords.jsx'))
-const EarTraining = lazy(() => import('./tools/EarTraining/EarTraining.jsx'))
-const Fretboard = lazy(() => import('./tools/Fretboard/Fretboard.jsx'))
-const Metronome = lazy(() => import('./tools/Metronome/Metronome.jsx'))
-const Scales = lazy(() => import('./tools/Scales/Scales.jsx'))
-const Theory = lazy(() => import('./tools/Theory/Theory.jsx'))
-const Tuner = lazy(() => import('./tools/Tuner/Tuner.jsx'))
+const PAGES = {
+  chords: () => import('./tools/Chords/Chords.jsx'),
+  ear: () => import('./tools/EarTraining/EarTraining.jsx'),
+  fretboard: () => import('./tools/Fretboard/Fretboard.jsx'),
+  metronome: () => import('./tools/Metronome/Metronome.jsx'),
+  scales: () => import('./tools/Scales/Scales.jsx'),
+  theory: () => import('./tools/Theory/Theory.jsx'),
+  tuner: () => import('./tools/Tuner/Tuner.jsx'),
+}
+
+// Página baixada sob demanda. Se o arquivo já chegou (ver preloadPages), ela aparece na hora,
+// sem passar pelo <Suspense> (que deixaria a tela vazia por um instante)
+function page(load) {
+  let Ready = null
+  const loadOnce = () => load().then((module) => ((Ready = module.default), module))
+  const Lazy = lazy(loadOnce)
+  function Page(props) {
+    const [Component] = useState(() => Ready ?? Lazy) // decidido ao abrir a página: não troca no meio
+    return <Component {...props} />
+  }
+  Page.preload = loadOnce
+  return Page
+}
+
+const Chords = page(PAGES.chords)
+const EarTraining = page(PAGES.ear)
+const Fretboard = page(PAGES.fretboard)
+const Metronome = page(PAGES.metronome)
+const Scales = page(PAGES.scales)
+const Theory = page(PAGES.theory)
+const Tuner = page(PAGES.tuner)
+
+// Depois que o site abre, baixa as outras páginas sem pressa (quando o navegador está à toa).
+// Assim, ao trocar de página, ela já está pronta: nada de tela vazia esperando o arquivo chegar
+function preloadPages() {
+  const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 1500))
+  idle(() => [Chords, EarTraining, Fretboard, Metronome, Scales, Theory, Tuner].forEach((p) => p.preload().catch(() => {})))
+}
 
 // HashRouter (URLs com #) funciona em qualquer hospedagem estática, sem configurar redirecionamento.
 // Se a hospedagem escolhida suportar, dá para trocar por BrowserRouter depois.
@@ -27,6 +58,7 @@ export default function App() {
     if (!ready) return
     document.documentElement.classList.remove('is-loading')
     document.documentElement.classList.add('is-ready')
+    preloadPages()
     return startSmoothScroll()
   }, [ready])
 
