@@ -74,7 +74,7 @@ export const ROOT_NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A',
 const OTHER_NAME = { 'C#': 'Db', Eb: 'D#', 'F#': 'Gb', Ab: 'G#', Bb: 'A#' }
 
 // Cada grau usa a letra certa: em Fá maior o 4º grau é Bb (letra B), nunca A#
-function spellFrom(rootName, scaleId) {
+export function spellFrom(rootName, scaleId) {
   const letter = LETTERS.indexOf(rootName[0])
   const flats = rootName.includes('b')
   const rootPc = noteToMidi(`${rootName}4`) % 12
