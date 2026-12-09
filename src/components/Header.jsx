@@ -12,7 +12,7 @@ const activeClass = (base) => ({ isActive }) => (isActive ? `${base} is-active` 
 // - "scrolled": desceu até o radar, marca (início), metrônomo, afinador e idioma
 // - "page": telas das ferramentas, tudo
 // Metrônomo e afinador aparecem sempre. Itens escondidos ficam "inert": somem para o mouse, o teclado e o leitor de tela.
-export default function Header({ state }) {
+export default function Header({ state, onHelp }) {
   const { t } = useI18n()
   const showBrand = state !== 'hero'
   const showSkills = state !== 'scrolled'
@@ -64,6 +64,10 @@ export default function Header({ state }) {
               </NavLink>
             ))}
           </nav>
+          {/* Mostra de novo os balões que explicam a página aberta */}
+          <button type="button" className="help-btn" onClick={onHelp} aria-label={t('tour.help')} title={t('tour.help')}>
+            <Icon name="help" size={22} />
+          </button>
           <PlayerBadge />
           <LanguageSwitch />
         </div>

@@ -1284,22 +1284,179 @@
     "next": "Próximo",
     "skip": "Pular",
     "done": "Pronto",
+    "help": "Como usar esta página",
     "steps": {
-      "skills": {
-        "title": "Suas habilidades",
-        "text": "Cada ponta é uma habilidade: braço, técnica, ouvido, acordes e teoria. Clique numa para treinar. O desenho enche conforme você acerta."
+      "home": {
+        "skills": {
+          "title": "Suas habilidades",
+          "text": "Clique numa ponta para treinar."
+        },
+        "nav": {
+          "title": "Abas",
+          "text": "Uma para cada habilidade."
+        },
+        "player": {
+          "title": "Nível e ofensiva",
+          "text": "Acertos dão XP. Volte todo dia."
+        },
+        "plan": {
+          "title": "Monte seu treino",
+          "text": "Várias habilidades num treino só."
+        },
+        "tools": {
+          "title": "Afinador e metrônomo",
+          "text": "Sempre aqui em cima."
+        },
+        "help": {
+          "title": "Ajuda",
+          "text": "Explica a página em que você está."
+        }
       },
-      "player": {
-        "title": "Nível e ofensiva",
-        "text": "Cada acerto dá XP e sobe seu nível. Volte todo dia para manter a ofensiva e bater sua meta do dia."
+      "fretboard": {
+        "sections": {
+          "title": "Mapa ou treino",
+          "text": "Veja as notas, depois teste."
+        },
+        "board": {
+          "title": "O braço",
+          "text": "Cada bolinha é uma nota."
+        },
+        "controls": {
+          "title": "Filtros",
+          "text": "Escolha notas, cordas e casas."
+        },
+        "tips": {
+          "title": "Dicas",
+          "text": "Truques para decorar mais rápido."
+        }
       },
-      "plan": {
-        "title": "Monte seu treino",
-        "text": "Junte várias habilidades num treino só, ou comece por uma rotina pronta."
+      "technique": {
+        "sections": {
+          "title": "Exercícios ou rotina",
+          "text": "Um exercício, ou vários em sequência."
+        },
+        "controls": {
+          "title": "Escolha o exercício",
+          "text": "Tipo, ordem dos dedos e casa."
+        },
+        "board": {
+          "title": "Onde tocar",
+          "text": "O número é o dedo."
+        },
+        "train": {
+          "title": "Treinar",
+          "text": "Toque junto com o clique."
+        }
       },
-      "tools": {
-        "title": "Afinador e metrônomo",
-        "text": "Ficam sempre aqui em cima, em qualquer página. Afine antes de começar."
+      "ear": {
+        "exercises": {
+          "title": "Exercícios",
+          "text": "Notas, intervalos, acordes, melodias."
+        },
+        "play": {
+          "title": "Ouça",
+          "text": "Aperte e escute."
+        },
+        "answers": {
+          "title": "Responda",
+          "text": "Clique no que você ouviu."
+        },
+        "level": {
+          "title": "Novas notas",
+          "text": "Entram conforme você acerta."
+        }
+      },
+      "chords": {
+        "sections": {
+          "title": "Aprender, tocar, treinar",
+          "text": "Três jeitos de estudar acordes."
+        },
+        "level": {
+          "title": "Nível",
+          "text": "Mais acordes no avançado."
+        },
+        "pick": {
+          "title": "Escolha um acorde",
+          "text": "Clique para ver no braço."
+        },
+        "board": {
+          "title": "Como montar",
+          "text": "O número é o dedo."
+        }
+      },
+      "theory": {
+        "sections": {
+          "title": "Assuntos",
+          "text": "Teste rápido ou estudo por tema."
+        },
+        "topics": {
+          "title": "Temas do teste",
+          "text": "Ligue só o que quer treinar."
+        },
+        "card": {
+          "title": "Pergunta",
+          "text": "Escolha a resposta certa."
+        }
+      },
+      "workout": {
+        "list": {
+          "title": "Seu treino",
+          "text": "Blocos em ordem. Mude a meta."
+        },
+        "add": {
+          "title": "Adicionar",
+          "text": "Mais um bloco de qualquer habilidade."
+        },
+        "routines": {
+          "title": "Prontos",
+          "text": "Rotinas e treinos salvos."
+        }
+      },
+      "stats": {
+        "level": {
+          "title": "Nível",
+          "text": "XP total e quanto falta."
+        },
+        "kpis": {
+          "title": "Números",
+          "text": "Tempo, respostas e acertos."
+        },
+        "streak": {
+          "title": "Ofensiva",
+          "text": "Dias seguidos com treino."
+        },
+        "goals": {
+          "title": "Meta do dia",
+          "text": "Escolha quanto quer treinar."
+        }
+      },
+      "metronome": {
+        "bpm": {
+          "title": "Andamento",
+          "text": "Batidas por minuto. Clique para digitar."
+        },
+        "play": {
+          "title": "Tocar",
+          "text": "Espaço também toca e para."
+        },
+        "options": {
+          "title": "Compasso e som",
+          "text": "Tempos, Tap e volume."
+        }
+      },
+      "tuner": {
+        "controls": {
+          "title": "Instrumento",
+          "text": "Escolha o instrumento e a afinação."
+        },
+        "mic": {
+          "title": "Microfone",
+          "text": "Toque uma corda. O som não sai do aparelho."
+        },
+        "strings": {
+          "title": "Cordas",
+          "text": "Clique para ouvir a nota certa."
+        }
       }
     }
   }

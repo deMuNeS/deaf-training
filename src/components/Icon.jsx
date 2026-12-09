@@ -89,6 +89,14 @@ const PATHS = {
       <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
     </>
   ),
+  // Ponto de interrogação num círculo: ajuda (apresentação da página)
+  help: (
+    <>
+      <circle cx="12" cy="12" r="8.75" />
+      <path d="M9.7 9.6a2.4 2.4 0 0 1 4.7.6c0 1.6-2.4 2-2.4 3.6" />
+      <path d="M12 17h.01" strokeWidth="2.4" />
+    </>
+  ),
   // Faísca de 4 pontas: XP
   star: <path d="M12 3.5c.6 4.4 2.6 6.9 7.5 8.5-4.9 1.6-6.9 4.1-7.5 8.5-.6-4.4-2.6-6.9-7.5-8.5 4.9-1.6 6.9-4.1 7.5-8.5z" />,
 }

@@ -1,10 +1,9 @@
-import { useCallback, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { useRef, useState } from 'react'
+import { Link, useOutletContext } from 'react-router'
 import HeroBackdrop from '../components/HeroBackdrop.jsx'
 import Icon from '../components/Icon.jsx'
 import SkillRadar from '../components/SkillRadar.jsx'
-import Tour from '../components/Tour.jsx'
-import { GAME_NAME, SKILLS, TOUR, WORKOUT } from '../config.js'
+import { GAME_NAME, SKILLS, WORKOUT } from '../config.js'
 import usePlayer from '../hooks/usePlayer.js'
 import useReveal from '../hooks/useReveal.js'
 import { useI18n } from '../i18n/I18nContext.jsx'
@@ -37,13 +36,8 @@ export default function Home() {
     return t(unit === 'rounds' && b.amount === 1 ? 'workout.units.round' : `workout.units.${unit}`, { n: b.amount })
   }
 
-  // "Comece por aqui": abre a apresentação em balões; ao fechar, o foco volta para o botão
-  const [touring, setTouring] = useState(false)
-  const ctaRef = useRef(null)
-  const endTour = useCallback(() => {
-    setTouring(false)
-    ctaRef.current?.focus({ preventScroll: true })
-  }, [])
+  // "Comece por aqui": abre a apresentação em balões desta página (fica em Layout.jsx)
+  const { openTour } = useOutletContext()
 
   return (
     <>
@@ -60,7 +54,7 @@ export default function Home() {
           </h1>
           <span className="hero__rule" aria-hidden="true" />
           <p className="hero__subtitle">{t('hero.subtitle')}</p>
-          <button type="button" ref={ctaRef} className="btn btn--primary hero__cta" onClick={() => setTouring(true)}>
+          <button type="button" className="btn btn--primary hero__cta" onClick={openTour}>
             {t('hero.cta')}
             <Icon name="down" size={20} />
           </button>
@@ -161,7 +155,6 @@ export default function Home() {
           </ul>
         </div>
       </section>
-      {touring && <Tour steps={TOUR} onClose={endTour} />}
     </>
   )
 }

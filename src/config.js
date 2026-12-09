@@ -41,6 +41,7 @@ export const STORAGE_KEYS = {
   proficiency: 'deaf-treino.proficiency', // medição discreta do domínio de cada item (o que o radar mostra)
   player: 'deaf-treino.player', // perfil do jogador: XP, nível, estatísticas e conquistas
   workouts: 'deaf-treino.workouts', // treino montado (rascunho) e os treinos salvos pela pessoa
+  tours: 'deaf-treino.tours', // páginas cuja apresentação em balões já abriu sozinha uma vez
 }
 
 // Medição discreta do domínio (o que o radar mostra): algumas perguntas do treino medem, sem aviso.
@@ -267,14 +268,71 @@ export const TECHNIQUE_TOOL = {
 // - unit: answers (perguntas), rounds (rodadas) ou minutes; amount: quantidade sugerida
 // - seconds: quanto cada pergunta ou rodada leva, em média (só para estimar a duração do treino)
 // No menu principal (depois das habilidades) e na barra de abas do celular.
-// Apresentação do site ("Comece por aqui" no hero): os balões, na ordem, e o que cada um aponta
-// (scroll: false = já está sempre na tela, no cabeçalho)
-export const TOUR = [
-  { id: 'skills', target: '.skills__chart' },
-  { id: 'player', target: '.player' },
-  { id: 'plan', target: '.plan__intro' },
-  { id: 'tools', target: '.utility-nav', scroll: false },
-]
+// Apresentação em balões de cada página (src/components/Tour.jsx). Abre sozinha na primeira visita
+// de cada página (menos a inicial, que tem o botão Comece por aqui), e o botão ? do cabeçalho mostra de novo.
+// Cada passo aponta para um elemento (target); passos cujo elemento não está na tela são pulados.
+// Os textos ficam em tour.steps.<id> (id com ponto = grupo.passo).
+export const PAGE_TOURS = {
+  '/': [
+    // o menu de texto some quando a página desce: este passo vem primeiro, ainda no topo
+    { id: 'home.nav', target: '.header__nav', scroll: false },
+    { id: 'home.skills', target: '.skills__chart' },
+    { id: 'home.player', target: '.player' },
+    { id: 'home.plan', target: '.plan__intro' },
+    { id: 'home.tools', target: '.utility-nav', scroll: false },
+    { id: 'home.help', target: '.help-btn', scroll: false },
+  ],
+  '/fretboard': [
+    { id: 'fretboard.sections', target: '.fbt .chd__sections' },
+    { id: 'fretboard.board', target: '.fbm .fbt__board' },
+    { id: 'fretboard.controls', target: '.fbm__controls' },
+    { id: 'fretboard.tips', target: '.fbm__tips-title' },
+  ],
+  '/technique': [
+    { id: 'technique.sections', target: '.tec .chd__sections' },
+    { id: 'technique.controls', target: '.tec .scl__controls' },
+    { id: 'technique.board', target: '.tec .scl__board' },
+    { id: 'technique.train', target: '.tec .scl__train' },
+  ],
+  '/ear': [
+    { id: 'ear.exercises', target: '.ear__exercises' },
+    { id: 'ear.play', target: '.ear__stage' },
+    { id: 'ear.answers', target: '.ear__answers' },
+    { id: 'ear.level', target: '.ear__level' },
+  ],
+  '/chords': [
+    { id: 'chords.sections', target: '.chd .chd__sections' },
+    { id: 'chords.level', target: '.chd__level' },
+    { id: 'chords.pick', target: '.chs__chords' },
+    { id: 'chords.board', target: '.chd__board' },
+  ],
+  '/theory': [
+    { id: 'theory.sections', target: '.thy .chd__sections' },
+    { id: 'theory.topics', target: '.thq__topics' },
+    { id: 'theory.card', target: '.thq__card' },
+  ],
+  '/workout': [
+    { id: 'workout.list', target: '.wkt-list' },
+    { id: 'workout.add', target: '.wkt-add' },
+    { id: 'workout.routines', target: '.wkt-side' },
+  ],
+  '/stats': [
+    { id: 'stats.level', target: '.stats__level' },
+    { id: 'stats.kpis', target: '.stats__kpis' },
+    { id: 'stats.streak', target: '.streak' },
+    { id: 'stats.goals', target: '.streak__goals' },
+  ],
+  '/metronome': [
+    { id: 'metronome.bpm', target: '.metro__stage' },
+    { id: 'metronome.play', target: '.metro__transport' },
+    { id: 'metronome.options', target: '.metro__options' },
+  ],
+  '/tuner': [
+    { id: 'tuner.controls', target: '.tuner__controls' },
+    { id: 'tuner.mic', target: '.tuner__display' },
+    { id: 'tuner.strings', target: '.tuner__strings-wrap' },
+  ],
+}
 
 export const WORKOUT = {
   path: '/workout',

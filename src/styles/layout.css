@@ -363,4 +363,13 @@
     font-size: 1.55rem;
     letter-spacing: 0.12em;
   }
+  /* botões do cabeçalho um pouco menores, para o botão ? caber na mesma linha */
+  .header__end {
+    gap: 0.2rem;
+  }
+  .utility-btn {
+    width: 2.5rem;
+    min-width: 2.5rem;
+    height: 2.5rem;
+  }
 }

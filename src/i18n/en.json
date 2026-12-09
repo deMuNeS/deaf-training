@@ -1284,22 +1284,179 @@
     "next": "Next",
     "skip": "Skip",
     "done": "Done",
+    "help": "How to use this page",
     "steps": {
-      "skills": {
-        "title": "Your skills",
-        "text": "Each point is a skill: fretboard, technique, ear, chords and theory. Click one to practice. The shape fills up as you get things right."
+      "home": {
+        "skills": {
+          "title": "Your skills",
+          "text": "Click a point to practice."
+        },
+        "nav": {
+          "title": "Tabs",
+          "text": "One for each skill."
+        },
+        "player": {
+          "title": "Level and streak",
+          "text": "Right answers give XP. Come back daily."
+        },
+        "plan": {
+          "title": "Build your workout",
+          "text": "Several skills in one session."
+        },
+        "tools": {
+          "title": "Tuner and metronome",
+          "text": "Always up here."
+        },
+        "help": {
+          "title": "Help",
+          "text": "Explains the page you are on."
+        }
       },
-      "player": {
-        "title": "Level and streak",
-        "text": "Every right answer gives XP and raises your level. Come back every day to keep your streak and hit your daily goal."
+      "fretboard": {
+        "sections": {
+          "title": "Map or practice",
+          "text": "See the notes, then test yourself."
+        },
+        "board": {
+          "title": "The neck",
+          "text": "Each dot is a note."
+        },
+        "controls": {
+          "title": "Filters",
+          "text": "Pick notes, strings and frets."
+        },
+        "tips": {
+          "title": "Tips",
+          "text": "Tricks to learn it faster."
+        }
       },
-      "plan": {
-        "title": "Build your workout",
-        "text": "Put several skills together in one workout, or start with a ready-made routine."
+      "technique": {
+        "sections": {
+          "title": "Exercises or routine",
+          "text": "One exercise, or several in a row."
+        },
+        "controls": {
+          "title": "Pick the exercise",
+          "text": "Type, finger order and fret."
+        },
+        "board": {
+          "title": "Where to play",
+          "text": "The number is the finger."
+        },
+        "train": {
+          "title": "Practice",
+          "text": "Play along with the click."
+        }
       },
-      "tools": {
-        "title": "Tuner and metronome",
-        "text": "They are always up here, on every page. Tune up before you start."
+      "ear": {
+        "exercises": {
+          "title": "Exercises",
+          "text": "Notes, intervals, chords, melodies."
+        },
+        "play": {
+          "title": "Listen",
+          "text": "Press and listen."
+        },
+        "answers": {
+          "title": "Answer",
+          "text": "Click what you heard."
+        },
+        "level": {
+          "title": "New notes",
+          "text": "Unlocked as you get them right."
+        }
+      },
+      "chords": {
+        "sections": {
+          "title": "Learn, play, practice",
+          "text": "Three ways to study chords."
+        },
+        "level": {
+          "title": "Level",
+          "text": "More chords in advanced."
+        },
+        "pick": {
+          "title": "Pick a chord",
+          "text": "Click to see it on the neck."
+        },
+        "board": {
+          "title": "How to play it",
+          "text": "The number is the finger."
+        }
+      },
+      "theory": {
+        "sections": {
+          "title": "Topics",
+          "text": "Quick quiz or study by topic."
+        },
+        "topics": {
+          "title": "Quiz topics",
+          "text": "Turn on only what you want."
+        },
+        "card": {
+          "title": "Question",
+          "text": "Choose the right answer."
+        }
+      },
+      "workout": {
+        "list": {
+          "title": "Your workout",
+          "text": "Blocks in order. Change the goal."
+        },
+        "add": {
+          "title": "Add",
+          "text": "One more block of any skill."
+        },
+        "routines": {
+          "title": "Ready-made",
+          "text": "Routines and saved workouts."
+        }
+      },
+      "stats": {
+        "level": {
+          "title": "Level",
+          "text": "Total XP and what is left."
+        },
+        "kpis": {
+          "title": "Numbers",
+          "text": "Time, answers and accuracy."
+        },
+        "streak": {
+          "title": "Streak",
+          "text": "Days in a row with practice."
+        },
+        "goals": {
+          "title": "Daily goal",
+          "text": "Choose how much to practice."
+        }
+      },
+      "metronome": {
+        "bpm": {
+          "title": "Tempo",
+          "text": "Beats per minute. Click to type."
+        },
+        "play": {
+          "title": "Play",
+          "text": "Space also starts and stops."
+        },
+        "options": {
+          "title": "Meter and sound",
+          "text": "Beats, Tap and volume."
+        }
+      },
+      "tuner": {
+        "controls": {
+          "title": "Instrument",
+          "text": "Choose instrument and tuning."
+        },
+        "mic": {
+          "title": "Microphone",
+          "text": "Play a string. Audio never leaves your device."
+        },
+        "strings": {
+          "title": "Strings",
+          "text": "Click to hear the right note."
+        }
       }
     }
   }

@@ -1,9 +1,11 @@
-import { Suspense, useEffect, useLayoutEffect, useRef, useState, ViewTransition } from 'react'
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, ViewTransition } from 'react'
 import { Outlet, useLocation } from 'react-router'
+import { PAGE_TOURS, STORAGE_KEYS } from '../config.js'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import { jumpToTop } from '../scroll/smoothScroll.js'
 import Header from './Header.jsx'
 import TabBar from './TabBar.jsx'
+import Tour, { visibleSteps } from './Tour.jsx'
 
 // Na página inicial: verdadeiro quando a pessoa já desceu do hero para o radar
 function useScrolledPastHero(enabled) {
@@ -25,6 +27,63 @@ function useScrolledPastHero(enabled) {
   return enabled && past
 }
 
+// Páginas cuja apresentação já abriu sozinha (para não abrir de novo)
+function readSeenTours() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.tours)) ?? []
+  } catch {
+    return []
+  }
+}
+function markTourSeen(path) {
+  try {
+    localStorage.setItem(STORAGE_KEYS.tours, JSON.stringify([...new Set([...readSeenTours(), path])]))
+  } catch {
+    // sem armazenamento: a apresentação pode abrir de novo, sem problema
+  }
+}
+
+// Apresentação em balões da página aberta: abre sozinha na primeira visita (menos na inicial,
+// que tem o botão Comece por aqui) e pelo botão ? do cabeçalho
+function usePageTour(pathname) {
+  const [tour, setTour] = useState(null) // { steps, key } enquanto está aberta
+  const returnFocus = useRef(null)
+
+  const open = useCallback(() => {
+    const steps = visibleSteps(PAGE_TOURS[pathname])
+    if (!steps.length) return
+    returnFocus.current = document.activeElement
+    setTour({ steps, key: Date.now() })
+  }, [pathname])
+
+  // Ao fechar, o foco volta para quem abriu (o botão ?, ou Comece por aqui)
+  const close = useCallback(() => {
+    setTour(null)
+    const el = returnFocus.current
+    if (el?.isConnected && el !== document.body) el.focus({ preventScroll: true })
+  }, [])
+
+  // Trocou de página: fecha. Primeira visita: espera o site carregar e a página aparecer, e abre
+  useEffect(() => {
+    setTour(null)
+    if (pathname === '/' || !PAGE_TOURS[pathname] || readSeenTours().includes(pathname)) return
+    let tries = 0
+    let timer
+    const check = () => {
+      const steps = document.documentElement.classList.contains('is-ready') ? visibleSteps(PAGE_TOURS[pathname]) : []
+      if (steps.length) {
+        markTourSeen(pathname)
+        returnFocus.current = null
+        setTour({ steps, key: Date.now() })
+      } else if (++tries < 60) timer = setTimeout(check, 250)
+    }
+    timer = setTimeout(check, 800) // depois da animação de troca de página
+    return () => clearTimeout(timer)
+  }, [pathname])
+
+  return { tour, open, close }
+}
+
 export default function Layout() {
   const { pathname } = useLocation()
   const { t } = useI18n()
@@ -32,6 +91,7 @@ export default function Layout() {
   const isHome = pathname === '/'
   const scrolled = useScrolledPastHero(isHome)
   const headerState = !isHome ? 'page' : scrolled ? 'scrolled' : 'hero'
+  const { tour, open: openTour, close: closeTour } = usePageTour(pathname)
 
   // Ao trocar de página, volta ao topo sem animação. Layout effect: acontece antes da "foto"
   // da página nova tirada pela transição, senão ela entraria ainda rolada
@@ -58,7 +118,7 @@ export default function Layout() {
       <button type="button" className="skip-link" onClick={() => mainRef.current?.focus()}>
         {t('a11y.skip')}
       </button>
-      <Header state={headerState} />
+      <Header state={headerState} onHelp={tour ? closeTour : openTour} />
       <main id="main" className="main" tabIndex={-1} ref={mainRef}>
         {/* Troca de página: uma linha de luz corre sob o cabeçalho, como uma corda tocada (ver motion.css) */}
         {!isHome && <div key={`sweep-${pathname}`} className="page-sweep" aria-hidden="true" />}
@@ -67,11 +127,12 @@ export default function Layout() {
         <ViewTransition key={pathname} default="none" enter="page-enter" exit="page-exit">
           {/* Enquanto o arquivo da ferramenta chega (só na primeira vez), o cabeçalho continua na tela */}
           <Suspense fallback={null}>
-            <Outlet />
+            <Outlet context={{ openTour }} />
           </Suspense>
         </ViewTransition>
       </main>
       {!isHome && <TabBar />}
+      {tour && <Tour key={tour.key} steps={tour.steps} onClose={closeTour} />}
     </div>
   )
 }

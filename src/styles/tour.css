@@ -131,3 +131,46 @@
     transition: none;
   }
 }
+
+/* Botão ? do cabeçalho: mostra de novo a apresentação da página aberta */
+.help-btn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s;
+}
+
+.help-btn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.help-btn:focus-visible {
+  outline: 2px solid var(--color-accent-light);
+  outline-offset: 3px;
+}
+
+@media (max-width: 599px) {
+  .help-btn {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+
+/* Celular estreito: menor ainda, para caber na linha do cabeçalho (ver layout.css) */
+@media (max-width: 400px) {
+  .help-btn {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}

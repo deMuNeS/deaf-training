@@ -2,13 +2,22 @@ import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import { scrollToElement } from '../scroll/smoothScroll.js'
 
-// Apresentação do site em balões ("Comece por aqui" no hero): um passo de cada vez,
+// Apresentação da página em balões (ver PAGE_TOURS em config.js): um passo de cada vez,
 // com um contorno no que está sendo apresentado e o resto da página escurecido.
 // Não trava a página: dá para clicar em tudo durante a apresentação. Esc fecha.
 const PAD = 8 // folga do contorno em volta do elemento
 const GAP = 16 // distância entre o contorno e o balão
 const EDGE = 12 // margem mínima até a borda da tela
 const STILL_FRAMES = 6 // quadros parados antes de mostrar o balão (espera a rolagem terminar)
+
+// Só os passos cujo elemento está na tela agora (ex.: o menu de texto não existe no celular,
+// e cada parte de uma página mostra coisas diferentes)
+export function visibleSteps(steps = []) {
+  return steps.filter((step) => {
+    const el = document.querySelector(step.target)
+    return el && el.getClientRects().length > 0 && !el.closest('[inert]')
+  })
+}
 
 export default function Tour({ steps, onClose }) {
   const { t } = useI18n()
