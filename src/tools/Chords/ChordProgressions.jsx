@@ -3,10 +3,11 @@ import { createChordPlayer } from '../../audio/chordPlayer.js'
 import { playNotes, stopNotes } from '../../audio/referenceTone.js'
 import FretboardView from '../../components/FretboardView.jsx'
 import Icon from '../../components/Icon.jsx'
-import { CHORD_TOOL } from '../../config.js'
+import { CHORD_TOOL, COUNT_IN } from '../../config.js'
 import useMediaQuery from '../../hooks/useMediaQuery.js'
 import useShortcuts from '../../hooks/useShortcuts.js'
 import { useI18n } from '../../i18n/I18nContext.jsx'
+import { countInBeats, countInSeconds } from '../../music/countIn.js'
 import { scrollToElement } from '../../scroll/smoothScroll.js'
 import {
   chordPitchClasses,
@@ -175,7 +176,7 @@ export default function ChordProgressions({ settings, update: updateAll, simple 
       bpm,
       beats,
       pattern,
-      countIn: along ? CHORD_TOOL.countIn : 0,
+      countIn: along ? countInBeats(bpm, COUNT_IN) : 0, // de 3 a 5 segundos em qualquer andamento
       clicks: along && clicks,
       guide: !along || guide,
       loop: along,
@@ -194,7 +195,7 @@ export default function ChordProgressions({ settings, update: updateAll, simple 
       const player = playerRef.current
       for (const event of player.takeHeard()) {
         if (event.chord < 0) {
-          setCount(event.count)
+          setCount(countInSeconds(event.count, bpm)) // segundos que faltam: 3, 2, 1
           continue
         }
         setCount(0)
@@ -494,7 +495,7 @@ export default function ChordProgressions({ settings, update: updateAll, simple 
         <h2 id="chp-train" className="scl__panel-title">
           {t('chords.prog.train')}
         </h2>
-        <p className="scl__hint">{simple ? t('chords.simple.playHint') : t('chords.prog.trainHint', { n: CHORD_TOOL.countIn })}</p>
+        <p className="scl__hint">{simple ? t('chords.simple.playHint') : t('chords.prog.trainHint')}</p>
 
         <div className="scl__row">
           <span id="chp-tempo" className="scl__label">

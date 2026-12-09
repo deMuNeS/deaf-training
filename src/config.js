@@ -121,7 +121,6 @@ export const SCALE_TOOL = {
   maxBpm: 200,
   bpmStep: 5,
   perBeat: [1, 2, 4],
-  countIn: 4, // cliques de contagem antes da primeira nota
   defaults: {
     root: 9,
     scale: 'minorPentatonic',
@@ -188,7 +187,6 @@ export const CHORD_TOOL = {
   minBpm: 40,
   maxBpm: 200,
   bpmStep: 5,
-  countIn: 4, // cliques antes do primeiro acorde
   beats: [1, 2, 4, 8], // tempos por acorde
   patterns: ['whole', 'quarters', 'pop', 'eighths'], // ritmos de batida (audio/chordPlayer.js)
   voicings: ['open', 'near', 'E', 'A'], // como escolher o desenho de cada acorde da progressão
@@ -247,6 +245,10 @@ export const THEORY_TOOL = {
   nextMs: 1800, // depois de um acerto, a próxima vem sozinha (dá tempo de ler a explicação); no erro, a pessoa avança
 }
 
+// Contagem antes de tocar junto (escalas, técnica e progressões): cliques no andamento, mas sempre
+// de 3 a 5 segundos, para dar tempo de se preparar mesmo num BPM alto (src/music/countIn.js)
+export const COUNT_IN = { minSec: 3, maxSec: 5, bar: 4 }
+
 // Técnica: exercícios com o metrônomo (e o microfone, se a pessoa quiser), escada de velocidade e rotina do dia
 export const TECHNIQUE_TOOL = {
   sections: ['exercises', 'routine'],
@@ -254,7 +256,6 @@ export const TECHNIQUE_TOOL = {
   maxBpm: 220,
   bpmStep: 4, // os métodos de velocidade sobem de 2 a 5 BPM por vez
   perBeat: [1, 2, 4],
-  countIn: 4,
   cleanPasses: 3, // voltas limpas seguidas (90% das notas) para a escada subir o andamento
   routineMinutes: 2, // cada passo da rotina do dia
   defaults: { section: 'exercises', exercise: 'chromatic', order: '1234', pair: '12', start: 5, bpm: 60, perBeat: 2, guide: true, ladder: true },

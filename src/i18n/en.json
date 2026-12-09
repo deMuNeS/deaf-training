@@ -516,7 +516,7 @@
       "locrian": "Minor 2nd and diminished 5th: unstable, rarely used as a home. It is played over half-diminished chords (m7b5)."
     },
     "train": "Practice",
-    "trainHint": "On each click, play the lit note on your instrument. {n} count-in clicks come first. Practice uses the chosen shape (shape 1 with the whole neck).",
+    "trainHint": "On each click, play the lit note on your instrument. A 3 to 5 second count-in comes first. Practice uses the chosen shape (shape 1 with the whole neck).",
     "tempo": "Tempo",
     "slower": "Slower",
     "faster": "Faster",
@@ -529,7 +529,7 @@
     "listen": "Hear the scale",
     "playAlong": "Play along",
     "stop": "Stop",
-    "countIn": "Get ready: {n}",
+    "countIn": "Get ready: {n} s",
     "nowAt": "String {string}, fret {fret}",
     "loadError": "Could not load the guitar sound. Check your connection and try again.",
     "more": "More options",
@@ -737,7 +737,7 @@
         "minorTwoFiveOne": "The ii–V–i of the minor key, with the half-diminished ii and the dominant V."
       },
       "train": "Play along",
-      "trainHint": "Choose the tempo and the rhythm. Play along gives {n} clicks first, and the progression repeats until you stop.",
+      "trainHint": "Choose the tempo and the rhythm. Play along starts with a 3 to 5 second count-in, and the progression repeats until you stop.",
       "beats": "Beats per chord",
       "pattern": "Rhythm",
       "patterns": {
@@ -1077,7 +1077,7 @@
     "nowAt": "finger on string {string}, fret {fret}",
     "nowLegato": "string {string}, fret {fret}, no pick",
     "train": "Practice",
-    "trainHint": "Play along with the click. Before you start, {n} count-in clicks. The exercise repeats until you stop.",
+    "trainHint": "Play along with the click. Before you start, a 3 to 5 second count-in. The exercise repeats until you stop.",
     "listen": "Hear the exercise",
     "hearing": "hearing {note}",
     "micText": "Want the site to check your notes? Turn on the microphone: every clean round (90% of the notes right) saves your record and raises your Technique level. The sound is analyzed here on your device: nothing is recorded or sent.",

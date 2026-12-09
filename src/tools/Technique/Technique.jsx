@@ -3,10 +3,11 @@ import FretboardView from '../../components/FretboardView.jsx'
 import Icon from '../../components/Icon.jsx'
 import { PROFICIENCY, STORAGE_KEYS, TECHNIQUE_TOOL, XP } from '../../config.js'
 import useMediaQuery from '../../hooks/useMediaQuery.js'
-import useMicNote from '../../hooks/useMicNote.js'
+import useMicNote, { FAST_MIC } from '../../hooks/useMicNote.js'
 import usePlayAlong from '../../hooks/usePlayAlong.js'
 import useShortcuts from '../../hooks/useShortcuts.js'
 import { useI18n } from '../../i18n/I18nContext.jsx'
+import { followMark, showMarks } from '../../scroll/followBoard.js'
 import { STANDARD_GUITAR } from '../../music/fretboard.js'
 import { SHARP_NAMES } from '../../music/notes.js'
 import {
@@ -70,9 +71,9 @@ function readSettings() {
 export default function Technique({ preset }) {
   const { t } = useI18n()
   const [settings, setSettings] = useState(() => ({ ...readSettings(), ...preset }))
-  const { mic, start: startMic, stop: stopMic, noteRef } = useMicNote()
+  const { mic, start: startMic, stop: stopMic, noteRef, rawRef } = useMicNote(FAST_MIC) // resposta rápida, para BPM alto
   const micOn = mic === 'on'
-  const along = usePlayAlong(noteRef) // tocar e conferir (src/hooks/usePlayAlong.js)
+  const along = usePlayAlong({ noteRef, rawRef }) // tocar e conferir (src/hooks/usePlayAlong.js)
   const { play, current, count, pluck, hitNow, score, loadError } = along
   const [routine, setRoutine] = useState(null) // { index, left } enquanto a rotina toca; { done: true } no fim
   const [news, setNews] = useState(null) // aviso da escada ou do recorde: { kind, bpm, n }
@@ -137,12 +138,15 @@ export default function Technique({ preset }) {
     else startMic()
   }
 
-  // Ao começar, traz o braço para a tela se ele estiver longe
+  // Ao começar, leva a tela até as casas do exercício (não só até o começo do braço)
   function showBoard() {
-    const board = boardRef.current
-    const top = board?.getBoundingClientRect().top ?? 0
-    if (board && (top < 0 || top > window.innerHeight * 0.5)) board.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    showMarks(boardRef.current)
   }
+
+  // Enquanto toca: se a nota acesa sair da tela (no celular o braço é mais alto que a tela), a tela vai atrás
+  useEffect(() => {
+    if (play && current >= 0) followMark(boardRef.current)
+  }, [play, current])
 
   // stepIndex: passo da rotina; tempo: outro andamento (a escada mudou); keepScore: continua o placar
   function startPlaying(kind, { stepIndex, tempo, keepScore = false } = {}) {
@@ -154,7 +158,6 @@ export default function Technique({ preset }) {
       cells: exerciseCells(s.exercise, { start, order: s.order, pair: s.pair }),
       bpm: useBpm,
       perBeat,
-      countIn: T.countIn,
       guide: kind !== 'along' || (guide && !check), // o guia não pode tocar enquanto o microfone escuta
       check,
       keepScore,
@@ -429,7 +432,7 @@ export default function Technique({ preset }) {
 
           {section === 'exercises' && (
             <>
-              <p className="scl__hint">{t('technique.trainHint', { n: T.countIn })}</p>
+              <p className="scl__hint">{t('technique.trainHint')}</p>
               <div className="scl__row">
                 <span id="tec-tempo" className="scl__label">
                   {t('scales.tempo')}

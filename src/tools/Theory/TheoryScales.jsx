@@ -4,11 +4,11 @@ import FretboardView from '../../components/FretboardView.jsx'
 import Icon from '../../components/Icon.jsx'
 import { PROFICIENCY, SCALE_TOOL, STORAGE_KEYS, XP } from '../../config.js'
 import useMediaQuery from '../../hooks/useMediaQuery.js'
-import useMicNote from '../../hooks/useMicNote.js'
+import useMicNote, { FAST_MIC } from '../../hooks/useMicNote.js'
 import usePlayAlong from '../../hooks/usePlayAlong.js'
 import useShortcuts from '../../hooks/useShortcuts.js'
 import { useI18n } from '../../i18n/I18nContext.jsx'
-import { scrollToElement } from '../../scroll/smoothScroll.js'
+import { followMark, showMarks } from '../../scroll/followBoard.js'
 import { cellKey, STANDARD_GUITAR } from '../../music/fretboard.js'
 import { midiToFrequency, SHARP_NAMES } from '../../music/notes.js'
 import {
@@ -70,9 +70,9 @@ function readSettings() {
 export default function TheoryScales() {
   const { t } = useI18n()
   const [settings, setSettings] = useState(readSettings)
-  const { mic, start: startMic, stop: stopMic, noteRef } = useMicNote()
+  const { mic, start: startMic, stop: stopMic, noteRef, rawRef } = useMicNote(FAST_MIC) // resposta rápida, para BPM alto
   const micOn = mic === 'on'
-  const along = usePlayAlong(noteRef) // tocar e conferir (src/hooks/usePlayAlong.js)
+  const along = usePlayAlong({ noteRef, rawRef }) // tocar e conferir (src/hooks/usePlayAlong.js)
   const { play, current, count, pluck, hitNow, score, loadError } = along
   const boardRef = useRef(null)
   const vertical = useMediaQuery('(max-width: 599px)') // celular em pé: braço em pé
@@ -140,13 +140,15 @@ export default function TheoryScales() {
     setSettings((s) => ({ ...s, ...changes }))
   }
 
-  // Ao começar a tocar, traz o braço para a tela se ele estiver fora (o botão fica lá embaixo)
+  // Ao começar a tocar, leva a tela até as casas da escala (não só até o começo do braço)
   function showBoard() {
-    const board = boardRef.current
-    const headerH = document.querySelector('.header')?.offsetHeight ?? 0
-    const top = board.getBoundingClientRect().top
-    if (top < headerH || top > window.innerHeight * 0.4) scrollToElement(board, -(headerH + 16))
+    showMarks(boardRef.current)
   }
+
+  // Enquanto toca: se a nota acesa sair da tela (no celular o braço é mais alto que a tela), a tela vai atrás
+  useEffect(() => {
+    if (play && current >= 0) followMark(boardRef.current)
+  }, [play, current])
 
   function startPlaying(kind) {
     if (play === kind) return stopPlaying()
@@ -157,7 +159,6 @@ export default function TheoryScales() {
       cells: sequence,
       bpm,
       perBeat,
-      countIn: SCALE_TOOL.countIn,
       guide: kind !== 'along' || (guide && !check), // o guia não pode tocar enquanto o microfone escuta
       check,
       hearing: (midi) => t('scales.hearing', { note: nameOfMidi(midi) }),
@@ -389,7 +390,7 @@ export default function TheoryScales() {
           <h2 id="scl-train" className="scl__panel-title">
             {t('scales.train')}
           </h2>
-          <p className="scl__hint">{t('scales.trainHint', { n: SCALE_TOOL.countIn })}</p>
+          <p className="scl__hint">{t('scales.trainHint')}</p>
 
           <div className="scl__row">
             <span id="scl-tempo" className="scl__label">

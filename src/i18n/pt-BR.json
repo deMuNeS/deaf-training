@@ -516,7 +516,7 @@
       "locrian": "Tem 2ª menor e 5ª diminuta: instável, quase nunca serve de tônica. É usada sobre o acorde meio-diminuto (m7b5)."
     },
     "train": "Treinar",
-    "trainHint": "Toque no seu instrumento a nota acesa a cada clique. Antes de começar, {n} cliques de contagem. O treino usa o desenho escolhido (com o braço todo, o desenho 1).",
+    "trainHint": "Toque no seu instrumento a nota acesa a cada clique. Antes de começar, uma contagem de 3 a 5 segundos. O treino usa o desenho escolhido (com o braço todo, o desenho 1).",
     "tempo": "Andamento",
     "slower": "Mais devagar",
     "faster": "Mais rápido",
@@ -529,7 +529,7 @@
     "listen": "Ouvir a escala",
     "playAlong": "Tocar junto",
     "stop": "Parar",
-    "countIn": "Prepare-se: {n}",
+    "countIn": "Prepare-se: {n} s",
     "nowAt": "{string}ª corda, casa {fret}",
     "loadError": "Não deu para carregar o som do violão. Confira a internet e tente de novo.",
     "more": "Mais opções",
@@ -737,7 +737,7 @@
         "minorTwoFiveOne": "O ii–V–i do tom menor, com o meio diminuto e o V com sétima."
       },
       "train": "Tocar junto",
-      "trainHint": "Escolha o andamento e o ritmo. Em Tocar junto vêm {n} cliques antes, e a progressão repete até você parar.",
+      "trainHint": "Escolha o andamento e o ritmo. Em Tocar junto vem uma contagem de 3 a 5 segundos, e a progressão repete até você parar.",
       "beats": "Tempos por acorde",
       "pattern": "Ritmo",
       "patterns": {
@@ -1077,7 +1077,7 @@
     "nowAt": "dedo na {string}ª corda, casa {fret}",
     "nowLegato": "{string}ª corda, casa {fret}, sem palheta",
     "train": "Treinar",
-    "trainHint": "Toque junto com o clique. Antes de começar, {n} cliques de contagem. O exercício repete até você parar.",
+    "trainHint": "Toque junto com o clique. Antes de começar, uma contagem de 3 a 5 segundos. O exercício repete até você parar.",
     "listen": "Ouvir o exercício",
     "hearing": "ouvindo {note}",
     "micText": "Quer que o site confira suas notas? Ligue o microfone: cada volta limpa (90% das notas certas) guarda o seu recorde e sobe o seu nível de Técnica. O som é analisado aqui no seu aparelho: nada é gravado nem enviado.",

@@ -26,6 +26,16 @@ export function scrollToElement(el, offset = 0) {
   window.scrollTo({ top, behavior: reducedMotion() ? 'auto' : 'smooth' })
 }
 
+// Rola até uma altura da página (em px). duration (segundos): mais curto para acompanhar algo que se move
+export function scrollToY(y, { duration } = {}) {
+  const top = Math.max(0, y)
+  if (lenis) {
+    lenis.scrollTo(top, duration ? { duration } : undefined)
+    return
+  }
+  window.scrollTo({ top, behavior: reducedMotion() ? 'auto' : 'smooth' })
+}
+
 // Volta ao topo na hora, sem animação (ao trocar de página)
 export function jumpToTop() {
   if (lenis) lenis.scrollTo(0, { immediate: true, force: true })
