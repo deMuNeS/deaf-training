@@ -1,11 +1,13 @@
 # Cidade do hero: uma megacidade cyberpunk original, feita só com código.
-# - Prédios em degraus, alguns partidos ao meio (recortes), com antenas e máquinas no telhado
-# - Fachada com textura: concreto manchado, escorrido de chuva, lajes e vidro escuro que reflete o neon
-# - Janelas acesas em salas e andares; algumas acendem e apagam devagar
-# - Faixas de neon, anéis de luz nos topos, telões com arte abstrata (sem texto) que mudam de cor devagar
-# - Passarelas entre prédios, rodovias emaranhadas com carros, a cidade numa ilha (canal + ponte pênsil)
-# - Água escura na frente refletindo tudo, névoa leve
-# A animação é um loop de LOOP segundos: o fim emenda no começo sem pulo (bom para fundo de site).
+# - Terreno de verdade: uma baía de costa irregular; à esquerda a terra vem na direção da câmera; o chão sobe e desce
+# - Prédios apertados disputando espaço, bairros inteiros na diagonal, formas variadas (caixa, quinas cortadas,
+#   cilindro, topo inclinado, degraus) e muitas construções baixas
+# - Luz em vários estilos: janelas em fita, torres de vidro com andares acesos, linhas de LED verticais,
+#   fachada inteira de telão, lojas acesas no térreo, letreiros com símbolos (nunca texto)
+# - Duas rodovias passando entre os prédios (sem carros), uma delas atravessa a baía numa ponte estaiada
+# - Névoa leve, água refletindo tudo
+# A animação é um loop de LOOP segundos que emenda sem pulo: salas acendendo e apagando, telões mudando
+# de cor e neon respirando, tudo devagar.
 #
 # Como rodar:
 # - No Blender: aba Scripting > Open > este arquivo > Alt+P (monta a cena; F12 renderiza; Espaço anima)
@@ -20,26 +22,25 @@ import random
 import sys
 from pathlib import Path
 
-import bmesh
 import bpy
 
-SEED = 7
+SEED = 11
 LOOP = 12  # segundos do loop
 FPS = 24
 OUT = Path(__file__).resolve().parent / "renders"
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-NAME = "city_v5"
+NAME = "city_v6"
+FLOOR = 3.6  # altura de um andar (m)
 
-# Cores do site (theme.css) e um magenta de apoio para os letreiros
+# Cores do site (theme.css) e as de apoio dos letreiros
 CYAN = (0.31, 0.70, 0.75)
 AMBER = (0.94, 0.64, 0.37)
 MAGENTA = (0.85, 0.22, 0.75)
 VIOLET = (0.45, 0.30, 0.95)
+TEAL_GLASS = (0.35, 0.85, 0.9)
 RED = (1.0, 0.12, 0.08)
 WARM_WINDOW = (1.0, 0.72, 0.45)
-COOL_WINDOW = (0.70, 0.90, 1.0)
-HEADLIGHT = (1.0, 0.95, 0.85)
-TAILLIGHT = (1.0, 0.1, 0.06)
+COOL_WINDOW = (0.75, 0.9, 1.0)
 
 TAU = math.tau
 
@@ -51,6 +52,15 @@ def srgb(c):
 
 def rgba(c):
     return (*srgb(c), 1.0)
+
+
+def smoothstep(a, b, x):
+    t = min(max((x - a) / (b - a), 0.0), 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def lerp(a, b, t):
+    return a + (b - a) * t
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -85,9 +95,7 @@ class Graph:
         self.links.new(a, b)
 
     def set(self, sock, v):
-        if isinstance(v, (int, float)):
-            sock.default_value = v
-        elif isinstance(v, tuple):
+        if isinstance(v, (int, float, tuple)):
             sock.default_value = v
         else:
             self.link(v, sock)
@@ -97,6 +105,9 @@ class Graph:
         self.set(n.inputs[0], a)
         self.set(n.inputs[1], b)
         return n.outputs[0]
+
+    def between(self, x, lo, hi):
+        return self.math("MULTIPLY", self.math("GREATER_THAN", x, lo), self.math("LESS_THAN", x, hi))
 
     def mix(self, fac, a, b):
         n = self.node("ShaderNodeMix", data_type="RGBA")
@@ -158,11 +169,14 @@ class Graph:
         b.inputs["Specular IOR Level"].default_value = specular
         return b.outputs[0]
 
-    def add(self, a, b):
-        n = self.node("ShaderNodeAddShader")
-        self.link(a, n.inputs[0])
-        self.link(b, n.inputs[1])
-        return n.outputs[0]
+    def add(self, *shaders):
+        out = shaders[0]
+        for s in shaders[1:]:
+            n = self.node("ShaderNodeAddShader")
+            self.link(out, n.inputs[0])
+            self.link(s, n.inputs[1])
+            out = n.outputs[0]
+        return out
 
     def mix_shader(self, fac, a, b):
         n = self.node("ShaderNodeMixShader")
@@ -180,8 +194,7 @@ def grime(g, pos, base, spread=0.6):
     """Concreto manchado: manchas grandes + escorrido vertical de chuva. Devolve a cor."""
     p = g.xyz(pos)
     stains = g.noise(pos, 0.06, 6)
-    streak_vec = g.combine(g.math("MULTIPLY", p[0], 1.0), g.math("MULTIPLY", p[1], 1.0), g.math("MULTIPLY", p[2], 0.04))
-    streaks = g.noise(streak_vec, 0.5, 3)
+    streaks = g.noise(g.combine(p[0], p[1], g.math("MULTIPLY", p[2], 0.04)), 0.5, 3)
     k = g.math("ADD", g.math("MULTIPLY", g.math("MULTIPLY", stains, streaks), 2.0 * spread), 1.0 - spread * 0.5)
     c = g.node("ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY")
     c.inputs["Factor"].default_value = 1.0
@@ -190,76 +203,118 @@ def grime(g, pos, base, spread=0.6):
     return c.outputs["Result"]
 
 
-# ---------------------------------------------------------------- materiais
-
-def tower_material(name, lit_share, warm_share, tint):
-    """Fachada: concreto manchado com lajes, vidro escuro nas janelas apagadas e janelas acesas
-    sorteadas por sala e por andar. Uma ou outra sala acende e apaga devagar.
-    As janelas seguem a posição no mundo: ficam do mesmo tamanho em prédios de qualquer escala."""
-    g = Graph(name)
-    geo = g.node("ShaderNodeNewGeometry")
-    px, py, pz = g.xyz(geo.outputs["Position"])
-    nx, ny, nz = g.xyz(geo.outputs["Normal"])
-
-    # coordenada horizontal da fachada: x nas faces que olham para y, e y nas que olham para x
-    h = g.math("ADD", g.math("MULTIPLY", px, g.math("ABSOLUTE", ny)), g.math("MULTIPLY", py, g.math("ABSOLUTE", nx)))
-    col = g.math("DIVIDE", h, 1.1)  # largura de uma janela + parede (m)
-    row = g.math("DIVIDE", pz, 0.9)  # altura de um andar (m)
-    fx = g.math("FRACT", col)
-    fy = g.math("FRACT", row)
-    in_x = g.math("MULTIPLY", g.math("GREATER_THAN", fx, 0.16), g.math("LESS_THAN", fx, 0.84))
-    in_y = g.math("MULTIPLY", g.math("GREATER_THAN", fy, 0.24), g.math("LESS_THAN", fy, 0.8))
-    wall = g.math("LESS_THAN", g.math("ABSOLUTE", nz), 0.5)  # telhado não tem janela
-    glass = g.math("MULTIPLY", g.math("MULTIPLY", in_x, in_y), wall)
-    slab = g.math("MULTIPLY", g.math("LESS_THAN", fy, 0.1), wall)  # a borda da laje de cada andar
-
-    # sorteio por sala (3 janelas) e por andar
-    info = g.node("ShaderNodeObjectInfo")
-    seed = g.math("MULTIPLY", info.outputs["Random"], 997.0)
-    room = g.white(g.combine(g.math("FLOOR", g.math("DIVIDE", col, 3.0)), g.math("FLOOR", row), seed))
-    floor_n = g.white(g.combine(0.0, g.math("FLOOR", g.math("DIVIDE", row, 3.0)), seed), 1.7).outputs["Value"]
-    share = g.math("MULTIPLY", lit_share, g.math("MULTIPLY", g.math("MULTIPLY", floor_n, floor_n), 2.6))
-    share = g.math("MULTIPLY", share, g.math("ADD", g.math("MULTIPLY", info.outputs["Random"], 1.2), 0.3))
-    lit_still = g.math("LESS_THAN", room.outputs["Value"], share)
-
-    # 2% das salas acendem e apagam: cada uma muda duas vezes por loop, numa hora sorteada
-    room_c = g.xyz(room.outputs["Color"])
-    other = g.white(g.combine(g.math("FLOOR", g.math("DIVIDE", col, 3.0)), g.math("FLOOR", row), seed), 5.3).outputs["Value"]
-    blinker = g.math("LESS_THAN", other, 0.02)
-    lit_blink = g.math("LESS_THAN", g.math("FRACT", g.math("ADD", g.math("DIVIDE", g.time(), LOOP), room_c[2])), 0.55)
-    lit = g.math("ADD", lit_still, g.math("MULTIPLY", blinker, g.math("SUBTRACT", lit_blink, lit_still)))
-    window = g.math("MULTIPLY", glass, lit)
-
-    warm = g.math("LESS_THAN", room_c[0], warm_share)
-    color = g.mix(warm, COOL_WINDOW, WARM_WINDOW)
-    glow = g.math("ADD", g.math("MULTIPLY", room_c[1], 1.6), 0.5)
-    light = g.emission(color, g.math("MULTIPLY", window, glow))
-
-    # concreto com manchas, um pouco mais claro na borda das lajes; vidro escuro e liso nas janelas
-    concrete_col = grime(g, geo.outputs["Position"], tint)
-    concrete_col = g.mix(g.math("MULTIPLY", slab, 0.5), concrete_col, (0.16, 0.16, 0.17))
-    rough = g.math("ADD", g.math("MULTIPLY", g.noise(geo.outputs["Position"], 0.2), 0.5), 0.35)
-    concrete = g.bsdf(concrete_col, rough, 0.15)
-    concrete = g.add(concrete, city_glow(g, concrete_col, pz))
-    glass_bsdf = g.bsdf((0.02, 0.03, 0.05), 0.08, 0.0, 1.0)
-    body = g.mix_shader(glass, concrete, glass_bsdf)
-    return g.done(g.add(body, light))
-
-
-def city_glow(g, color, pz):
+def city_glow(g, color, z, amount=1.0):
     """A luz que a cidade joga nos próprios prédios: quente perto das ruas, sumindo com a altura,
     e um resto azulado lá em cima. Faz a textura do concreto aparecer sem precisar de lâmpadas."""
-    warm = g.math("MULTIPLY", g.math("EXPONENT", g.math("DIVIDE", pz, -70.0)), 5.0)
-    tint = g.mix(g.math("MINIMUM", warm, 1.0), (0.5, 0.55, 0.9), (1.0, 0.62, 0.4))
+    warm = g.math("MULTIPLY", g.math("EXPONENT", g.math("DIVIDE", z, -60.0)), 4.0)
+    tint = g.mix(g.math("MINIMUM", warm, 1.0), (0.5, 0.6, 0.95), (1.0, 0.62, 0.4))
     lit = g.node("ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY")
     lit.inputs["Factor"].default_value = 1.0
     g.link(color, lit.inputs["A"])
     g.link(tint, lit.inputs["B"])
-    return g.emission(lit.outputs["Result"], g.math("ADD", warm, 0.8))
+    return g.emission(lit.outputs["Result"], g.math("MULTIPLY", g.math("ADD", warm, 0.9), amount))
+
+
+# ---------------------------------------------------------------- materiais
+
+def facade_material(name, style, body, light, share=0.25, warm_share=0.5):
+    """Fachada com textura (concreto manchado, lajes, vidro escuro) e um estilo de luz:
+    - grid: janelas soltas, acesas em salas (algumas acendem e apagam devagar)
+    - ribbon: janelas em fita contínua, acesas em trechos de escritório
+    - curtain: torre toda de vidro, com alguns andares bem acesos e o resto num brilho fraco
+    - fins: linhas de LED verticais coloridas na fachada, com poucas janelas
+    - media: a fachada inteira é um telão com arte abstrata que muda de cor devagar
+    Em todas, o térreo tem lojas acesas. As coordenadas são do próprio prédio (girar não estraga)."""
+    g = Graph(name)
+    tc = g.node("ShaderNodeTexCoord")
+    px, py, pz = g.xyz(tc.outputs["Object"])
+    nx, ny, nz = g.xyz(tc.outputs["Normal"])
+    geo = g.node("ShaderNodeNewGeometry")
+    world_z = g.xyz(geo.outputs["Position"])[2]
+    info = g.node("ShaderNodeObjectInfo")
+    seed = g.math("MULTIPLY", info.outputs["Random"], 997.0)
+
+    wall = g.math("LESS_THAN", g.math("ABSOLUTE", nz), 0.5)
+    h = g.math("ADD", g.math("MULTIPLY", px, g.math("ABSOLUTE", ny)), g.math("MULTIPLY", py, g.math("ABSOLUTE", nx)))
+    row = g.math("DIVIDE", pz, FLOOR)
+    fy = g.math("FRACT", row)
+    flo = g.math("FLOOR", row)
+    upper = g.math("GREATER_THAN", pz, 4.5)  # acima do térreo
+
+    lights = []  # (força, cor) que somam no fim
+    glass = None
+
+    def blinking(cell_x):
+        """Sorteio aceso/apagado por célula; 2% delas acendem e apagam numa hora sorteada do loop."""
+        cell = g.combine(cell_x, flo, seed)
+        n = g.white(cell)
+        fl = g.white(g.combine(0.0, g.math("FLOOR", g.math("DIVIDE", flo, 3.0)), seed), 1.7).outputs["Value"]
+        sh = g.math("MULTIPLY", share, g.math("MULTIPLY", g.math("MULTIPLY", fl, fl), 2.6))
+        still = g.math("LESS_THAN", n.outputs["Value"], sh)
+        c = g.xyz(n.outputs["Color"])
+        blinker = g.math("LESS_THAN", g.white(cell, 5.3).outputs["Value"], 0.02)
+        flip = g.math("LESS_THAN", g.math("FRACT", g.math("ADD", g.math("DIVIDE", g.time(), LOOP), c[2])), 0.55)
+        lit = g.math("ADD", still, g.math("MULTIPLY", blinker, g.math("SUBTRACT", flip, still)))
+        color = g.mix(g.math("LESS_THAN", c[0], warm_share), COOL_WINDOW, WARM_WINDOW)
+        return lit, color, c[1]
+
+    if style == "grid":
+        col = g.math("DIVIDE", h, 2.8)
+        glass = g.math("MULTIPLY", g.math("MULTIPLY", g.between(g.math("FRACT", col), 0.28, 0.72), g.between(fy, 0.22, 0.86)), wall)
+        lit, color, k = blinking(g.math("FLOOR", g.math("DIVIDE", col, 2.0)))
+        lights.append((g.math("MULTIPLY", g.math("MULTIPLY", glass, lit), g.math("ADD", g.math("MULTIPLY", k, 1.5), 0.8)), color))
+    elif style == "ribbon":
+        mull = g.math("GREATER_THAN", g.math("FRACT", g.math("DIVIDE", h, 1.5)), 0.08)
+        glass = g.math("MULTIPLY", g.math("MULTIPLY", g.between(fy, 0.35, 0.85), mull), wall)
+        lit, color, k = blinking(g.math("FLOOR", g.math("DIVIDE", h, 9.0)))
+        lights.append((g.math("MULTIPLY", g.math("MULTIPLY", glass, lit), g.math("ADD", k, 1.0)), color))
+    elif style == "curtain":
+        mull = g.math("GREATER_THAN", g.math("FRACT", g.math("DIVIDE", h, 1.6)), 0.06)
+        glass = g.math("MULTIPLY", g.math("MULTIPLY", g.math("GREATER_THAN", fy, 0.08), mull), wall)
+        fl = g.white(g.combine(0.0, flo, seed), 2.2).outputs["Value"]
+        strength = g.math("ADD", g.math("MULTIPLY", g.math("POWER", fl, 5.0), 3.5), 0.06)  # poucos andares fortes
+        lights.append((g.math("MULTIPLY", glass, strength), g.mix(fl, light, COOL_WINDOW)))
+    elif style == "fins":
+        fin = g.math("MULTIPLY", g.math("LESS_THAN", g.math("FRACT", g.math("DIVIDE", h, 3.2)), 0.07), wall)
+        pulse = g.math("ADD", g.math("MULTIPLY", g.wave(LOOP / 2, 1.3), 0.3), 0.7)
+        lights.append((g.math("MULTIPLY", g.math("MULTIPLY", fin, pulse), 5.0), light))
+        col = g.math("DIVIDE", h, 2.8)
+        glass = g.math("MULTIPLY", g.math("MULTIPLY", g.between(g.math("FRACT", col), 0.2, 0.8), g.between(fy, 0.3, 0.8)), wall)
+        lit, color, _ = blinking(g.math("FLOOR", col))
+        lights.append((g.math("MULTIPLY", g.math("MULTIPLY", glass, lit), 0.8), color))
+    elif style == "media":
+        slow = g.wave(LOOP, 0.7)
+        vor = g.node("ShaderNodeTexVoronoi", feature="F1", voronoi_dimensions="4D")
+        vor.inputs["Scale"].default_value = 0.035
+        g.link(g.combine(h, pz, 0.0), vor.inputs["Vector"])
+        g.link(g.math("ADD", g.math("MULTIPLY", slow, 0.4), seed), vor.inputs["W"])
+        bands = g.math("SINE", g.math("MULTIPLY", pz, 0.09))
+        fac = g.math("MULTIPLY", g.math("ADD", vor.outputs["Distance"], g.math("MULTIPLY", bands, 0.25)), 1.6, clamp=True)
+        color = g.mix(fac, g.mix(slow, MAGENTA, CYAN), g.mix(slow, VIOLET, (0.95, 0.4, 0.2)))
+        led = g.math("MULTIPLY", g.math("GREATER_THAN", g.math("FRACT", g.math("DIVIDE", h, 0.8)), 0.25),
+                     g.math("GREATER_THAN", g.math("FRACT", g.math("DIVIDE", pz, 0.8)), 0.25))
+        lights.append((g.math("MULTIPLY", g.math("MULTIPLY", led, wall), g.math("MULTIPLY", upper, 1.3)), color))
+
+    # Lojas no térreo: faixa acesa em trechos, cores variadas
+    shop_n = g.white(g.combine(g.math("FLOOR", g.math("DIVIDE", h, 7.0)), seed, 3.0))
+    shop = g.math("MULTIPLY", g.math("MULTIPLY", g.between(pz, 0.8, 3.6), wall), g.math("LESS_THAN", shop_n.outputs["Value"], 0.45))
+    shop_color = g.mix(g.math("LESS_THAN", g.xyz(shop_n.outputs["Color"])[0], 0.6), MAGENTA, AMBER)
+    lights.append((g.math("MULTIPLY", shop, 1.3), shop_color))
+
+    # Corpo: concreto manchado (lajes mais claras) + brilho da cidade; vidro escuro e liso onde tem vidro
+    slab = g.math("MULTIPLY", g.math("LESS_THAN", fy, 0.08), wall)
+    concrete_col = grime(g, geo.outputs["Position"], body)
+    concrete_col = g.mix(g.math("MULTIPLY", slab, 0.5), concrete_col, (0.16, 0.16, 0.17))
+    rough = g.math("ADD", g.math("MULTIPLY", g.noise(geo.outputs["Position"], 0.2), 0.5), 0.35)
+    concrete = g.add(g.bsdf(concrete_col, rough, 0.15), city_glow(g, concrete_col, world_z))
+    shader = concrete
+    if glass is not None:
+        shader = g.mix_shader(glass, concrete, g.bsdf((0.02, 0.03, 0.05), 0.08, 0.0, 1.0))
+    return g.done(g.add(shader, *(g.emission(c, s) for s, c in lights)))
 
 
 def plain_material(name, base, roughness=0.6, metallic=0.2, spread=0.6):
-    """Concreto/metal escuro com manchas (telhados, máquinas, passarelas, pilares)."""
+    """Concreto/metal escuro com manchas e o brilho da cidade (telhados, máquinas, pilares)."""
     g = Graph(name)
     geo = g.node("ShaderNodeNewGeometry")
     color = grime(g, geo.outputs["Position"], base, spread)
@@ -276,7 +331,7 @@ def neon_material(name, color, strength, pulse=False, phase=0.0):
 
 
 def beacon_material(name, phase):
-    """Luz vermelha de aviso no topo das antenas: pisca curto a cada 2 segundos."""
+    """Luz vermelha de aviso no topo da antena: pisca curto a cada 2 segundos."""
     g = Graph(name)
     on = g.math("LESS_THAN", g.math("FRACT", g.math("ADD", g.math("DIVIDE", g.time(), 2.0), phase)), 0.12)
     return g.done(g.emission(RED, g.math("ADD", g.math("MULTIPLY", on, 40.0), 0.3)))
@@ -297,78 +352,63 @@ def screen_material(name, a, b, c, d, seed):
     wave.inputs["Scale"].default_value = 18.0
     g.link(coord.outputs["UV"], wave.inputs["Vector"])
     fac = g.math("MULTIPLY", vor.outputs["Distance"], g.math("ADD", g.math("MULTIPLY", wave.outputs["Fac"], 0.5), 0.6))
-    fac = g.math("MULTIPLY", g.math("SUBTRACT", fac, 0.2), 2.5, clamp=True)  # mais contraste: as duas cores separadas
-    col_a = g.mix(slow, a, c)
-    col_b = g.mix(slow, b, d)
-    color = g.mix(fac, col_a, col_b)
+    fac = g.math("MULTIPLY", g.math("SUBTRACT", fac, 0.2), 2.5, clamp=True)
+    color = g.mix(fac, g.mix(slow, a, c), g.mix(slow, b, d))
     led = g.math("MULTIPLY",
                  g.math("GREATER_THAN", g.math("FRACT", g.math("MULTIPLY", u[0], 60.0)), 0.2),
                  g.math("GREATER_THAN", g.math("FRACT", g.math("MULTIPLY", u[1], 110.0)), 0.2))
-    return g.done(g.emission(color, g.math("MULTIPLY", led, 1.0)))  # brilho baixo: a cor não desbota
+    return g.done(g.emission(color, g.math("MULTIPLY", led, 1.0)))
 
 
-def road_material(name, road_id):
-    """Rodovia: concreto escuro em cima com os carros andando (faróis brancos num sentido, lanternas
-    vermelhas no outro); dos lados, uma faixa de luz contínua. UV: x = metros ao longo da via, y = 0 a 1 de lado a lado.
-    Os carros se repetem a cada SPEED * LOOP metros, para o loop emendar."""
-    speed = 15.0
-    slot = 20.0  # um carro (ou um buraco) a cada 20 m
-    period = int(speed * LOOP / slot)  # slots até o desenho se repetir
+def sign_material(name, color, seed):
+    """Letreiro vertical com símbolos empilhados (anel, quadrado, barras), sem letras: o jeito de
+    letreiro de rua, sem escrever nada. A moldura é acesa e os símbolos respiram devagar."""
     g = Graph(name)
     coord = g.node("ShaderNodeTexCoord")
     u, v, _ = g.xyz(coord.outputs["UV"])
-    lane = g.math("FLOOR", g.math("MULTIPLY", v, 4.0))  # 4 faixas
-    forward = g.math("LESS_THAN", lane, 2.0)  # faixas 0 e 1 vão para +x
-    direction = g.math("SUBTRACT", g.math("MULTIPLY", forward, 2.0), 1.0)
-    moved = g.math("SUBTRACT", u, g.math("MULTIPLY", g.math("MULTIPLY", g.time(), speed), direction))
-    moved = g.math("ADD", moved, g.math("MULTIPLY", lane, 7.3))  # cada faixa começa num ponto
-    index = g.math("FLOOR", g.math("DIVIDE", moved, slot))
-    index = g.math("FLOORED_MODULO", index, float(period))
-    there = g.math("LESS_THAN", g.white(g.combine(index, lane, float(road_id))).outputs["Value"], 0.45)
-    in_slot = g.math("LESS_THAN", g.math("FRACT", g.math("DIVIDE", moved, slot)), 4.0 / slot)
-    in_lane = g.math("LESS_THAN", g.math("ABSOLUTE", g.math("SUBTRACT", g.math("FRACT", g.math("MULTIPLY", v, 4.0)), 0.5)), 0.22)
-    car = g.math("MULTIPLY", g.math("MULTIPLY", there, in_slot), in_lane)
-    color = g.mix(forward, TAILLIGHT, HEADLIGHT)
-    lights = g.emission(color, g.math("MULTIPLY", car, 12.0))
-    geo = g.node("ShaderNodeNewGeometry")
-    deck = g.bsdf(grime(g, geo.outputs["Position"], (0.05, 0.05, 0.055)), 0.5, 0.1)
-    return g.done(g.add(deck, lights))
-
-
-def road_side_material(name, color):
-    """Lateral da rodovia: concreto manchado com uma faixa de luz perto do topo."""
-    g = Graph(name)
-    coord = g.node("ShaderNodeTexCoord")
-    _, v, _ = g.xyz(coord.outputs["UV"])
-    strip = g.math("MULTIPLY", g.math("GREATER_THAN", v, 0.7), g.math("LESS_THAN", v, 0.85))
-    geo = g.node("ShaderNodeNewGeometry")
-    body = g.bsdf(grime(g, geo.outputs["Position"], (0.06, 0.06, 0.065)), 0.6, 0.1)
-    return g.done(g.add(body, g.emission(color, g.math("MULTIPLY", strip, 6.0))))
+    cv = g.math("MULTIPLY", v, 5.0)  # 5 símbolos empilhados
+    cell = g.math("FLOOR", cv)
+    cy = g.math("SUBTRACT", g.math("FRACT", cv), 0.5)
+    cx = g.math("SUBTRACT", u, 0.5)
+    kind = g.white(g.combine(cell, float(seed), 0.0)).outputs["Value"]
+    r = g.math("SQRT", g.math("ADD", g.math("MULTIPLY", cx, cx), g.math("MULTIPLY", cy, cy)))
+    ring = g.between(r, 0.22, 0.34)
+    square = g.math("MULTIPLY", g.math("LESS_THAN", g.math("ABSOLUTE", cx), 0.24), g.math("LESS_THAN", g.math("ABSOLUTE", cy), 0.24))
+    bars = g.math("MULTIPLY", g.math("LESS_THAN", g.math("ABSOLUTE", cx), 0.3),
+                  g.math("LESS_THAN", g.math("FRACT", g.math("MULTIPLY", cy, 4.0)), 0.45))
+    shape = g.math("ADD", g.math("MULTIPLY", g.math("LESS_THAN", kind, 0.33), ring),
+                   g.math("ADD", g.math("MULTIPLY", g.between(kind, 0.33, 0.66), square),
+                          g.math("MULTIPLY", g.math("GREATER_THAN", kind, 0.66), bars)))
+    frame = g.math("SUBTRACT", 1.0, g.math("MULTIPLY", g.between(u, 0.06, 0.94), g.between(v, 0.02, 0.98)))
+    dim = g.math("ADD", g.math("MULTIPLY", g.wave(LOOP, seed), 0.4), 0.6)
+    strength = g.math("ADD", g.math("MULTIPLY", g.math("MULTIPLY", shape, dim), 6.0), g.math("MULTIPLY", frame, 5.0))
+    return g.done(g.add(g.bsdf((0.03, 0.03, 0.04), 0.4), g.emission(color, strength)))
 
 
 def bulbs_material(name, color, spacing, strength):
-    """Fio de lâmpadas (cabos da ponte, beira-mar): pontos acesos a cada spacing metros (UV x em metros)."""
+    """Fio de lâmpadas (beira das pistas): pontos acesos a cada spacing metros (UV x em metros)."""
     g = Graph(name)
     coord = g.node("ShaderNodeTexCoord")
     u, _, _ = g.xyz(coord.outputs["UV"])
-    dot = g.math("LESS_THAN", g.math("FRACT", g.math("DIVIDE", u, spacing)), 0.25)
+    dot = g.math("LESS_THAN", g.math("FRACT", g.math("DIVIDE", u, spacing)), 0.3)
     dark = g.bsdf((0.05, 0.05, 0.06), 0.4, 0.6)
-    return g.done(g.add(dark, g.emission(color, g.math("ADD", g.math("MULTIPLY", dot, strength), 0.2))))
+    return g.done(g.add(dark, g.emission(color, g.math("ADD", g.math("MULTIPLY", dot, strength), 0.15))))
+
+
+def road_material(name):
+    """Pista: concreto escuro com o brilho da cidade e uma faixa de luz fina em cada face (UV y de 0 a 1)."""
+    g = Graph(name)
+    coord = g.node("ShaderNodeTexCoord")
+    _, v, _ = g.xyz(coord.outputs["UV"])
+    geo = g.node("ShaderNodeNewGeometry")
+    color = grime(g, geo.outputs["Position"], (0.06, 0.06, 0.065))
+    strip = g.between(v, 0.72, 0.82)
+    return g.done(g.add(g.bsdf(color, 0.55, 0.1), city_glow(g, color, g.xyz(geo.outputs["Position"])[2]),
+                        g.emission(AMBER, g.math("MULTIPLY", strip, 3.0))))
 
 
 # ---------------------------------------------------------------- malhas e objetos
 
-def box_mesh():
-    """Cubo de 1 m com a base no chão (z de 0 a 1): a escala em z vira a altura."""
-    mesh = bpy.data.meshes.new("box")
-    v = [(x, y, z) for z in (0, 1) for y in (-0.5, 0.5) for x in (-0.5, 0.5)]
-    f = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
-    mesh.from_pydata(v, [], f)
-    mesh.materials.append(None)
-    return mesh
-
-
-BOX = box_mesh()
 collections = {}
 
 
@@ -380,20 +420,47 @@ def collection(name):
     return collections[name]
 
 
-def add_box(name, loc, scale, mat, layer, rot=0.0):
-    obj = bpy.data.objects.new(name, BOX)
+def footprint(kind, w, d):
+    """Contorno do prédio visto de cima (sentido anti-horário, centro em 0,0)."""
+    if kind == "chamfer":  # quinas cortadas
+        c = min(w, d) * rng.uniform(0.15, 0.3)
+        return [(-w / 2 + c, -d / 2), (w / 2 - c, -d / 2), (w / 2, -d / 2 + c), (w / 2, d / 2 - c),
+                (w / 2 - c, d / 2), (-w / 2 + c, d / 2), (-w / 2, d / 2 - c), (-w / 2, -d / 2 + c)]
+    if kind == "cyl":
+        n = 20
+        return [(w / 2 * math.cos(TAU * i / n), d / 2 * math.sin(TAU * i / n)) for i in range(n)]
+    return [(-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2)]
+
+
+def prism(name, pts, h, mat, layer, loc, rot, slope=0.0):
+    """Prisma de pé com o contorno pts e altura h. slope inclina o topo (prédio de telhado em rampa)."""
+    n = len(pts)
+    span = max(abs(x) for x, _ in pts) or 1.0
+    verts = [(x, y, 0.0) for x, y in pts] + [(x, y, h + slope * x / span) for x, y in pts]
+    faces = [tuple(reversed(range(n))), tuple(range(n, 2 * n))]
+    faces += [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(verts, [], faces)
+    mesh.materials.append(mat)
+    obj = bpy.data.objects.new(name, mesh)
     obj.location = loc
-    obj.scale = scale
     obj.rotation_euler = (0, 0, rot)
     collection(layer).objects.link(obj)
-    # a malha é a mesma em todas as caixas: o material fica no objeto, não na malha
-    obj.material_slots[0].link = "OBJECT"
-    obj.material_slots[0].material = mat
     return obj
 
 
-def add_plane(name, loc, size, mat, layer):
-    """Retângulo de pé, virado para a câmera (-y), com UV de 0 a 1."""
+def to_world(x, y, rot, lx, ly):
+    c, s = math.cos(rot), math.sin(rot)
+    return x + lx * c - ly * s, y + lx * s + ly * c
+
+
+def add_box(name, loc, size, mat, layer, rot=0.0):
+    w, d, h = size
+    return prism(name, footprint("box", w, d), h, mat, layer, loc, rot)
+
+
+def add_plane(name, loc, size, rot, mat, layer):
+    """Retângulo de pé (UV 0 a 1) virado para a direção rot (rot 0 = olhando para -y, a câmera)."""
     mesh = bpy.data.meshes.new(name)
     w, h = size
     mesh.from_pydata([(-w / 2, 0, 0), (w / 2, 0, 0), (w / 2, 0, h), (-w / 2, 0, h)], [], [(0, 1, 2, 3)])
@@ -401,6 +468,7 @@ def add_plane(name, loc, size, mat, layer):
     mesh.materials.append(mat)
     obj = bpy.data.objects.new(name, mesh)
     obj.location = loc
+    obj.rotation_euler = (0, 0, rot)
     collection(layer).objects.link(obj)
     return obj
 
@@ -416,14 +484,14 @@ def smooth(points, steps=10):
             out.append(tuple(
                 0.5 * (2 * p1[k] + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t * t
                        + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t ** 3)
-                for k in range(3)))
+                for k in range(len(p1))))
     out.append(points[-1])
     return out
 
 
-def sweep(name, path, width, thick, top_mat, side_mat, layer):
-    """Arrasta um retângulo (width x thick) ao longo do caminho: vira uma via, um cabo, uma passarela.
-    UV em cima: x = metros ao longo, y = 0 a 1 de lado a lado. Dos lados: y = 0 embaixo a 1 em cima."""
+def sweep(name, path, width, thick, mat, layer):
+    """Arrasta um retângulo (width x thick) ao longo do caminho: uma pista, um cabo, um fio de lâmpadas.
+    UV: x = metros ao longo do caminho, y = 0 a 1 de uma borda à outra de cada face."""
     verts, dists = [], []
     dist = 0.0
     for i, p in enumerate(path):
@@ -437,309 +505,377 @@ def sweep(name, path, width, thick, top_mat, side_mat, layer):
         dists.append(dist)
         x, y, z = p
         verts += [(x - sx, y - sy, z), (x + sx, y + sy, z), (x + sx, y + sy, z - thick), (x - sx, y - sy, z - thick)]
-    faces, uvs, mats = [], [], []
+    faces, uvs = [], []
     for i in range(len(path) - 1):
         a, b = 4 * i, 4 * (i + 1)
         d0, d1 = dists[i], dists[i + 1]
-        faces.append((a, b, b + 1, a + 1))  # em cima
-        uvs += [(d0, 0), (d1, 0), (d1, 1), (d0, 1)]
-        mats.append(0)
-        for s0, s1 in ((1, 2), (2, 3), (3, 0)):  # lado, embaixo, lado
+        for s0, s1 in ((0, 1), (1, 2), (2, 3), (3, 0)):
             faces.append((a + s0, b + s0, b + s1, a + s1))
-            uvs += [(d0, 1), (d1, 1), (d1, 0), (d0, 0)]
-            mats.append(1)
+            uvs += [(d0, 0), (d1, 0), (d1, 1), (d0, 1)]
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata(verts, [], faces)
-    uv = mesh.uv_layers.new()
-    uv.data.foreach_set("uv", [c for pair in uvs for c in pair])
-    mesh.polygons.foreach_set("material_index", mats)
-    mesh.materials.append(top_mat)
-    mesh.materials.append(side_mat)
-    bm = bmesh.new()
-    bm.from_mesh(mesh)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bm.to_mesh(mesh)
-    bm.free()
+    mesh.uv_layers.new().data.foreach_set("uv", [c for pair in uvs for c in pair])
+    mesh.materials.append(mat)
     obj = bpy.data.objects.new(name, mesh)
     collection(layer).objects.link(obj)
     return obj
 
 
-# ---------------------------------------------------------------- materiais da cidade
+# ---------------------------------------------------------------- terreno: a baía
 
-TINTS = [(0.07, 0.075, 0.09), (0.09, 0.085, 0.08), (0.06, 0.07, 0.08)]
-tower_mats = [tower_material(f"tower_{i}", lit, warm, TINTS[i % 3]) for i, (lit, warm) in enumerate(
-    [(0.22, 0.55), (0.14, 0.2), (0.3, 0.4), (0.1, 0.7), (0.25, 0.1)]
-)]
-roof_mat = plain_material("roof", (0.05, 0.05, 0.055), 0.7, 0.1, 0.8)
-metal_mat = plain_material("metal", (0.08, 0.085, 0.09), 0.35, 0.8, 0.4)
-neon = {c: neon_material(f"neon_{c}", col, s) for c, col, s in
-        (("cyan", CYAN, 18), ("magenta", MAGENTA, 16), ("violet", VIOLET, 16), ("amber", AMBER, 14))}
-neon_pulse = {c: neon_material(f"neon_{c}_pulse", col, s, True, i * 1.7) for i, (c, col, s) in
-              enumerate((("cyan", CYAN, 18), ("magenta", MAGENTA, 16), ("amber", AMBER, 14)))}
-beacons = [beacon_material(f"beacon_{i}", i / 3) for i in range(3)]
-SCREEN_COLORS = [
-    ((0.9, 0.1, 0.55), (0.25, 0.1, 0.8)),
-    ((0.1, 0.75, 0.85), (0.3, 0.1, 0.7)),
-    ((0.95, 0.45, 0.1), (0.7, 0.1, 0.2)),
-    ((0.9, 0.1, 0.6), (0.1, 0.7, 0.8)),
-]
+def coast(x, y):
+    """Distância (aproximada, em m) até a água: positiva em terra, negativa na água.
+    A baía fica embaixo à direita: a terra da esquerda vem até perto da câmera, ao fundo fica
+    a margem da cidade, e a outra margem fica fora do quadro, à direita."""
+    t = smoothstep(-650, 40, y)
+    left = lerp(80, 170, t) + 28 * math.sin(y / 47) + 12 * math.sin(y / 13 + 1)
+    right = lerp(640, 720, t) + 24 * math.sin(y / 53 + 2) + 10 * math.sin(y / 11)
+    back = 40 + 30 * math.sin(x / 83) + 12 * math.sin(x / 19 + 3)
+    inside = min(x - left, right - x, back - y)  # positivo dentro da baía
+    return -inside
 
 
-def neon_for(color):
-    return neon_pulse[color] if color in neon_pulse and rng.random() < 0.25 else neon[color]
+def ground_height(x, y):
+    d = coast(x, y)
+    if d < 0:
+        return max(-8.0, d * 0.6)  # fundo da baía
+    rise = min(d, 450) / 450 * 20  # sobe para dentro
+    hills = 9 * max(0.0, math.sin(x / 150 + 1) * math.cos(y / 180 - 0.5))
+    return min(1.0, d / 5) * (2.0 + rise + hills)  # a beira sobe rápido, depois o chão ondula
 
 
-# ---------------------------------------------------------------- o terreno: ilha, canal e a outra margem
-
-CHANNEL = (195.0, 305.0)  # o canal que separa a ilha (esquerda) da outra margem (direita)
-SHORE_Y = 40.0  # a beira da água, na frente
-
-
-def on_channel(x, half):
-    return x + half > CHANNEL[0] - 6 and x - half < CHANNEL[1] + 6
+gg = Graph("ground")
+gpos = gg.node("ShaderNodeNewGeometry").outputs["Position"]
+gx, gy, gz = gg.xyz(gpos)
+g_col = grime(gg, gpos, (0.04, 0.04, 0.045), 0.8)
 
 
-ground_mat = plain_material("ground", (0.035, 0.035, 0.04), 0.85, 0.0, 0.8)
-add_box("island", ((-600 + CHANNEL[0]) / 2, 500, -1), (CHANNEL[0] + 600, 920, 1), ground_mat, "near")
-add_box("mainland", ((CHANNEL[1] + 700) / 2, 500, -1), (700 - CHANNEL[1], 920, 1), ground_mat, "near")
+def near_line(g, coord, spacing, width):
+    """1 perto das linhas que se repetem a cada spacing metros (as ruas)."""
+    return g.math("LESS_THAN", g.math("ABSOLUTE", g.math("SUBTRACT", g.math("FRACT", g.math("DIVIDE", coord, spacing)), 0.5)), width)
+
+
+# postes nas ruas: uma grade de ruas a cada 45 m, um poste a cada 16 m
+lamp_dots = gg.math("MINIMUM", gg.math("ADD",
+                                       gg.math("MULTIPLY", near_line(gg, gx, 45.0, 0.008), near_line(gg, gy, 16.0, 0.02)),
+                                       gg.math("MULTIPLY", near_line(gg, gy, 45.0, 0.008), near_line(gg, gx, 16.0, 0.02))), 1.0)
+ground_mat = gg.done(gg.add(gg.bsdf(g_col, 0.85), city_glow(gg, g_col, gz, 0.35), gg.emission(AMBER, gg.math("MULTIPLY", lamp_dots, 6.0))))
+
+RES = 8.0
+X0, X1, Y0, Y1 = -900.0, 900.0, -900.0, 1300.0
+cols, rows = int((X1 - X0) / RES) + 1, int((Y1 - Y0) / RES) + 1
+verts = [(X0 + i * RES, Y0 + j * RES, ground_height(X0 + i * RES, Y0 + j * RES)) for j in range(rows) for i in range(cols)]
+faces = [(j * cols + i, j * cols + i + 1, (j + 1) * cols + i + 1, (j + 1) * cols + i) for j in range(rows - 1) for i in range(cols - 1)]
+terrain_mesh = bpy.data.meshes.new("terrain")
+terrain_mesh.from_pydata(verts, [], faces)
+terrain_mesh.materials.append(ground_mat)
+collection("ground").objects.link(bpy.data.objects.new("terrain", terrain_mesh))
 
 water = Graph("water")
 wpos = water.node("ShaderNodeNewGeometry").outputs["Position"]
-ripple_vec = water.node("ShaderNodeMapping")
-water.link(wpos, ripple_vec.inputs["Vector"])
-ripple_vec.inputs["Scale"].default_value = (1.0, 4.0, 1.0)  # ondas compridas, deitadas
-wave_n = water.noise(ripple_vec.outputs[0], 0.35, 8)
+ripple = water.node("ShaderNodeMapping")
+water.link(wpos, ripple.inputs["Vector"])
+ripple.inputs["Scale"].default_value = (1.0, 4.0, 1.0)  # ondas compridas, deitadas
 bump = water.node("ShaderNodeBump")
 bump.inputs["Strength"].default_value = 0.12
-water.link(wave_n, bump.inputs["Height"])
+water.link(water.noise(ripple.outputs[0], 0.35, 8), bump.inputs["Height"])
 wb = water.node("ShaderNodeBsdfPrincipled")
 wb.inputs["Base Color"].default_value = rgba((0.01, 0.015, 0.02))
 wb.inputs["Roughness"].default_value = 0.05
 wb.inputs["Specular IOR Level"].default_value = 0.6
 water.link(bump.outputs[0], wb.inputs["Normal"])
 water.done(wb.outputs[0])
-add_box("water", (0, 0, -1.6), (3000, 2400, 1), water.mat, "water")
-
-# Calçadão com postes na beira da água (ilha e outra margem) e nas margens do canal
-lamps = bulbs_material("shore_lamps", AMBER, 9.0, 14.0)
-dark_mat = plain_material("dark", (0.04, 0.04, 0.045), 0.5, 0.3)
-for name, path in (
-    ("shore_island", [(-620, SHORE_Y, 1.2), (CHANNEL[0], SHORE_Y, 1.2)]),
-    ("shore_main", [(CHANNEL[1], SHORE_Y, 1.2), (720, SHORE_Y, 1.2)]),
-    ("shore_ch_l", [(CHANNEL[0], SHORE_Y, 1.2), (CHANNEL[0], 700, 1.2)]),
-    ("shore_ch_r", [(CHANNEL[1], SHORE_Y, 1.2), (CHANNEL[1], 700, 1.2)]),
-):
-    sweep(name, path, 0.8, 0.8, lamps, lamps, "near")
+add_box("water", (0, 300, -0.4), (3000, 3000, 0.4), water.mat, "ground")
 
 
-# ---------------------------------------------------------------- rodovias emaranhadas
+# ---------------------------------------------------------------- as rodovias (duas, entre os prédios)
 
-road_paths = []  # pontos de todas as vias (para os prédios não nascerem em cima delas)
-DECK_Z = 30.0
-BRIDGE_Y = 62.0
+road_points = []  # para os prédios não nascerem em cima das pistas
+road_mat = road_material("road")
+lamp_mat = bulbs_material("road_lamps", AMBER, 12.0, 12.0)
+pillar_mat = plain_material("pillar", (0.06, 0.06, 0.065), 0.7, 0.1)
 
 
-def road(name, points, road_id, side_color, width=16.0, pillars=True, layer="near"):
-    path = smooth(points)
-    sweep(name, path, width, 2.2, road_material(f"{name}_top", road_id), road_side_material(f"{name}_side", side_color), layer)
-    road_paths.extend(path)
-    if not pillars:
-        return
+def road(name, points, deck, width=16.0):
+    """Pista elevada que segue o terreno (deck metros acima dele), com pilares em terra e lâmpadas
+    nas bordas. Devolve o caminho e os pontos que ficam sobre a água (para a ponte)."""
+    flat = smooth(points, 12)
+    zs = [max(ground_height(x, y), 0.0) + deck for x, y in flat]
+    for _ in range(12):  # alisa a altura (a pista não acompanha cada morrinho)
+        zs = [zs[0]] + [(zs[i - 1] + zs[i] + zs[i + 1]) / 3 for i in range(1, len(zs) - 1)] + [zs[-1]]
+    path = [(x, y, z) for (x, y), z in zip(flat, zs)]
+    sweep(name, path, width, 2.4, road_mat, "roads")
+    for side in (-1, 1):  # fio de lâmpadas nas duas bordas
+        edge = []
+        for i, (x, y, z) in enumerate(path):
+            a, b = path[max(i - 1, 0)], path[min(i + 1, len(path) - 1)]
+            tx, ty = b[0] - a[0], b[1] - a[1]
+            length = math.hypot(tx, ty) or 1.0
+            edge.append((x - ty / length * width / 2 * side, y + tx / length * width / 2 * side, z + 1.0))
+        sweep(f"{name}_lamps_{side}", edge, 0.35, 0.35, lamp_mat, "roads")
+    road_points.extend((x, y) for x, y, _ in path)
+    over_water = []
     walked = 0.0
     for a, b in zip(path, path[1:]):
         walked += math.dist(a, b)
-        if walked >= 34 and b[2] > 6 and not on_channel(b[0], 3):
+        g_h = ground_height(b[0], b[1])
+        if g_h <= 0.2:
+            over_water.append(b)
+        elif walked >= 32:
             walked = 0.0
-            add_box(f"{name}_pillar_{len(road_paths)}_{b[0]:.0f}", (b[0], b[1], 0), (3.2, 3.2, b[2] - 2.2), roof_mat, layer)
+            prism(f"{name}_pillar_{len(road_points)}_{int(b[0])}", footprint("box", 3.4, 3.4), b[2] - 2.4 - g_h + 1,
+                  pillar_mat, "roads", (b[0], b[1], g_h - 1), 0.0)
+    return path, over_water
 
 
-# Expressa da beira-mar: segue a margem, sobe e vira a ponte, continua na outra margem
-road("road_shore", [(-640, 52, 14), (-420, 55, 14), (-200, 50, 16), (0, 54, 16), (120, 58, 22),
-                    (CHANNEL[0] - 25, BRIDGE_Y, DECK_Z), (CHANNEL[0] + 5, BRIDGE_Y, DECK_Z)], 1, CYAN)
-road("road_bridge", [(CHANNEL[0] - 6, BRIDGE_Y, DECK_Z), (CHANNEL[1] + 6, BRIDGE_Y, DECK_Z)], 2, CYAN, 18, pillars=False)
-road("road_main", [(CHANNEL[1] - 5, BRIDGE_Y, DECK_Z), (CHANNEL[1] + 40, 60, 26), (480, 54, 16), (720, 52, 14)], 3, CYAN)
-# Via alta ondulada, cruzando por cima e por baixo da expressa
-road("road_upper", [(-620, 80, 34), (-470, 64, 42), (-330, 88, 28), (-190, 70, 46), (-40, 92, 30),
-                    (90, 72, 44), (CHANNEL[0] - 12, 96, 36)], 4, AMBER)
-# Via que mergulha: começa embaixo, passa por cima de tudo e desce para dentro da cidade
-road("road_dive", [(-560, 100, 8), (-430, 76, 24), (-300, 48, 50), (-150, 84, 20), (-60, 60, 40),
-                   (40, 98, 12), (130, 118, 30), (150, 170, 46)], 5, MAGENTA)
-# Trevo: uma volta em espiral ligando a expressa à via alta
-helix = [(-260 + 30 * math.cos(a), 78 + 22 * math.sin(a), 14 + 26 * (a / TAU))
-         for a in (i * TAU / 16 for i in range(17))]
-road("road_loop", [(-320, 54, 14), *helix, (-180, 70, 40)], 6, AMBER, 12)
-# Rampa que entra na cidade, entre os prédios
-road("road_ramp", [(-100, 52, 16), (-80, 90, 24), (-110, 150, 34), (-70, 220, 42)], 7, CYAN, 12)
+# Rodovia 1: atravessa a cidade em diagonal, entre os prédios, do canto esquerdo até o fundo à direita
+road("road_city", [(-600, -450), (-420, -300), (-250, -80), (-120, 120), (40, 230), (260, 280), (480, 360), (720, 430)], 26.0)
+# Rodovia 2: vem da outra margem, cruza a baía numa ponte estaiada e entra na cidade (mais alta: passa por cima da 1)
+bridge_path, bridge_water = road("road_bay", [(820, -330), (600, -220), (420, -110), (260, 20), (150, 130), (60, 300), (-100, 420), (-260, 600)], 44.0, 18.0)
+
+# A ponte estaiada: uma torre no meio do trecho sobre a água, com cabos em leque dos dois lados
+cable_mat = neon_material("cables", (0.85, 0.95, 1.0), 5.0)
+if bridge_water:
+    mid = bridge_water[len(bridge_water) // 2]
+    k = bridge_path.index(mid)
+    px_, py_, pz_ = mid
+    top = pz_ + 95
+    prism("pylon", footprint("chamfer", 7, 7), top + 8, pillar_mat, "roads", (px_, py_, -8), 0.0)
+    add_box("pylon_beacon", (px_, py_, top), (2, 2, 2), beacon_material("beacon_bridge", 0.3), "roads")
+    for direction in (-1, 1):
+        for c in range(1, 9):
+            j = k + direction * c * 3
+            if 0 <= j < len(bridge_path):
+                x, y, z = bridge_path[j]
+                sweep(f"cable_{direction}_{c}", [(px_, py_, top - c * 6), (x, y, z + 0.5)], 0.35, 0.35, cable_mat, "roads")
 
 
-def near_road(x, y, half):
-    return any(abs(px - x) < half + 12 and abs(py - y) < half + 12 for px, py, _ in road_paths[::3])
+def near_road(x, y, r):
+    return any(abs(px - x) < r + 14 and abs(py - y) < r + 14 for px, py in road_points[::2])
+
+
+# ---------------------------------------------------------------- materiais dos prédios
+
+BODIES = [(0.07, 0.075, 0.09), (0.09, 0.085, 0.08), (0.06, 0.07, 0.08), (0.08, 0.08, 0.085)]
+STYLE_MATS = {
+    "grid": [facade_material(f"grid_{i}", "grid", BODIES[i], COOL_WINDOW, s, w)
+             for i, (s, w) in enumerate([(0.22, 0.7), (0.15, 0.4), (0.3, 0.8), (0.12, 0.2)])],
+    "ribbon": [facade_material(f"ribbon_{i}", "ribbon", BODIES[i], COOL_WINDOW, s, w)
+               for i, (s, w) in enumerate([(0.3, 0.2), (0.2, 0.6), (0.4, 0.1)])],
+    "curtain": [facade_material(f"curtain_{i}", "curtain", BODIES[i], c)
+                for i, c in enumerate([TEAL_GLASS, (0.55, 0.5, 1.0), CYAN, (0.95, 0.75, 0.55)])],
+    "fins": [facade_material(f"fins_{i}", "fins", BODIES[i], c, 0.12, 0.5)
+             for i, c in enumerate([CYAN, VIOLET, MAGENTA, (0.4, 0.9, 1.0)])],
+    "media": [facade_material(f"media_{i}", "media", BODIES[i], CYAN) for i in range(2)],
+}
+LOW_MATS = [facade_material(f"low_{i}", ("grid", "ribbon")[i % 2], BODIES[i], COOL_WINDOW, s, 0.85)
+            for i, s in enumerate([0.35, 0.3, 0.45, 0.25])]
+roof_mat = plain_material("roof", (0.05, 0.05, 0.055), 0.7, 0.1, 0.8)
+neon = {c: neon_material(f"neon_{c}", col, s) for c, col, s in
+        (("cyan", CYAN, 16), ("magenta", MAGENTA, 14), ("violet", VIOLET, 14), ("amber", AMBER, 12))}
+neon_pulse = {c: neon_material(f"neon_{c}_pulse", col, s, True, i * 1.7) for i, (c, col, s) in
+              enumerate((("cyan", CYAN, 16), ("magenta", MAGENTA, 14), ("amber", AMBER, 12)))}
+SCREEN_COLORS = [
+    ((0.9, 0.1, 0.55), (0.25, 0.1, 0.8)),
+    ((0.1, 0.75, 0.85), (0.3, 0.1, 0.7)),
+    ((0.95, 0.45, 0.1), (0.7, 0.1, 0.2)),
+    ((0.9, 0.1, 0.6), (0.1, 0.7, 0.8)),
+]
+# Poucos materiais repetidos (cada material novo custa tempo de compilação no Eevee)
+screens = [screen_material(f"screen_{i}", *SCREEN_COLORS[i % 4], *SCREEN_COLORS[(i + 1 + i // 4) % 4], i) for i in range(8)]
+SIGN_COLORS = [MAGENTA, CYAN, AMBER, VIOLET, (1.0, 0.3, 0.3), (0.5, 1.0, 0.8)]
+signs = [sign_material(f"sign_{i}", SIGN_COLORS[i % len(SIGN_COLORS)], i) for i in range(12)]
+
+
+def neon_for(color):
+    return neon_pulse[color] if color in neon_pulse and rng.random() < 0.3 else neon[color]
+
+
+def pick_style(cls):
+    roll = rng.random()
+    if cls == "tall":
+        return "curtain" if roll < 0.35 else "ribbon" if roll < 0.6 else "fins" if roll < 0.82 else "grid"
+    return "ribbon" if roll < 0.35 else "grid" if roll < 0.7 else "curtain" if roll < 0.88 else "fins"
 
 
 # ---------------------------------------------------------------- os prédios
 
-# Faixas de profundidade (viram as camadas do parallax mais tarde). A câmera olha para +y.
-BANDS = [
-    ("near", 95, 160, (10, 26), (25, 110), 40),
-    ("mid", 160, 290, (12, 30), (60, 220), 64),
-    ("far", 290, 540, (14, 34), (40, 170), 90),
-    ("horizon", 540, 900, (20, 50), (20, 90), 80),
-]
-
-towers = []  # (layer, x, y, w, d, base_height, top_x, top_y, top_w, top_d, total_height)
+CAM = (40.0, -780.0, 125.0)
+DOWNTOWN = (60.0, 380.0)
+buildings = []  # cada prédio: dict com posição, giro, contorno, alturas e classe
+spots = {}  # grade de 60 m: célula -> lista de (x, y, raio) já ocupados
 
 
-def roof_stuff(name, x, y, w, d, z, layer, tall):
-    """Máquinas no telhado e, nos prédios altos, uma antena com luz de aviso."""
-    for k in range(rng.randint(1, 4)):
-        s = rng.uniform(2, min(7, w * 0.3))
-        add_box(f"{name}_hvac_{k}", (x + rng.uniform(-w, w) * 0.3, y + rng.uniform(-d, d) * 0.3, z),
-                (s, s * rng.uniform(0.6, 1.4), rng.uniform(1.5, 5)), roof_mat, layer)
-    if tall and rng.random() < 0.55:
-        ax, ay = x + rng.uniform(-w, w) * 0.25, y + rng.uniform(-d, d) * 0.25
-        ah = rng.uniform(15, 45)
-        add_box(f"{name}_antenna", (ax, ay, z), (0.7, 0.7, ah), metal_mat, layer)
-        add_box(f"{name}_beacon", (ax, ay, z + ah), (1.4, 1.4, 1.4), rng.choice(beacons), layer)
+def district_angle(x, y):
+    """Bairros com a mesma direção de ruas; alguns na diagonal."""
+    cell = (math.floor(x / 230), math.floor(y / 230))
+    angles = [0, 0, 0, 18, -32, 45, 12, -15]
+    return math.radians(angles[hash(cell) % len(angles)])
 
 
-def build_tower(name, layer, x, y, w, d, h, mat):
-    """Prédio em degraus: a base, depois 0 a 2 andares mais estreitos (deslocados de leve).
-    Alguns têm a base partida ao meio por um vão estreito (recorte de cima a baixo)."""
-    tiers = rng.choice([1, 2, 2, 3]) if h > 50 else 1
-    shares = [rng.uniform(0.45, 0.7) for _ in range(tiers - 1)]
-    z, cx, cy, cw, cd = 0.0, x, y, w, d
+def visible(x, y, margin=1.15):
+    dy = y - CAM[1]
+    return dy > 60 and abs(x - CAM[0]) < dy * 0.64 * margin
+
+
+def on_land(x, y, r):
+    return all(coast(x + ox, y + oy) > 6 for ox, oy in ((0, 0), (r, 0), (-r, 0), (0, r), (0, -r)))
+
+
+def free(x, y, r):
+    # prédios podem encostar e até se sobrepor um pouco (disputando espaço)
+    cx, cy = int(x // 60), int(y // 60)
+    return all(math.hypot(x - sx, y - sy) > (r + sr) * 0.72
+               for i in (-1, 0, 1) for j in (-1, 0, 1) for sx, sy, sr in spots.get((cx + i, cy + j), ()))
+
+
+def build(name, x, y, w, d, h, cls, kind=None, style=None, rot=None):
+    z0 = ground_height(x, y) - 1.5
+    rot = district_angle(x, y) + math.radians(rng.uniform(-4, 4)) if rot is None else rot
+    kind = kind or rng.choice(["box", "box", "box", "chamfer", "chamfer", "cyl"] if cls == "tall"
+                              else ["box", "box", "box", "chamfer", "wedge"])
+    mat = rng.choice(LOW_MATS) if cls == "low" else rng.choice(STYLE_MATS[style or pick_style(cls)])
+    pts = footprint("box" if kind == "wedge" else kind, w, d)
+    tiers = 1 if cls == "low" or kind in ("cyl", "wedge") else rng.choice([1, 2, 2, 3])
+    shares = [rng.uniform(0.5, 0.72) for _ in range(tiers - 1)]
+    z, left, cur, ox, oy = z0, h, pts, 0.0, 0.0
     base_h = None
-    left = h
     for t in range(tiers):
         th = left * shares[t] if t < tiers - 1 else left
-        if t == 0 and h > 70 and w > 16 and rng.random() < 0.3:
-            gap = rng.uniform(2.5, 4.5)  # o vão que parte o prédio
-            half = (cw - gap) / 2
-            add_box(f"{name}_a", (cx - (gap + half) / 2, cy, z), (half, cd, th), mat, layer)
-            add_box(f"{name}_b", (cx + (gap + half) / 2, cy, z), (half, cd, th), mat, layer)
-            add_box(f"{name}_slit", (cx, cy + cd * 0.25, z + 2), (gap, 0.5, th - 4), neon_for(rng.choice(["cyan", "magenta", "amber"])), layer)
-        else:
-            add_box(f"{name}_{t}", (cx, cy, z), (cw, cd, th), mat, layer)
-        if t == 0:
-            base_h = th
+        slope = rng.uniform(0.15, 0.35) * min(w, th) * rng.choice([-1, 1]) if kind == "wedge" else 0.0
+        cx, cy = to_world(x, y, rot, ox, oy)
+        prism(f"{name}_{t}", cur, th, mat, cls, (cx, cy, z), rot, slope)
+        base_h = base_h or th
         z += th
         left -= th
         if t < tiers - 1:  # o próximo degrau é mais estreito, às vezes puxado para um lado
-            nw, nd = cw * rng.uniform(0.55, 0.85), cd * rng.uniform(0.55, 0.85)
-            cx += rng.uniform(-1, 1) * (cw - nw) / 2
-            cy += rng.uniform(-1, 1) * (cd - nd) / 2
-            cw, cd = nw, nd
-    if layer != "horizon":
-        roof_stuff(name, cx, cy, cw, cd, z, layer, h > 90)
-    towers.append((layer, x, y, w, d, base_h, cx, cy, cw, cd, h))
+            k = rng.uniform(0.6, 0.85)
+            ox += rng.uniform(-1, 1) * (1 - k) * w / 2
+            oy += rng.uniform(-1, 1) * (1 - k) * d / 2
+            cur = [(px * k, py * k) for px, py in cur]
+    b = dict(x=x, y=y, z0=z0, rot=rot, pts=pts, w=w, d=d, h=h, base_h=base_h, cls=cls, kind=kind,
+             top=(to_world(x, y, rot, ox, oy), cur, z))
+    buildings.append(b)
+    spots.setdefault((int(x // 60), int(y // 60)), []).append((x, y, max(w, d) / 2))
+    return b
 
 
-for layer, y0, y1, width, height, count in BANDS:
-    placed = 0
-    tries = 0
-    while placed < count and tries < count * 20:
-        tries += 1
-        x = rng.uniform(-420, 560)
-        y = rng.uniform(y0, y1)
-        w, d = rng.uniform(*width), rng.uniform(*width)
-        if on_channel(x, w / 2) or (layer in ("near", "mid") and near_road(x, y, max(w, d) / 2)):
-            continue
-        center = math.exp(-(x / 170) ** 2)  # mais alto no meio da ilha (o centro financeiro)
-        if x > CHANNEL[1]:
-            center *= 0.4  # a outra margem é mais baixa
-        hgt = rng.uniform(*height) * (0.6 + 0.8 * center)
-        build_tower(f"{layer}_{placed}", layer, x, y, w, d, hgt, rng.choice(tower_mats))
-        placed += 1
-
-# Megatorres: poucas, muito altas, a silhueta que se reconhece de longe
-for i, (x, y, w, h) in enumerate([(-38, 200, 22, 320), (12, 240, 30, 380), (64, 180, 18, 260)]):
-    mat = rng.choice(tower_mats)
-    add_box(f"mega_{i}", (x, y, 0), (w, w, h * 0.62), mat, "mid")
-    add_box(f"mega_{i}_mid", (x, y, h * 0.62), (w * 0.78, w * 0.78, h * 0.38), mat, "mid")
-    add_box(f"mega_{i}_crown", (x, y, h), (w * 0.55, w * 0.55, 24), mat, "mid")
-    add_box(f"mega_{i}_spire", (x, y, h + 24), (1.2, 1.2, 40), neon["cyan"], "mid")
-    add_box(f"mega_{i}_beacon", (x, y, h + 64), (1.8, 1.8, 1.8), beacons[i % 3], "mid")
-    towers.append(("mid", x, y, w, w, h * 0.62, x, y, w * 0.78, w * 0.78, h))
+def size_for(x, y):
+    """Classe e tamanho do prédio pelo lugar: alto no centro, baixo perto da câmera e nas bordas."""
+    dd = math.hypot(x - DOWNTOWN[0], (y - DOWNTOWN[1]) * 0.8)
+    near_cam = smoothstep(-200, -620, y)
+    roll = rng.random()
+    tall_p = 0.5 * (1 - smoothstep(150, 520, dd)) * (1 - near_cam)
+    mid_p = 0.45 * (1 - near_cam * 0.85)
+    if roll < tall_p:
+        w = rng.uniform(20, 40)
+        return "tall", w, w * rng.uniform(0.7, 1.3), rng.uniform(100, 250) * (1 - 0.4 * smoothstep(0, 500, dd))
+    if roll < tall_p + mid_p:
+        w = rng.uniform(14, 34)
+        return "mid", w, w * rng.uniform(0.6, 1.4), rng.uniform(32, 95) * (1 - 0.45 * near_cam)
+    w = rng.uniform(10, 26)
+    return "low", w, w * rng.uniform(0.6, 1.5), FLOOR * rng.randint(2, 8) + 1.5
 
 
-def ring(name, x, y, w, d, z, mat, layer, t=0.6):
-    """Anel de luz em volta do prédio (4 faixas finas, um pouco para fora da fachada)."""
-    add_box(f"{name}_s", (x, y - d / 2 - 0.2, z), (w + 0.4, 0.3, t), mat, layer)
-    add_box(f"{name}_n", (x, y + d / 2 + 0.2, z), (w + 0.4, 0.3, t), mat, layer)
-    add_box(f"{name}_w", (x - w / 2 - 0.2, y, z), (0.3, d + 0.4, t), mat, layer)
-    add_box(f"{name}_e", (x + w / 2 + 0.2, y, z), (0.3, d + 0.4, t), mat, layer)
-
-
-for n, (layer, x, y, w, d, bh, tx, ty, tw, td, h) in enumerate(towers):
-    if layer == "horizon":
+# Megatorres primeiro (a silhueta que se reconhece de longe), depois o resto, disputando espaço
+megas = [
+    build("mega_fins", -10, 520, 34, 34, 330, "tall", "chamfer", "fins", math.radians(8)),
+    build("mega_glass", 90, 400, 40, 36, 300, "tall", "box", "curtain", 0.0),
+    build("mega_media", 210, 470, 36, 36, 240, "tall", "cyl", "media", 0.0),
+]
+target, tries = 1150, 0
+while len(buildings) < target and tries < target * 40:
+    tries += 1
+    x = rng.uniform(-750, 750)
+    y = -700 + 1950 * rng.random() ** 1.5  # sorteia mais perto da câmera: a frente fica apertada
+    if not visible(x, y):
         continue
-    # anéis de luz perto do topo (como coroas acesas)
-    if h > 90 and rng.random() < 0.5:
-        color = rng.choice(["cyan", "cyan", "magenta", "amber"])
-        mat = neon_for(color)
+    cls, w, d, h = size_for(x, y)
+    r = max(w, d) / 2
+    if not on_land(x, y, r) or not free(x, y, r) or near_road(x, y, r):
+        continue
+    build(f"b{len(buildings)}", x, y, w, d, h, cls)
+
+
+# ---------------------------------------------------------------- detalhes nos prédios
+
+def facing_camera(b):
+    """A face do prédio mais virada para a câmera: (meio da face, normal, largura)."""
+    best = None
+    pts = b["pts"]
+    for i, (ax, ay) in enumerate(pts):
+        bx, by = pts[(i + 1) % len(pts)]
+        ex, ey = bx - ax, by - ay
+        length = math.hypot(ex, ey)
+        wnx, wny = to_world(0, 0, b["rot"], ey / length, -ex / length)
+        mx, my = to_world(b["x"], b["y"], b["rot"], (ax + bx) / 2, (ay + by) / 2)
+        to_cam = (CAM[0] - mx, CAM[1] - my)
+        score = (wnx * to_cam[0] + wny * to_cam[1]) / (math.hypot(*to_cam) or 1)
+        if best is None or score > best[0]:
+            best = (score, (mx, my), (wnx, wny), length)
+    return best[1:]
+
+
+def ring(name, b, z, mat, t=0.6):
+    """Anel de luz em volta do topo (o contorno do último degrau, um pouco para fora)."""
+    (cx, cy), cur, _ = b["top"]
+    grown = [(px * 1.03 + math.copysign(0.3, px), py * 1.03 + math.copysign(0.3, py)) for px, py in cur]
+    prism(name, grown, t, mat, b["cls"], (cx, cy, z), b["rot"])
+
+
+for n, b in enumerate(buildings):
+    cls, h, z0 = b["cls"], b["h"], b["z0"]
+    (cx, cy), cur, top_z = b["top"]
+    face_mid, normal, face_w = facing_camera(b)
+    plane_rot = math.atan2(normal[0], -normal[1])
+    out = (face_mid[0] + normal[0] * 0.35, face_mid[1] + normal[1] * 0.35)
+
+    if b["kind"] != "wedge":  # máquinas no telhado (e caixas d'água redondas nos baixos)
+        for k in range(rng.randint(1, 4) if cls != "tall" else rng.randint(0, 2)):
+            s = rng.uniform(2, max(2.5, min(7, b["w"] * 0.3)))
+            wx, wy = to_world(cx, cy, b["rot"], rng.uniform(-0.3, 0.3) * b["w"], rng.uniform(-0.3, 0.3) * b["d"])
+            kind = "cyl" if cls == "low" and rng.random() < 0.3 else "box"
+            prism(f"roof_{n}_{k}", footprint(kind, s, s * rng.uniform(0.7, 1.3)), rng.uniform(1.5, 5), roof_mat, cls,
+                  (wx, wy, top_z), b["rot"])
+
+    if cls == "tall" and rng.random() < 0.45:  # anéis de luz perto do topo
+        mat = neon_for(rng.choice(["cyan", "cyan", "magenta", "amber"]))
         for k in range(rng.choice([1, 2, 3])):
-            ring(f"ring_{n}_{k}", tx, ty, tw, td, h * (0.97 - k * 0.04), mat, layer)
-    # faixas de neon verticais na fachada da frente da base
-    if rng.random() < 0.45:
-        color = rng.choice(["cyan", "cyan", "magenta", "violet", "amber"])
-        mat = neon_for(color)
-        strips = rng.choice([1, 2, 4])
-        for s in range(strips):
-            sx = x - w / 2 + w * (s + 0.5) / strips if strips > 1 else x + rng.choice([-1, 1]) * w / 2
-            add_box(f"neon_{n}_{s}", (sx, y - d / 2 - 0.15, bh * 0.05), (0.25, 0.25, bh * rng.uniform(0.6, 0.95)), mat, layer)
-    # telão na fachada da frente
-    if layer in ("near", "mid") and bh > 45 and rng.random() < 0.38:
-        a, b = rng.choice(SCREEN_COLORS)
-        c, dd = rng.choice(SCREEN_COLORS)
-        sw = w * rng.uniform(0.6, 0.9)
-        sh = min(bh * 0.45, sw * rng.uniform(1.2, 2.4))
-        z = rng.uniform(bh * 0.15, max(bh * 0.15, bh - sh - 4))
-        add_plane(f"screen_{n}", (x, y - d / 2 - 0.3, z), (sw, sh), screen_material(f"screen_{n}", a, b, c, dd, n), layer)
+            ring(f"ring_{n}_{k}", b, top_z - 2 - k * 5, mat)
+    if cls in ("tall", "mid") and b["kind"] != "cyl" and rng.random() < 0.3:  # neon nas quinas da frente
+        mat = neon_for(rng.choice(["cyan", "magenta", "violet", "amber"]))
+        corners = sorted(b["pts"], key=lambda p: to_world(b["x"], b["y"], b["rot"], *p)[1])[:2]
+        for k, (lx, ly) in enumerate(corners):
+            wx, wy = to_world(b["x"], b["y"], b["rot"], lx * 1.01, ly * 1.01)
+            add_box(f"edge_{n}_{k}", (wx, wy, z0 + 4), (0.35, 0.35, b["base_h"] * rng.uniform(0.6, 0.95)), mat, cls, b["rot"])
+    if cls in ("tall", "mid") and b["base_h"] > 40 and rng.random() < 0.22:  # telão na face da frente
+        sw = face_w * rng.uniform(0.55, 0.85)
+        sh = min(b["base_h"] * 0.45, sw * rng.uniform(1.1, 2.2))
+        z = z0 + rng.uniform(b["base_h"] * 0.2, max(b["base_h"] * 0.2, b["base_h"] - sh - 4))
+        add_plane(f"screen_{n}", (out[0], out[1], z), (sw, sh), plane_rot, rng.choice(screens), cls)
+    elif cls in ("low", "mid") and rng.random() < 0.3:  # letreiro vertical com símbolos
+        sw = rng.uniform(2.2, 4.0)
+        sh = min(h * 0.7, sw * rng.uniform(3.5, 6))
+        z = z0 + rng.uniform(4.5, max(4.6, h - sh - 1))
+        offset = rng.uniform(-0.3, 0.3) * face_w
+        sx, sy = out[0] + normal[1] * offset, out[1] - normal[0] * offset
+        add_plane(f"sign_{n}", (sx, sy, z), (sw, sh), plane_rot, rng.choice(signs), cls)
 
-# Passarelas entre prédios vizinhos da mesma faixa, com uma linha de luz embaixo
-walk_mat = plain_material("walkway", (0.07, 0.075, 0.085), 0.3, 0.5, 0.4)
-walks = 0
-near_mid = [t for t in towers if t[0] in ("near", "mid")]
-for i, a in enumerate(near_mid):
-    for b in near_mid[i + 1:]:
-        if walks >= 28:
-            break
-        (_, ax, ay, aw, ad, ah, *_), (_, bx, by, bw, bd, bh, *_) = a, b
-        left, right = (a, b) if ax < bx else (b, a)
-        gap = (right[1] - right[3] / 2) - (left[1] + left[3] / 2)
-        if 6 < gap < 45 and abs(ay - by) < min(ad, bd) * 0.35 and rng.random() < 0.6:
-            z = min(ah, bh) * rng.uniform(0.25, 0.75)
-            mid_x = (left[1] + left[3] / 2 + right[1] - right[3] / 2) / 2
-            y = (ay + by) / 2
-            add_box(f"walk_{walks}", (mid_x, y, z), (gap + 1, 4.5, 3.5), walk_mat, a[0])
-            add_box(f"walk_{walks}_light", (mid_x, y - 2.4, z + 0.4), (gap + 1, 0.2, 0.3), neon["cyan" if walks % 3 else "amber"], a[0])
-            walks += 1
+# Uma antena só, na torre mais alta, com a luz de aviso
+(mx, my), _, mz = megas[0]["top"]
+add_box("antenna", (mx, my, mz), (1.2, 1.2, 55), plain_material("metal", (0.08, 0.085, 0.09), 0.35, 0.8, 0.4), "tall")
+add_box("antenna_beacon", (mx, my, mz + 55), (2.2, 2.2, 2.2), beacon_material("beacon", 0.0), "tall")
+
+# Uma passarela gigante ligando as duas megatorres lá no alto
+a, b = megas[0], megas[1]
+span_rot = math.atan2(b["y"] - a["y"], b["x"] - a["x"])
+span_len = math.hypot(b["x"] - a["x"], b["y"] - a["y"])
+span_mid = ((a["x"] + b["x"]) / 2, (a["y"] + b["y"]) / 2)
+add_box("skybridge", (*span_mid, 175), (span_len, 12, 9), STYLE_MATS["ribbon"][0], "tall", span_rot)
+add_box("skybridge_light", (*span_mid, 174.5), (span_len, 12.6, 0.6), neon["cyan"], "tall", span_rot)
 
 
-# ---------------------------------------------------------------- a ponte pênsil sobre o canal
-
-P1, P2 = CHANNEL[0] + 22, CHANNEL[1] - 22  # as duas torres da ponte
-TOP = 105.0
-for px in (P1, P2):
-    for side in (-1, 1):
-        add_box(f"pylon_{px:.0f}_{side}", (px, BRIDGE_Y + side * 10, 0), (4.5, 4.5, TOP), roof_mat, "near")
-    for z in (DECK_Z + 18, TOP - 8):
-        add_box(f"pylon_{px:.0f}_beam_{z:.0f}", (px, BRIDGE_Y, z), (4.5, 24.5, 4), roof_mat, "near")
-    add_box(f"pylon_{px:.0f}_beacon", (px, BRIDGE_Y - 10, TOP), (2, 2, 2), beacons[0], "near")
-cable_mat = bulbs_material("cable_lights", (0.95, 0.85, 0.7), 6.0, 10.0)
-for side in (-1, 1):
-    cy = BRIDGE_Y + side * 10
-    span = [(P1 + (P2 - P1) * k / 24, cy, DECK_Z + 6 + (TOP - DECK_Z - 6) * (2 * k / 24 - 1) ** 2) for k in range(25)]
-    left_back = [(CHANNEL[0] - 30, cy, DECK_Z + 1), (P1, cy, TOP)]
-    right_back = [(P2, cy, TOP), (CHANNEL[1] + 30, cy, DECK_Z + 1)]
-    for k, path in enumerate((span, left_back, right_back)):
-        sweep(f"cable_{side}_{k}", path, 0.9, 0.9, cable_mat, cable_mat, "near")
-    for x, _, z in span[1:-1]:  # tirantes verticais até o tabuleiro
-        add_box(f"hanger_{side}_{x:.0f}", (x, cy, DECK_Z), (0.25, 0.25, z - DECK_Z), metal_mat, "near")
-
-
-# ---------------------------------------------------------------- céu e névoa
+# ---------------------------------------------------------------- céu, névoa e luar
 
 world = bpy.data.worlds.new("night")
 scene.world = world
@@ -754,43 +890,37 @@ wn_links.new(w_coord.outputs["Generated"], w_sep.inputs[0])
 w_ramp = wn_nodes.new("ShaderNodeValToRGB")
 wn_links.new(w_sep.outputs[2], w_ramp.inputs[0])
 w_ramp.color_ramp.elements[0].position = 0.5
-w_ramp.color_ramp.elements[0].color = (0.05, 0.02, 0.07, 1)  # brilho roxo da cidade no horizonte
-w_ramp.color_ramp.elements[1].position = 0.68
+w_ramp.color_ramp.elements[0].color = (0.055, 0.028, 0.095, 1)  # brilho roxo da cidade no horizonte
+w_ramp.color_ramp.elements[1].position = 0.64
 w_ramp.color_ramp.elements[1].color = (0.002, 0.003, 0.008, 1)
 w_bg = wn_nodes.new("ShaderNodeBackground")
 wn_links.new(w_ramp.outputs[0], w_bg.inputs["Color"])
 wn_links.new(w_bg.outputs[0], w_out.inputs["Surface"])
 w_vol = wn_nodes.new("ShaderNodeVolumePrincipled")
-w_vol.inputs["Density"].default_value = 0.0006
+w_vol.inputs["Density"].default_value = 0.0007
 w_vol.inputs["Color"].default_value = (0.55, 0.6, 0.75, 1)
-w_vol.inputs["Emission Strength"].default_value = 0.00003  # a fumaça da cidade brilha de leve
-w_vol.inputs["Emission Color"].default_value = (0.55, 0.3, 0.75, 1)
+w_vol.inputs["Emission Strength"].default_value = 0.00004  # a fumaça da cidade brilha de leve
+w_vol.inputs["Emission Color"].default_value = (0.35, 0.45, 0.8, 1)
 wn_links.new(w_vol.outputs[0], w_out.inputs["Volume"])
 
-
-# ---------------------------------------------------------------- luz nas fachadas
-
-# Sem isto, só o que brilha aparece e o concreto fica preto chapado. Luar azulado fraco vindo da
-# frente e de cima (o brilho quente das ruas fica no material das fachadas: city_glow).
-moon = bpy.data.lights.new("moon", "SUN")
-moon.energy = 1.2
+moon = bpy.data.lights.new("moon", "SUN")  # luar azulado fraco: dá forma aos telhados
+moon.energy = 1.0
 moon.color = srgb((0.55, 0.62, 0.9))
 moon.angle = math.radians(8)
 moon_obj = bpy.data.objects.new("moon", moon)
-moon_obj.rotation_euler = (math.radians(62), 0, math.radians(-25))
+moon_obj.rotation_euler = (math.radians(55), 0, math.radians(-30))
 scene.collection.objects.link(moon_obj)
-
 
 
 # ---------------------------------------------------------------- câmera e render
 
 cam_data = bpy.data.cameras.new("cam")
-cam_data.lens = float(ARGS[ARGS.index("--lens") + 1]) if "--lens" in ARGS else 35  # --lens 120: ver detalhes
-cam_data.clip_end = 4000
-cam_data.shift_y = float(ARGS[ARGS.index("--shift") + 1]) if "--shift" in ARGS else 0.1  # sobe o quadro sem inclinar
+cam_data.lens = float(ARGS[ARGS.index("--lens") + 1]) if "--lens" in ARGS else 28  # --lens 80: ver detalhes
+cam_data.clip_end = 5000
+cam_data.shift_y = float(ARGS[ARGS.index("--shift") + 1]) if "--shift" in ARGS else -0.1  # olha um pouco para baixo, prédios retos
 cam = bpy.data.objects.new("cam", cam_data)
-cam.location = (0, -620, 55)
-cam.rotation_euler = (math.radians(89), 0, 0)
+cam.location = CAM
+cam.rotation_euler = (math.radians(90), 0, 0)
 scene.collection.objects.link(cam)
 scene.camera = cam
 
@@ -810,7 +940,7 @@ scene.view_settings.exposure = 0.3
 
 ee = scene.eevee
 for attr, value in (("use_raytracing", True), ("use_volume_custom_range", True), ("volumetric_start", 50.0),
-                    ("volumetric_end", 1800.0), ("volumetric_tile_size", "4"), ("taa_render_samples", 64)):
+                    ("volumetric_end", 2200.0), ("volumetric_tile_size", "4"), ("taa_render_samples", 64)):
     if hasattr(ee, attr):
         try:
             setattr(ee, attr, value)
@@ -826,7 +956,7 @@ def setup_bloom():
     out = tree.nodes.new("NodeGroupOutput")
     rl = tree.nodes.new("CompositorNodeRLayers")
     glare = tree.nodes.new("CompositorNodeGlare")
-    for name, value in (("Type", "Bloom"), ("Threshold", 1.0), ("Strength", 0.6), ("Size", 0.7)):
+    for name, value in (("Type", "Bloom"), ("Threshold", 0.9), ("Strength", 0.75), ("Size", 0.75)):
         sock = glare.inputs.get(name)
         if sock is not None:
             try:
@@ -842,6 +972,7 @@ try:
 except Exception as err:  # o brilho é um extra: sem ele a cena ainda funciona
     print("bloom desligado:", err)
 
+print("prédios:", len(buildings))
 OUT.mkdir(parents=True, exist_ok=True)
 if "--render" in ARGS:
     frame = int(ARGS[ARGS.index("--frame") + 1]) if "--frame" in ARGS else 1
