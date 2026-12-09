@@ -14,6 +14,7 @@
 # - Sem abrir o Blender (salva em art/blender/renders/):
 #   & "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P art/blender/city.py -- --render
 #   ... -- --anim   (o loop inteiro em vídeo, na metade da resolução, para conferir o movimento)
+#   ... -- --render --real   (Cycles: luz de verdade, quicando entre os prédios; bem mais lento)
 #
 # Tudo é sorteado com uma semente fixa (SEED): rodar de novo dá a mesma cidade.
 
@@ -938,6 +939,36 @@ scene.view_settings.view_transform = "AgX"
 scene.view_settings.look = "AgX - Punchy"  # cores mais vivas (os telões não desbotam)
 scene.view_settings.exposure = 0.3
 
+
+def use_cycles(samples=128):
+    """Cycles calcula a luz quicando de verdade (a janela acesa ilumina o prédio vizinho, o neon
+    aparece no concreto). Usa a placa de vídeo (OptiX na RTX) e limpa o chuvisco com o denoiser."""
+    r.engine = "CYCLES"
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    for kind in ("OPTIX", "CUDA"):
+        try:
+            prefs.compute_device_type = kind
+            prefs.get_devices()
+            if any(d.type == kind for d in prefs.devices):
+                break
+        except TypeError:
+            continue
+    for d in prefs.devices:
+        d.use = d.type != "CPU"
+    cy = scene.cycles
+    cy.device = "GPU"
+    cy.samples = samples
+    cy.use_adaptive_sampling = True
+    cy.use_denoising = True
+    cy.max_bounces = 6
+    cy.volume_bounces = 1
+    cy.volume_step_rate = 4.0  # névoa: passos maiores, bem mais rápido e quase igual
+    print("Cycles em", prefs.compute_device_type, [d.name for d in prefs.devices if d.use])
+
+
+if "--real" in ARGS:
+    use_cycles()
+
 ee = scene.eevee
 for attr, value in (("use_raytracing", True), ("use_volume_custom_range", True), ("volumetric_start", 50.0),
                     ("volumetric_end", 2200.0), ("volumetric_tile_size", "4"), ("taa_render_samples", 64)):
@@ -978,7 +1009,8 @@ if "--render" in ARGS:
     frame = int(ARGS[ARGS.index("--frame") + 1]) if "--frame" in ARGS else 1
     scene.frame_set(frame)
     r.image_settings.file_format = "PNG"
-    r.filepath = str(OUT / f"{NAME}_f{frame}{'_detail' if '--lens' in ARGS else ''}.png")
+    tag = ("_detail" if "--lens" in ARGS else "") + ("_real" if "--real" in ARGS else "")
+    r.filepath = str(OUT / f"{NAME}_f{frame}{tag}.png")
     bpy.ops.render.render(write_still=True)
     print("render salvo em", r.filepath)
 elif "--anim" in ARGS:
