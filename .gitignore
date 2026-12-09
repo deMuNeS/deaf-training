@@ -3,3 +3,6 @@ dist
 .DS_Store
 *.local
 .claude/settings.local.json
+
+# renders de teste do Blender (só para comparar; o que for para o site vai para public/)
+art/blender/renders/
