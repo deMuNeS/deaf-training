@@ -28,6 +28,7 @@ export const STORAGE_KEYS = {
   metronome: 'deaf-treino.metronome',
   tuner: 'deaf-treino.tuner',
   fretboard: 'deaf-treino.fretboard', // configurações do treino de notas no braço
+  fretboardMap: 'deaf-treino.fretboard-map', // mapa das notas: parte aberta, notas, cordas e casas escolhidas
   fretboardProgress: 'deaf-treino.fretboard-memory', // memória e rapidez de cada casa (modelo de domínio)
   scales: 'deaf-treino.scales', // tom, escala, desenho e opções do treino de escalas
   scalesProgress: 'deaf-treino.scales-memory', // domínio de cada desenho de escala (modelo de domínio)
@@ -89,6 +90,9 @@ export const XP = {
 export const FRETBOARD = {
   ranges: [5, 12],
   defaults: { mode: 'screen', maxFret: 12, naturalOnly: true, leftHanded: false },
+  // Mapa das notas: quem chega pela primeira vez vê o mapa antes de treinar
+  sections: ['map', 'practice'],
+  mapDefaults: { section: 'map', naturalsOnly: true, maxFret: 12 },
 }
 
 // Treino de ouvido: o site toca uma nota e a pessoa diz qual é.
@@ -282,7 +286,7 @@ export const WORKOUT = {
     minutes: { min: 1, max: 60, step: 1 },
   },
   activities: [
-    { id: 'fretboard', skill: 'fretboard', page: 'fretboard', unit: 'answers', amount: 30, seconds: 5 },
+    { id: 'fretboard', skill: 'fretboard', page: 'fretboard', preset: { section: 'practice' }, unit: 'answers', amount: 30, seconds: 5 },
     { id: 'chromatic', skill: 'technique', page: 'technique', preset: { section: 'exercises', exercise: 'chromatic' }, unit: 'minutes', amount: 5 },
     { id: 'spider', skill: 'technique', page: 'technique', preset: { section: 'exercises', exercise: 'spider' }, unit: 'minutes', amount: 3 },
     { id: 'skip', skill: 'technique', page: 'technique', preset: { section: 'exercises', exercise: 'skip' }, unit: 'minutes', amount: 3 },

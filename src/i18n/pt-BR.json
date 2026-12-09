@@ -317,6 +317,53 @@
     }
   },
   "fretboard": {
+    "sectionsLabel": "Partes",
+    "sections": {
+      "map": "Mapa",
+      "practice": "Treinar"
+    },
+    "map": {
+      "intro": "Veja onde fica cada nota antes de treinar. Escolha quais notas e cordas aparecem.",
+      "boardLabel": "Braço com {count} notas marcadas",
+      "notesLabel": "Notas",
+      "stringsLabel": "Cordas",
+      "string": "{n}ª",
+      "stringName": "Corda {n} ({open})",
+      "all": "Todas",
+      "naturals": "Só naturais",
+      "none": "Limpar",
+      "flats": "Nomes com bemol",
+      "empty": "Escolha pelo menos uma nota e uma corda.",
+      "tipsTitle": "Dicas para decorar",
+      "show": "Ver no braço",
+      "backToMap": "Voltar ao mapa",
+      "tips": {
+        "octave": {
+          "title": "Duas cordas e duas casas",
+          "text": "Na 6ª ou na 5ª corda, desça duas cordas (para o lado das finas) e avance duas casas: é a mesma nota, uma oitava acima. Saindo da 4ª ou da 3ª corda, avance três casas, porque a corda Si (B) é afinada meio tom abaixo das outras."
+        },
+        "fifth": {
+          "title": "Casa 5 = próxima corda solta",
+          "text": "A casa 5 de uma corda é a mesma nota da corda solta de baixo. Na corda Sol (G) é a casa 4. É assim que se afina de ouvido."
+        },
+        "twelve": {
+          "title": "Casa 12 = corda solta",
+          "text": "Na casa 12 cada corda volta à nota da corda solta, uma oitava acima. Daí para a frente o braço se repete."
+        },
+        "sameE": {
+          "title": "6ª e 1ª corda são iguais",
+          "text": "As duas são Mi (E). Decorou a 6ª corda, sabe a 1ª: as notas ficam nas mesmas casas."
+        },
+        "halfSteps": {
+          "title": "Mi–Fá e Si–Dó ficam coladas",
+          "text": "Entre duas notas naturais há sempre uma casa (o sustenido), menos de Mi para Fá (E–F) e de Si para Dó (B–C), que ficam lado a lado."
+        },
+        "dots": {
+          "title": "Use as bolinhas",
+          "text": "Decore as notas das casas com bolinha (3, 5, 7, 9 e 12) na 6ª e na 5ª corda. Elas viram pontos de partida para achar o resto e são onde fica a nota dos acordes com pestana."
+        }
+      }
+    },
     "intro": "Aprenda onde mora cada nota. Responda na tela ou toque no seu violão.",
     "modeLabel": "Como responder",
     "modeScreen": "Na tela",

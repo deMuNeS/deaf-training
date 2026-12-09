@@ -537,3 +537,139 @@
     font-size: 1.15rem;
   }
 }
+
+/* ---------- Mapa das notas (FretboardMap.jsx) ----------
+   O braço em cima; embaixo, as notas e cordas que aparecem e as dicas para decorar. */
+.fbm__controls {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  margin-top: 0.75rem;
+}
+
+.fbm__group {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+}
+
+.fbm__label {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.fbm__chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+/* Cada nota e cada corda é um botão de ligar e desligar: contorno quando desligado */
+.fbm__chip {
+  min-width: 2.9rem;
+  justify-content: center;
+  padding: 0 0.8rem;
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  font-variant-numeric: lining-nums;
+}
+
+.fbm__chip-sub {
+  color: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  opacity: 0.75;
+}
+
+.fbm__quick {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.fbm__link {
+  padding: 0.35rem 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.fbm__empty {
+  margin: 0;
+  color: var(--color-accent-light);
+  font-weight: 650;
+}
+
+/* Dica aberta: a explicação logo embaixo do braço, com o desenho dela */
+.fbm__tipbar {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  max-width: 44rem;
+  margin: 0.75rem auto 0;
+  text-align: center;
+}
+
+.fbm__tipbar p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.fbm__tipbar strong {
+  color: var(--color-text);
+}
+
+.fbm__tips {
+  display: grid;
+  gap: 1rem;
+  margin-top: clamp(2rem, 5vh, 3rem);
+}
+
+.fbm__tips-title {
+  font-size: clamp(1.6rem, 3.5vw, 2rem);
+}
+
+.fbm__tip-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1.25rem 1.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fbm__tip {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.fbm__tip[data-active] {
+  border-top-color: var(--color-accent-light);
+}
+
+.fbm__tip-name {
+  font-family: var(--font-text);
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.fbm__tip-text {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.fbm__tip .fbm__link {
+  justify-self: start;
+}

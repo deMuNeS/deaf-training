@@ -3,6 +3,7 @@ import { playCorrect, playWrong, WRONG_SOUND_MS } from '../../audio/feedbackSoun
 import { MAX_FREQ, MIN_FREQ, openMicrophone, readA4 } from '../../audio/pitchInput.js'
 import FretboardView from '../../components/FretboardView.jsx'
 import Icon from '../../components/Icon.jsx'
+import FretboardMap from './FretboardMap.jsx'
 import { FRETBOARD, STORAGE_KEYS } from '../../config.js'
 import useMediaQuery from '../../hooks/useMediaQuery.js'
 import { useI18n } from '../../i18n/I18nContext.jsx'
@@ -59,7 +60,61 @@ function readSettings() {
   }
 }
 
-export default function Fretboard() {
+// Duas partes: o mapa das notas (FretboardMap.jsx) e o treino "que nota é essa?".
+// preset: o treino montado (src/pages/Workout.jsx) abre direto no treino, sem as abas
+export default function Fretboard({ preset }) {
+  const { t } = useI18n()
+  const vertical = useMediaQuery('(max-width: 599px)')
+  const [section, setSection] = useState(() => preset?.section ?? readSection())
+  const [leftHanded, setLeftHanded] = useState(() => readSettings().leftHanded)
+
+  const pick = (id) => {
+    setSection(id)
+    saveLocal(STORAGE_KEYS.fretboardMap, { ...readLocal(STORAGE_KEYS.fretboardMap), section: id })
+  }
+  // Canhoto vale para as duas partes (fica nas configurações do treino)
+  const changeHand = (value) => {
+    setLeftHanded(value)
+    saveLocal(STORAGE_KEYS.fretboard, { ...readLocal(STORAGE_KEYS.fretboard), leftHanded: value })
+  }
+
+  const tabs = !preset && (
+    <div className="chd__sections" role="group" aria-label={t('fretboard.sectionsLabel')}>
+      {FRETBOARD.sections.map((id) => (
+        <button key={id} type="button" className="fbt__chip" aria-pressed={section === id} onClick={() => pick(id)}>
+          {t(`fretboard.sections.${id}`)}
+        </button>
+      ))}
+    </div>
+  )
+
+  return section === 'map' ? (
+    <FretboardMap tabs={tabs} vertical={vertical} leftHanded={leftHanded} setLeftHanded={changeHand} />
+  ) : (
+    <FretboardPractice tabs={tabs} />
+  )
+}
+
+function readLocal(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? {}
+  } catch {
+    return {}
+  }
+}
+function saveLocal(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    // sem problema: só não fica salvo
+  }
+}
+function readSection() {
+  const saved = readLocal(STORAGE_KEYS.fretboardMap).section
+  return FRETBOARD.sections.includes(saved) ? saved : FRETBOARD.mapDefaults.section
+}
+
+function FretboardPractice({ tabs }) {
   const { t, language } = useI18n()
   const vertical = useMediaQuery('(max-width: 599px)') // celular em pé: braço em pé
   const [settings, setSettings] = useState(readSettings)
@@ -401,6 +456,7 @@ export default function Fretboard() {
           ))}
         </div>
       </header>
+      {tabs}
 
 
       {mode === 'screen' ? (

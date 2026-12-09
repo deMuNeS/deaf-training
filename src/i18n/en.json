@@ -317,6 +317,53 @@
     }
   },
   "fretboard": {
+    "sectionsLabel": "Parts",
+    "sections": {
+      "map": "Map",
+      "practice": "Practice"
+    },
+    "map": {
+      "intro": "See where every note is before you practice. Choose which notes and strings show up.",
+      "boardLabel": "Fretboard with {count} notes marked",
+      "notesLabel": "Notes",
+      "stringsLabel": "Strings",
+      "string": "{n}",
+      "stringName": "String {n} ({open})",
+      "all": "All",
+      "naturals": "Naturals only",
+      "none": "Clear",
+      "flats": "Flat names",
+      "empty": "Choose at least one note and one string.",
+      "tipsTitle": "Tips to memorize",
+      "show": "Show on the fretboard",
+      "backToMap": "Back to the map",
+      "tips": {
+        "octave": {
+          "title": "Two strings, two frets",
+          "text": "On the 6th or 5th string, go two strings down (toward the thin ones) and two frets up: it is the same note, one octave higher. From the 4th or 3rd string, go three frets, because the B string is tuned a half step lower than the others."
+        },
+        "fifth": {
+          "title": "Fret 5 = next open string",
+          "text": "Fret 5 on a string is the same note as the next open string. On the G string it is fret 4. That is how you tune by ear."
+        },
+        "twelve": {
+          "title": "Fret 12 = open string",
+          "text": "At fret 12 every string is back to its open note, one octave higher. From there the neck repeats."
+        },
+        "sameE": {
+          "title": "6th and 1st strings match",
+          "text": "Both are E. Learn the 6th string and you know the 1st: the notes sit on the same frets."
+        },
+        "halfSteps": {
+          "title": "E–F and B–C are neighbors",
+          "text": "Between two natural notes there is always one fret (the sharp), except E to F and B to C, which sit side by side."
+        },
+        "dots": {
+          "title": "Use the dots",
+          "text": "Learn the notes on the dotted frets (3, 5, 7, 9 and 12) on the 6th and 5th strings. They become starting points to find the rest, and they hold the root of barre chords."
+        }
+      }
+    },
     "intro": "Learn where every note lives. Answer on screen or play it on your guitar.",
     "modeLabel": "How to answer",
     "modeScreen": "On screen",

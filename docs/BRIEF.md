@@ -56,6 +56,8 @@ O **XP** mede o esforço e nunca desce: resposta certa vale de 10 (item fraco) a
 
 **Comece por aqui e textos enxutos (feito).** O botão do hero virou "Comece por aqui" e abre uma apresentação em balões (src/components/Tour.jsx, passos em TOUR no config): suas habilidades (radar), nível e ofensiva, monte seu treino, e afinador e metrônomo no cabeçalho. Cada balão rola até a parte, contorna ela em âmbar e escurece o resto, sem travar a página; Próximo, Pular, Esc fecha e o foco volta para o botão. No celular o balão fica preso embaixo da tela. Subtítulo do hero: tudo para treinar violão e guitarra, num lugar só e de graça. Textos do início e do painel mais curtos; o cartão de nível mostra só quanto falta para o próximo nível e a meta do dia em texto (a barra da meta fica no painel).
 
+**Mapa das notas no braço (feito).** A página do braço tem duas partes: **Mapa** (a primeira na primeira visita) e **Treinar** (o "que nota é essa?" de antes; o treino montado abre direto nela). O mapa mostra as notas no braço com o nome; a pessoa escolhe quais notas (12 botões, Todas, Só naturais, Limpar), quais cordas, casas 0 a 5 ou 0 a 12, nomes com bemol e canhoto (o mesmo do treino). **Dicas para decorar**, cada uma com o desenho no braço (partida em âmbar, destino em ciano): duas cordas e duas casas (oitava; três casas saindo da 4ª e da 3ª corda, por causa da corda Si), casa 5 = próxima corda solta (casa 4 na corda Sol), casa 12 = corda solta, 6ª e 1ª corda iguais, Mi–Fá e Si–Dó coladas, e as notas das casas com bolinha na 6ª e 5ª cordas. Lógica em src/music/fretboardTips.js, com testes.
+
 ## 4. Técnica
 
 Recomendação, para manter a lista de dependências curta (o autor é iniciante):
