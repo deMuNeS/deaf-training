@@ -674,6 +674,22 @@ STYLE_MATS = {
 LOW_MATS = [facade_material(f"low_{i}", ("grid", "ribbon")[i % 2], BODIES[i], COOL_WINDOW, s, 0.85)
             for i, s in enumerate([0.35, 0.3, 0.45, 0.25])]
 roof_mat = plain_material("roof", (0.05, 0.05, 0.055), 0.7, 0.1, 0.8)
+# por trás da fachada de verdade: salas escuras (as janelas da caixa apareceriam pelos buracos da fachada)
+def interior_material():
+    """Salas atrás da fachada: escuras, e mais ou menos 1 em 3 acesa (luz quente ou fria, sorteada por sala)."""
+    g = Graph("interior")
+    geo = g.node("ShaderNodeNewGeometry")
+    x, y, z = g.xyz(geo.outputs["Position"])
+    wall = g.math("LESS_THAN", g.math("ABSOLUTE", g.xyz(geo.outputs["Normal"])[2]), 0.5)  # só nas paredes, não no telhado
+    room = g.combine(g.math("FLOOR", g.math("DIVIDE", x, 4.0)), g.math("FLOOR", g.math("DIVIDE", y, 4.0)),
+                     g.math("FLOOR", g.math("DIVIDE", z, FLOOR)))
+    pick = g.white(room).outputs["Value"]
+    lit = g.math("MULTIPLY", g.math("GREATER_THAN", pick, 0.66), wall)
+    color = g.mix(g.math("GREATER_THAN", pick, 0.93), WARM_WINDOW, COOL_WINDOW)
+    return g.done(g.add(g.bsdf((0.018, 0.016, 0.015), 0.9), g.emission(color, g.math("MULTIPLY", lit, 2.2))))
+
+
+interior_mat = interior_material()
 neon = {c: neon_material(f"neon_{c}", col, s) for c, col, s in
         (("cyan", CYAN, 16), ("magenta", MAGENTA, 14), ("violet", VIOLET, 14), ("amber", AMBER, 12))}
 neon_pulse = {c: neon_material(f"neon_{c}_pulse", col, s, True, i * 1.7) for i, (c, col, s) in
@@ -760,9 +776,134 @@ def free(x, y, r):
                for i in (-1, 0, 1) for j in (-1, 0, 1) for sx, sy, sr in spots.get((cx + i, cy + j), ()))
 
 
+# ---------------------------------------------------------------- modelos baixados (capítulo 6 do tutorial)
+# Prédios, pedaços de fachada e máquinas de telhado do pack gratuito do Max Hay (art/assets, fora do git).
+# Sem a pasta, a cidade continua sendo feita só com as caixas daqui.
+ASSETS = Path(__file__).resolve().parent.parent / "assets"
+ASSET_SHARE = 0.55  # parte dos prédios altos e médios que vira prédio do pack
+
+
+def append_objects(file, prefix):
+    """Traz do outro .blend os objetos cujo nome começa com prefix. Ficam numa coleção escondida;
+    a cidade usa cópias que dividem a mesma malha (pesa quase nada a mais)."""
+    path = ASSETS / file
+    if not path.exists():
+        print("faltando:", path)
+        return []
+    with bpy.data.libraries.load(str(path), link=False) as (src, dst):
+        dst.objects = [n for n in src.objects if n.startswith(prefix)]
+    hidden = collection("asset_src")
+    for o in dst.objects:
+        hidden.objects.link(o)
+    bpy.context.view_layer.layer_collection.children["asset_src"].exclude = True
+    return sorted(dst.objects, key=lambda o: o.name)
+
+
+def night_lights():
+    """No pack, as janelas acesas (planos atrás do vidro) vêm desligadas: liga todas, mais fortes
+    (o original é para um céu de fim de tarde; aqui é noite fechada)."""
+    for m in bpy.data.materials:
+        if "_LIGHTS" in m.name and m.node_tree:
+            for n in m.node_tree.nodes:
+                if n.bl_idname == "ShaderNodeBsdfPrincipled":
+                    n.inputs["Alpha"].default_value = 1.0
+                if n.bl_idname == "ShaderNodeMath" and n.operation == "MULTIPLY":
+                    n.inputs[1].default_value = 7.0
+
+
+def mesh_box(o):
+    """Caixa da malha (sem a escala do objeto): x0, x1, y0, y1, z0, z1."""
+    xs, ys, zs = zip(*(tuple(c) for c in o.bound_box))
+    return min(xs), max(xs), min(ys), max(ys), min(zs), max(zs)
+
+
+def instance(src, name, layer, loc, rot, scale):
+    obj = bpy.data.objects.new(name, src.data)
+    obj.location, obj.rotation_euler, obj.scale = loc, (0, 0, rot), scale
+    collection(layer).objects.link(obj)
+    return obj
+
+
+def place(src, name, layer, anchor, at, rot, scale):
+    """Põe a cópia de modo que o ponto anchor da malha (x, y, z locais) caia na posição at do mundo."""
+    ax, ay, az = anchor[0] * scale[0], anchor[1] * scale[1], anchor[2] * scale[2]
+    c, s_ = math.cos(rot), math.sin(rot)
+    loc = (at[0] - (ax * c - ay * s_), at[1] - (ax * s_ + ay * c), at[2] - az)
+    return instance(src, name, layer, loc, rot, scale)
+
+
+PACK_BUILDINGS = append_objects("maxhay/City Buildings.blend", "City_Building_")
+PACK_PIECES = {}  # estilo -> os 4 pedaços de fachada, de baixo para cima
+for o in append_objects("maxhay/City Buildings Modular Pieces.blend", "Building_"):
+    PACK_PIECES.setdefault(o.name.split("_Modular")[0], []).append(o)
+PACK_ROOF = append_objects("maxhay/Rooftop Assets.blend", "Rooftop_Airconditioner") + \
+    append_objects("maxhay/Rooftop Assets.blend", "Rooftop_Extension")
+night_lights()
+print("pack:", len(PACK_BUILDINGS), "prédios,", len(PACK_PIECES), "fachadas,", len(PACK_ROOF), "máquinas")
+
+
+def pack_building(name, x, y, w, d, h, z0, rot, layer):
+    """Um prédio do pack no lugar de uma caixa: o de proporção mais parecida, na escala do lote.
+    A altura estica no máximo 25% (mais que isso, os andares ficariam deformados).
+    Devolve o tamanho final (largura, fundo, altura)."""
+    def ratio(o):
+        x0, x1, y0, y1, zb0, zb1 = mesh_box(o)
+        return (zb1 - zb0) / max(x1 - x0, y1 - y0)
+    src = min(PACK_BUILDINGS, key=lambda o: abs(ratio(o) - h / max(w, d)) + rng.random() * 0.6)
+    x0, x1, y0, y1, zb0, zb1 = mesh_box(src)
+    sxy = math.sqrt(w * d / ((x1 - x0) * (y1 - y0)))
+    sz = min(max(h / (zb1 - zb0), sxy * 0.8), sxy * 1.25)
+    place(src, name, layer, ((x0 + x1) / 2, (y0 + y1) / 2, zb0), (x, y, z0), rot, (sxy, sxy, sz))
+    return (x1 - x0) * sxy, (y1 - y0) * sxy, (zb1 - zb0) * sz
+
+
+def clad_face(name, a, b, normal, h, z0, pieces, layer):
+    """Fachada de verdade numa face do prédio (de a até b, olhando para normal): os pedaços do pack
+    empilhados (térreo, andares do meio se revezando, acabamento em cima), repetidos ao longo da face."""
+    length = math.dist(a, b)
+    rot = math.atan2(normal[0], -normal[1])  # a frente da peça (-y) passa a olhar para normal
+    z, top, k = z0, z0 + h, 0
+    while True:
+        src = pieces[0] if k == 0 else pieces[1 + (k - 1) % (len(pieces) - 2)] if len(pieces) > 2 else pieces[-1]
+        x0, x1, y0, y1, zb0, zb1 = mesh_box(src)
+        if z + (zb1 - zb0) > top:
+            break
+        n = max(1, round(length / (x1 - x0)))
+        sx = length / (n * (x1 - x0))
+        for i in range(n):
+            t = (i + 0.5) / n
+            at = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, z)
+            place(src, f"{name}_p{k}_{i}", layer, ((x0 + x1) / 2, y1, zb0), at, rot, (sx, 1, 1))
+        z += zb1 - zb0
+        k += 1
+
+
+def clad_box(b, name):
+    """Fachada de verdade nas quatro faces de um prédio-caixa (um estilo só por prédio)."""
+    if not PACK_PIECES:
+        return
+    pieces = PACK_PIECES[rng.choice(sorted(PACK_PIECES))]
+    base = bpy.data.objects.get(f"{b['name']}_0")
+    if base:
+        base.data.materials[0] = interior_mat
+    pts = [to_world(b["x"], b["y"], b["rot"], px, py) for px, py in b["pts"]]
+    for i, a in enumerate(pts):
+        c = pts[(i + 1) % len(pts)]
+        ex, ey = c[0] - a[0], c[1] - a[1]
+        length = math.hypot(ex, ey)
+        clad_face(f"{name}_f{i}", a, c, (ey / length, -ex / length), b["base_h"], b["z0"] + 1.5, pieces, b["cls"])
+
+
 def build(name, x, y, w, d, h, cls, kind=None, style=None, rot=None):
     z0 = ground_height(x, y) - 1.5
     rot = district_angle(x, y) + math.radians(rng.uniform(-4, 4)) if rot is None else rot
+    if PACK_BUILDINGS and kind is None and style is None and cls in ("tall", "mid") and rng.random() < ASSET_SHARE:
+        w, d, h = pack_building(name, x, y, w, d, h, z0, rot, cls)
+        b = dict(x=x, y=y, z0=z0, rot=rot, pts=footprint("box", w, d), w=w, d=d, h=h, base_h=h, cls=cls,
+                 kind="pack", top=((x, y), footprint("box", w, d), z0 + h))
+        buildings.append(b)
+        spots.setdefault((int(x // 60), int(y // 60)), []).append((x, y, max(w, d) / 2))
+        return b
     kind = kind or rng.choice(["box", "box", "box", "chamfer", "chamfer", "cyl"] if cls == "tall"
                               else ["box", "box", "box", "chamfer", "wedge"])
     mat = rng.choice(LOW_MATS) if cls == "low" else rng.choice(STYLE_MATS[style or pick_style(cls)])
@@ -784,7 +925,7 @@ def build(name, x, y, w, d, h, cls, kind=None, style=None, rot=None):
             ox += rng.uniform(-1, 1) * (1 - k) * w / 2
             oy += rng.uniform(-1, 1) * (1 - k) * d / 2
             cur = [(px * k, py * k) for px, py in cur]
-    b = dict(x=x, y=y, z0=z0, rot=rot, pts=pts, w=w, d=d, h=h, base_h=base_h, cls=cls, kind=kind,
+    b = dict(name=name, x=x, y=y, z0=z0, rot=rot, pts=pts, w=w, d=d, h=h, base_h=base_h, cls=cls, kind=kind,
              top=(to_world(x, y, rot, ox, oy), cur, z))
     buildings.append(b)
     spots.setdefault((int(x // 60), int(y // 60)), []).append((x, y, max(w, d) / 2))
@@ -825,15 +966,38 @@ def build_alley():
             d = rng.uniform(10, 22)  # frente do prédio ao longo do beco
             w = rng.uniform(14, 26)  # fundo, para longe da rua
             h = rng.uniform(12, 30) if rng.random() < 0.5 else rng.uniform(25, 60)
-            build(f"alley_{side}_{int(y)}", AX + side * (AW / 2 + w / 2), y + d / 2, w, d, h,
-                  "low" if h < 30 else "mid", "box", None, 0.0)
+            b = build(f"alley_{side}_{int(y)}", AX + side * (AW / 2 + w / 2), y + d / 2, w, d, h,
+                      "low" if h < 30 else "mid", "box", None, 0.0)
+            clad_box(b, f"alley_{side}_{int(y)}")
+            b["clad"] = True
             y += d + rng.uniform(0, 1.5)
     for k in range(16):
         side = rng.choice((-1, 1))
         y = rng.uniform(A0, A1)
         sw, sh = rng.uniform(1.2, 2.2), rng.uniform(4, 9)
         x = AX + side * (AW / 2 - 0.2 - sw / 2)
-        add_plane(f"alley_sign_{k}", (x, y, ground_height(x, y) + rng.uniform(3.5, 12)), (sw, sh), 0.0, rng.choice(signs), "alley")
+        z = ground_height(x, y) + rng.uniform(3.5, 12)
+        i = rng.randrange(len(signs))
+        add_plane(f"alley_sign_{k}", (x, y, z), (sw, sh), 0.0, signs[i], "alley")
+        # o letreiro ilumina as paredes em volta com a cor dele
+        lamp(f"alley_sign_light_{k}", (x, y - 0.6, z + sh / 2), SIGN_COLORS[i % len(SIGN_COLORS)], 1500, 1.5)
+    # luminárias de parede, alternando os lados, e um brilho quente das lojas perto do chão
+    y, side = A0 - 20, -1
+    while y < A1 + 40:
+        x = AX + side * (AW / 2 - 0.4)
+        lamp(f"alley_lamp_{int(y)}", (x, y, ground_height(x, y) + 4.2), (1.0, 0.7, 0.45), 650, 0.3)
+        y += rng.uniform(9, 15)
+        side = -side
+
+
+def lamp(name, loc, color, watts, size):
+    """Luz de verdade (as luzes do material só acendem a si mesmas no Eevee)."""
+    light = bpy.data.lights.new(name, "POINT")
+    light.energy, light.color, light.shadow_soft_size = watts, srgb(color), size
+    obj = bpy.data.objects.new(name, light)
+    obj.location = loc
+    collection("alley").objects.link(obj)
+    return obj
 
 
 build_alley()
@@ -849,6 +1013,11 @@ while len(buildings) < target and tries < target * 40:
     if not on_land(x, y, r) or not free(x, y, r) or near_road(x, y, r) or blocks_camera(x, y, r, ground_height(x, y) + h):
         continue
     build(f"b{len(buildings)}", x, y, w, d, h, cls)
+
+for b in buildings:
+    near_flight = any(math.hypot(px - b["x"], py - b["y"]) < 110 and pz < 70 for px, py, pz, *_ in CAM_SAMPLES[::3])
+    if near_flight and b["kind"] == "box" and b["cls"] in ("low", "mid") and not b.get("clad"):
+        clad_box(b, f"clad_{int(b['x'])}_{int(b['y'])}")
 
 
 # ---------------------------------------------------------------- detalhes nos prédios
@@ -878,6 +1047,8 @@ def ring(name, b, z, mat, t=0.6):
 
 
 for n, b in enumerate(buildings):
+    if b["kind"] == "pack":  # o prédio do pack já vem com telhado, máquinas e janelas
+        continue
     cls, h, z0 = b["cls"], b["h"], b["z0"]
     (cx, cy), cur, top_z = b["top"]
     face_mid, normal, face_w = facing_camera(b)
@@ -888,6 +1059,13 @@ for n, b in enumerate(buildings):
         for k in range(rng.randint(1, 4) if cls != "tall" else rng.randint(0, 2)):
             s = rng.uniform(2, max(2.5, min(7, b["w"] * 0.3)))
             wx, wy = to_world(cx, cy, b["rot"], rng.uniform(-0.3, 0.3) * b["w"], rng.uniform(-0.3, 0.3) * b["d"])
+            if PACK_ROOF:  # ar-condicionado e casinhas de máquinas do pack
+                src = rng.choice(PACK_ROOF)
+                x0, x1, y0, y1, zb0, zb1 = mesh_box(src)
+                k_s = min(1.0, b["w"] * 0.4 / (x1 - x0))
+                place(src, f"roof_{n}_{k}", cls, ((x0 + x1) / 2, (y0 + y1) / 2, zb0), (wx, wy, top_z),
+                      b["rot"] + rng.choice((0, math.pi / 2)), (k_s, k_s, k_s))
+                continue
             kind = "cyl" if cls == "low" and rng.random() < 0.3 else "box"
             prism(f"roof_{n}_{k}", footprint(kind, s, s * rng.uniform(0.7, 1.3)), rng.uniform(1.5, 5), roof_mat, cls,
                   (wx, wy, top_z), b["rot"])
@@ -1053,7 +1231,8 @@ if "--real" in ARGS:
 
 ee = scene.eevee
 for attr, value in (("use_raytracing", True), ("use_volume_custom_range", True), ("volumetric_start", 2.0),
-                    ("volumetric_end", 2200.0), ("volumetric_tile_size", "4"), ("taa_render_samples", 64)):
+                    ("volumetric_end", 2200.0), ("volumetric_tile_size", "4"), ("taa_render_samples", 64),
+                    ("shadow_pool_size", "1024")):  # muitas luzes no beco: mais memória para as sombras
     if hasattr(ee, attr):
         try:
             setattr(ee, attr, value)
