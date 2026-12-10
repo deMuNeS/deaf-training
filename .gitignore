@@ -6,3 +6,6 @@ dist
 
 # renders de teste do Blender (só para comparar; o que for para o site vai para public/)
 art/blender/renders/
+
+# modelos e texturas baixados para o Blender (pesados, com licenças próprias)
+art/assets/

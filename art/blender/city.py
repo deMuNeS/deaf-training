@@ -13,7 +13,8 @@
 # - No Blender: aba Scripting > Open > este arquivo > Alt+P (monta a cena; F12 renderiza; Espaço anima)
 # - Sem abrir o Blender (salva em art/blender/renders/):
 #   & "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P art/blender/city.py -- --render
-#   ... -- --anim   (o loop inteiro em vídeo, na metade da resolução, para conferir o movimento)
+#   ... -- --anim   (o voo inteiro em vídeo, na metade da resolução, para conferir o movimento)
+#   ... -- --render --frame 200   (um quadro do voo)
 #   ... -- --render --real   (Cycles: luz de verdade, quicando entre os prédios; bem mais lento)
 #
 # Tudo é sorteado com uma semente fixa (SEED): rodar de novo dá a mesma cidade.
@@ -26,11 +27,12 @@ from pathlib import Path
 import bpy
 
 SEED = 11
-LOOP = 12  # segundos do loop
+LOOP = 12  # segundos do ciclo das luzes (acender, apagar, mudar de cor)
+SHOT = 10  # segundos do voo da câmera (o vídeo que vai seguir o scroll do site)
 FPS = 24
 OUT = Path(__file__).resolve().parent / "renders"
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-NAME = "city_v6"
+NAME = "city_v7"
 FLOOR = 3.6  # altura de um andar (m)
 
 # Cores do site (theme.css) e as de apoio dos letreiros
@@ -68,7 +70,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.render.fps = FPS
 scene.frame_start = 1
-scene.frame_end = LOOP * FPS
+scene.frame_end = SHOT * FPS
 rng = random.Random(SEED)
 
 
@@ -703,6 +705,34 @@ def pick_style(cls):
 
 CAM = (40.0, -780.0, 125.0)
 DOWNTOWN = (60.0, 380.0)
+
+# ---------------------------------------------------------------- o voo da câmera (capítulo 4 do tutorial)
+# Abre na cidade inteira e mergulha até um beco no meio dos prédios baixos da esquerda.
+AX, A0, A1, AW = -60.0, -430.0, -150.0, 9.0  # o beco: x do meio, começo e fim em y, largura da rua
+
+
+def eye(x, y, up):
+    """Um ponto a up metros acima do chão (o chão sobe e desce)."""
+    return (x, y, ground_height(x, y) + up)
+
+
+# (posição, inclinação em graus (90 = olhando reto), giro para a esquerda, lente em mm, shift)
+CAM_KEYS = [
+    ((40, -780, 125), 90, 0, 28, -0.1),
+    ((12, -690, 95), 86, 3, 27, -0.08),
+    ((-30, -600, 55), 82, 5, 25, -0.04),
+    (eye(-56, -515, 14), 86, 2, 23, 0.0),
+    (eye(-60, -455, 2.2), 91, 0, 22, 0.0),
+    (eye(-60, -360, 1.8), 93, 0, 22, 0.0),
+]
+CAM_SAMPLES = smooth([(*p, *rest) for p, *rest in CAM_KEYS], 40)
+
+
+def blocks_camera(x, y, r, top):
+    """O prédio ficaria no caminho da câmera? (perto do trajeto e mais alto que ela)"""
+    if abs(x - AX) < AW / 2 + r * 1.3 and A0 - 40 < y < -40:  # a rua do beco continua livre até a cidade
+        return True
+    return any(math.hypot(px - x, py - y) < r * 1.45 + 8 and pz < top + 10 for px, py, pz, *_ in CAM_SAMPLES[::2])
 buildings = []  # cada prédio: dict com posição, giro, contorno, alturas e classe
 spots = {}  # grade de 60 m: célula -> lista de (x, y, raio) já ocupados
 
@@ -784,6 +814,29 @@ megas = [
     build("mega_glass", 90, 400, 40, 36, 300, "tall", "box", "curtain", 0.0),
     build("mega_media", 210, 470, 36, 36, 240, "tall", "cyl", "media", 0.0),
 ]
+
+
+def build_alley():
+    """Os dois lados do beco: prédios colados um no outro, de alturas variadas, de frente para a rua,
+    e letreiros pendurados para dentro da rua (virados para quem entra no beco)."""
+    for side in (-1, 1):
+        y = A0 - 25
+        while y < A1:
+            d = rng.uniform(10, 22)  # frente do prédio ao longo do beco
+            w = rng.uniform(14, 26)  # fundo, para longe da rua
+            h = rng.uniform(12, 30) if rng.random() < 0.5 else rng.uniform(25, 60)
+            build(f"alley_{side}_{int(y)}", AX + side * (AW / 2 + w / 2), y + d / 2, w, d, h,
+                  "low" if h < 30 else "mid", "box", None, 0.0)
+            y += d + rng.uniform(0, 1.5)
+    for k in range(16):
+        side = rng.choice((-1, 1))
+        y = rng.uniform(A0, A1)
+        sw, sh = rng.uniform(1.2, 2.2), rng.uniform(4, 9)
+        x = AX + side * (AW / 2 - 0.2 - sw / 2)
+        add_plane(f"alley_sign_{k}", (x, y, ground_height(x, y) + rng.uniform(3.5, 12)), (sw, sh), 0.0, rng.choice(signs), "alley")
+
+
+build_alley()
 target, tries = 1150, 0
 while len(buildings) < target and tries < target * 40:
     tries += 1
@@ -793,7 +846,7 @@ while len(buildings) < target and tries < target * 40:
         continue
     cls, w, d, h = size_for(x, y)
     r = max(w, d) / 2
-    if not on_land(x, y, r) or not free(x, y, r) or near_road(x, y, r):
+    if not on_land(x, y, r) or not free(x, y, r) or near_road(x, y, r) or blocks_camera(x, y, r, ground_height(x, y) + h):
         continue
     build(f"b{len(buildings)}", x, y, w, d, h, cls)
 
@@ -919,11 +972,40 @@ cam_data = bpy.data.cameras.new("cam")
 cam_data.lens = float(ARGS[ARGS.index("--lens") + 1]) if "--lens" in ARGS else 28  # --lens 80: ver detalhes
 cam_data.clip_end = 5000
 cam_data.shift_y = float(ARGS[ARGS.index("--shift") + 1]) if "--shift" in ARGS else -0.1  # olha um pouco para baixo, prédios retos
+cam_data.clip_start = 0.1
 cam = bpy.data.objects.new("cam", cam_data)
 cam.location = CAM
 cam.rotation_euler = (math.radians(90), 0, 0)
 scene.collection.objects.link(cam)
 scene.camera = cam
+
+
+def animate_camera():
+    """Uma chave por quadro, seguindo a curva suave entre as posições de CAM_KEYS.
+    A velocidade depende da altura: rápida lá no alto, devagar perto do chão. Assim o movimento
+    na tela parece constante (como um drone), sem arrancar nem frear."""
+    t = [0.0]
+    for a, b in zip(CAM_SAMPLES, CAM_SAMPLES[1:]):
+        t.append(t[-1] + math.dist(a[:3], b[:3]) / (b[2] - ground_height(b[0], b[1]) + 50))
+    frames = SHOT * FPS
+    j = 0
+    for f in range(frames):
+        goal = t[-1] * f / (frames - 1)
+        while j < len(t) - 2 and t[j + 1] < goal:
+            j += 1
+        k = (goal - t[j]) / ((t[j + 1] - t[j]) or 1)
+        x, y, z, pitch, yaw, lens, shift = (lerp(a, b, k) for a, b in zip(CAM_SAMPLES[j], CAM_SAMPLES[j + 1]))
+        cam.location = (x, y, z)
+        cam.rotation_euler = (math.radians(pitch), 0, math.radians(yaw))
+        cam_data.lens, cam_data.shift_y = lens, shift
+        cam.keyframe_insert("location", frame=f + 1)
+        cam.keyframe_insert("rotation_euler", frame=f + 1)
+        cam_data.keyframe_insert("lens", frame=f + 1)
+        cam_data.keyframe_insert("shift_y", frame=f + 1)
+
+
+if "--lens" not in ARGS:  # com --lens, a câmera fica parada no começo (para ver detalhes)
+    animate_camera()
 
 r = scene.render
 for engine in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"):
@@ -970,7 +1052,7 @@ if "--real" in ARGS:
     use_cycles()
 
 ee = scene.eevee
-for attr, value in (("use_raytracing", True), ("use_volume_custom_range", True), ("volumetric_start", 50.0),
+for attr, value in (("use_raytracing", True), ("use_volume_custom_range", True), ("volumetric_start", 2.0),
                     ("volumetric_end", 2200.0), ("volumetric_tile_size", "4"), ("taa_render_samples", 64)):
     if hasattr(ee, attr):
         try:
@@ -1024,6 +1106,6 @@ elif "--anim" in ARGS:
     r.ffmpeg.format = "MPEG4"
     r.ffmpeg.codec = "H264"
     r.ffmpeg.constant_rate_factor = "HIGH"
-    r.filepath = str(OUT / f"{NAME}_loop.mp4")
+    r.filepath = str(OUT / f"{NAME}_voo.mp4")
     bpy.ops.render.render(animation=True)
     print("vídeo salvo em", r.filepath)
