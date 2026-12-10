@@ -28,12 +28,15 @@ import bpy
 
 SEED = 11
 LOOP = 12  # segundos do ciclo das luzes (acender, apagar, mudar de cor)
-SHOT = 10  # segundos do voo da câmera (o vídeo que vai seguir o scroll do site)
+SHOT = 14  # segundos do voo da câmera (o vídeo que vai seguir o scroll do site)
 FPS = 24
 OUT = Path(__file__).resolve().parent / "renders"
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-NAME = "city_v7"
+NAME = "city_v8"
 FLOOR = 3.6  # altura de um andar (m)
+# O fosso: um buraco redondo no meio da cidade, por onde a câmera desce até o submundo (a favela)
+PX, PY, PR = -60.0, -320.0, 70.0  # centro e raio (m)
+PIT_FLOOR = -270.0  # altura do chão lá embaixo
 
 # Cores do site (theme.css) e as de apoio dos letreiros
 CYAN = (0.31, 0.70, 0.75)
@@ -209,7 +212,9 @@ def grime(g, pos, base, spread=0.6):
 def city_glow(g, color, z, amount=1.0):
     """A luz que a cidade joga nos próprios prédios: quente perto das ruas, sumindo com a altura,
     e um resto azulado lá em cima. Faz a textura do concreto aparecer sem precisar de lâmpadas."""
-    warm = g.math("MULTIPLY", g.math("EXPONENT", g.math("DIVIDE", z, -60.0)), 4.0)
+    warm = g.math("MULTIPLY", g.math("EXPONENT", g.math("DIVIDE", g.math("MAXIMUM", z, 0.0), -60.0)), 4.0)
+    # dentro do fosso não tem rua iluminando: o brilho some nos primeiros 30 m de descida
+    amount = g.math("MULTIPLY", g.math("ADD", g.math("DIVIDE", z, 30.0), 1.0, True), amount)
     tint = g.mix(g.math("MINIMUM", warm, 1.0), (0.5, 0.6, 0.95), (1.0, 0.62, 0.4))
     lit = g.node("ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY")
     lit.inputs["Factor"].default_value = 1.0
@@ -435,6 +440,9 @@ def footprint(kind, w, d):
     return [(-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2)]
 
 
+UV_TILE = 30.0  # a foto de fachada repete a cada 30 m
+
+
 def prism(name, pts, h, mat, layer, loc, rot, slope=0.0):
     """Prisma de pé com o contorno pts e altura h. slope inclina o topo (prédio de telhado em rampa)."""
     n = len(pts)
@@ -444,6 +452,20 @@ def prism(name, pts, h, mat, layer, loc, rot, slope=0.0):
     faces += [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata(verts, [], faces)
+    # UV em metros / UV_TILE: nas paredes, u anda pelo contorno e v sobe; no teto e no chão, x e y
+    per = [0.0]
+    for i in range(n):
+        per.append(per[-1] + math.dist(pts[i], pts[(i + 1) % n]))
+    uvs = []
+    for p_i, poly in enumerate(mesh.polygons):
+        for li in poly.loop_indices:
+            vi = mesh.loops[li].vertex_index
+            x, y, z = verts[vi]
+            if p_i < 2:
+                uvs += [x / UV_TILE, y / UV_TILE]
+            else:
+                uvs += [(per[p_i - 2] if vi % n == p_i - 2 else per[p_i - 1]) / UV_TILE, z / UV_TILE]
+    mesh.uv_layers.new().data.foreach_set("uv", uvs)
     mesh.materials.append(mat)
     obj = bpy.data.objects.new(name, mesh)
     obj.location = loc
@@ -568,7 +590,8 @@ RES = 8.0
 X0, X1, Y0, Y1 = -900.0, 900.0, -900.0, 1300.0
 cols, rows = int((X1 - X0) / RES) + 1, int((Y1 - Y0) / RES) + 1
 verts = [(X0 + i * RES, Y0 + j * RES, ground_height(X0 + i * RES, Y0 + j * RES)) for j in range(rows) for i in range(cols)]
-faces = [(j * cols + i, j * cols + i + 1, (j + 1) * cols + i + 1, (j + 1) * cols + i) for j in range(rows - 1) for i in range(cols - 1)]
+faces = [(j * cols + i, j * cols + i + 1, (j + 1) * cols + i + 1, (j + 1) * cols + i) for j in range(rows - 1) for i in range(cols - 1)
+         if math.hypot(X0 + (i + 0.5) * RES - PX, Y0 + (j + 0.5) * RES - PY) > PR + 6]  # o buraco do fosso
 terrain_mesh = bpy.data.meshes.new("terrain")
 terrain_mesh.from_pydata(verts, [], faces)
 terrain_mesh.materials.append(ground_mat)
@@ -588,7 +611,9 @@ wb.inputs["Roughness"].default_value = 0.05
 wb.inputs["Specular IOR Level"].default_value = 0.6
 water.link(bump.outputs[0], wb.inputs["Normal"])
 water.done(wb.outputs[0])
-add_box("water", (0, 300, -0.4), (3000, 3000, 0.4), water.mat, "ground")
+# a água fica embaixo do terreno; são duas caixas para não tampar o buraco do fosso
+add_box("water", (770, 300, -0.4), (1460, 3000, 0.4), water.mat, "ground")
+add_box("water_north", (-730, 825, -0.4), (1540, 1950, 0.4), water.mat, "ground")
 
 
 # ---------------------------------------------------------------- as rodovias (duas, entre os prédios)
@@ -684,9 +709,15 @@ def interior_material():
     room = g.combine(g.math("FLOOR", g.math("DIVIDE", x, 4.0)), g.math("FLOOR", g.math("DIVIDE", y, 4.0)),
                      g.math("FLOOR", g.math("DIVIDE", z, FLOOR)))
     pick = g.white(room).outputs["Value"]
-    lit = g.math("MULTIPLY", g.math("GREATER_THAN", pick, 0.66), wall)
+    lit = g.math("MULTIPLY", g.math("GREATER_THAN", pick, 0.7), wall)
+    # dentro de cada sala, a luz é mais forte no meio e some nas bordas (sem quinas duras pelas janelas)
+    fu = g.math("FRACT", g.math("DIVIDE", g.math("ADD", x, y), 4.0))
+    fv = g.math("FRACT", g.math("DIVIDE", z, FLOOR))
+    blob = g.math("POWER", g.math("MULTIPLY", g.math("SINE", g.math("MULTIPLY", fu, math.pi)),
+                                  g.math("SINE", g.math("MULTIPLY", fv, math.pi))), 0.8)
+    lit = g.math("MULTIPLY", lit, blob)
     color = g.mix(g.math("GREATER_THAN", pick, 0.93), WARM_WINDOW, COOL_WINDOW)
-    return g.done(g.add(g.bsdf((0.018, 0.016, 0.015), 0.9), g.emission(color, g.math("MULTIPLY", lit, 2.2))))
+    return g.done(g.add(g.bsdf((0.018, 0.016, 0.015), 0.9), g.emission(color, g.math("MULTIPLY", lit, 3.0))))
 
 
 interior_mat = interior_material()
@@ -723,8 +754,7 @@ CAM = (40.0, -780.0, 125.0)
 DOWNTOWN = (60.0, 380.0)
 
 # ---------------------------------------------------------------- o voo da câmera (capítulo 4 do tutorial)
-# Abre na cidade inteira e mergulha até um beco no meio dos prédios baixos da esquerda.
-AX, A0, A1, AW = -60.0, -430.0, -150.0, 9.0  # o beco: x do meio, começo e fim em y, largura da rua
+# Abre na cidade inteira, voa até a borda do fosso, vira para baixo e desce até o chão lá embaixo.
 
 
 def eye(x, y, up):
@@ -735,19 +765,27 @@ def eye(x, y, up):
 # (posição, inclinação em graus (90 = olhando reto), giro para a esquerda, lente em mm, shift)
 CAM_KEYS = [
     ((40, -780, 125), 90, 0, 28, -0.1),
-    ((12, -690, 95), 86, 3, 27, -0.08),
-    ((-30, -600, 55), 82, 5, 25, -0.04),
-    (eye(-56, -515, 14), 86, 2, 23, 0.0),
-    (eye(-60, -455, 2.2), 91, 0, 22, 0.0),
-    (eye(-60, -360, 1.8), 93, 0, 22, 0.0),
+    ((10, -640, 118), 82, 3, 27, -0.06),
+    ((-35, -470, 108), 62, 2, 26, 0.0),
+    ((-58, -360, 85), 26, 0, 24, 0.0),  # na borda: olhando quase reto para baixo
+    ((PX, PY - 2, 0), 12, 0, 22, 0.0),  # já dentro do fosso, na altura da rua
+    ((PX, PY, -150), 14, 0, 20, 0.0),
+    ((PX, PY - 2, PIT_FLOOR + 35), 55, 0, 20, 0.0),  # perto do fundo: vai levantando o olhar
+    ((PX, PY - 10, PIT_FLOOR + 12), 88, 0, 20, 0.0),  # no fundo, olhando para a frente
 ]
 CAM_SAMPLES = smooth([(*p, *rest) for p, *rest in CAM_KEYS], 40)
 
 
+def clearance(x, y, z):
+    """Distância até o que está mais perto da câmera: o chão, ou dentro do fosso, a parede ou o fundo."""
+    r = math.hypot(x - PX, y - PY)
+    if r < PR:
+        return max(1.0, min(z - PIT_FLOOR, PR - r + 10))
+    return z - ground_height(x, y)
+
+
 def blocks_camera(x, y, r, top):
     """O prédio ficaria no caminho da câmera? (perto do trajeto e mais alto que ela)"""
-    if abs(x - AX) < AW / 2 + r * 1.3 and A0 - 40 < y < -40:  # a rua do beco continua livre até a cidade
-        return True
     return any(math.hypot(px - x, py - y) < r * 1.45 + 8 and pz < top + 10 for px, py, pz, *_ in CAM_SAMPLES[::2])
 buildings = []  # cada prédio: dict com posição, giro, contorno, alturas e classe
 spots = {}  # grade de 60 m: célula -> lista de (x, y, raio) já ocupados
@@ -780,7 +818,8 @@ def free(x, y, r):
 # Prédios, pedaços de fachada e máquinas de telhado do pack gratuito do Max Hay (art/assets, fora do git).
 # Sem a pasta, a cidade continua sendo feita só com as caixas daqui.
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
-ASSET_SHARE = 0.55  # parte dos prédios altos e médios que vira prédio do pack
+ASSET_SHARE = 0.55  # longe da câmera: parte dos prédios altos e médios que vira prédio do pack
+KITBASH_DIST = 260.0  # perto do caminho da câmera: todos viram modelo (prédio do pack ou fachada montada)
 
 
 def append_objects(file, prefix):
@@ -836,6 +875,7 @@ PACK_BUILDINGS = append_objects("maxhay/City Buildings.blend", "City_Building_")
 PACK_PIECES = {}  # estilo -> os 4 pedaços de fachada, de baixo para cima
 for o in append_objects("maxhay/City Buildings Modular Pieces.blend", "Building_"):
     PACK_PIECES.setdefault(o.name.split("_Modular")[0], []).append(o)
+PIECE_DEPTH = max((mesh_box(o)[3] - mesh_box(o)[2] for ps in PACK_PIECES.values() for o in ps), default=0.0)
 PACK_ROOF = append_objects("maxhay/Rooftop Assets.blend", "Rooftop_Airconditioner") + \
     append_objects("maxhay/Rooftop Assets.blend", "Rooftop_Extension")
 night_lights()
@@ -864,7 +904,7 @@ def far_city_lights():
         def noise(scale):
             n = nodes.new("ShaderNodeTexNoise")
             n.inputs["Scale"].default_value = scale
-            links.new(nodes.new("ShaderNodeTexCoord").outputs["Object"], n.inputs["Vector"])
+            links.new(nodes.new("ShaderNodeNewGeometry").outputs["Position"], n.inputs["Vector"])  # cada prédio diferente
             return n.outputs["Fac"]
 
         def math(op, a, b):
@@ -877,8 +917,8 @@ def far_city_lights():
                     links.new(v, n.inputs[i])
             return n.outputs[0]
 
-        glass = ramp(img.outputs["Color"], 0.12, 0.26, flip=True)  # escuro na foto -> janela
-        lit = math("MULTIPLY", math("MULTIPLY", glass, ramp(noise(0.012), 0.46, 0.54)), 7.0)
+        glass = ramp(img.outputs["Color"], 0.07, 0.15, flip=True)  # só o mais escuro da foto -> janela
+        lit = math("MULTIPLY", math("MULTIPLY", glass, ramp(noise(0.02), 0.46, 0.54)), 3.5)
         tint = nodes.new("ShaderNodeMix")
         tint.data_type = "RGBA"
         links.new(ramp(noise(0.004), 0.4, 0.6), tint.inputs["Factor"])
@@ -895,6 +935,24 @@ def far_city_lights():
 
 
 far_city_lights()
+def window_cells(src):
+    """Cópia da foto de fachada para os nossos prédios: a foto continua dando a textura da parede,
+    mas a luz acende só em janelas (células de 3 m por um andar, com moldura escura), sorteadas.
+    Sem isso, uma área escura grande da foto virava uma mancha de luz."""
+    m = src.copy()
+    m.name = src.name.replace("Wall_", "Bldg_")
+    g = Graph.__new__(Graph)  # usa os atalhos do Graph num material que já existe
+    g.mat, g.nodes, g.links, g._time = m, m.node_tree.nodes, m.node_tree.links, None
+    bsdf = next(n for n in g.nodes if n.bl_idname == "ShaderNodeBsdfPrincipled")
+    x, y, z = g.xyz(g.node("ShaderNodeNewGeometry").outputs["Position"])
+    u, v = g.math("DIVIDE", g.math("ADD", x, y), 3.0), g.math("DIVIDE", z, FLOOR)
+    on = g.math("GREATER_THAN", g.white(g.combine(g.math("FLOOR", u), g.math("FLOOR", v))).outputs["Value"], 0.68)
+    frame = g.math("MULTIPLY", g.between(g.math("FRACT", u), 0.15, 0.85), g.between(g.math("FRACT", v), 0.22, 0.8))
+    g.link(g.math("MULTIPLY", g.math("MULTIPLY", on, frame), 2.5), bsdf.inputs["Emission Strength"])
+    return m
+
+
+FAR_MATS = [window_cells(m) for m in (bpy.data.materials.get(f"Wall_0{i}_LowPoly") for i in range(1, 5)) if m]
 print("pack:", len(PACK_BUILDINGS), "prédios,", len(PACK_PIECES), "fachadas,", len(PACK_ROOF), "máquinas")
 
 
@@ -950,10 +1008,18 @@ def clad_box(b, name):
         clad_face(f"{name}_f{i}", a, c, (ey / length, -ex / length), b["base_h"], b["z0"] + 1.5, pieces, b["cls"])
 
 
+def near_path(x, y, dist):
+    """O lote fica a menos de dist metros do caminho da câmera (onde ela passa baixo)?"""
+    return any(math.hypot(px - x, py - y) < dist and pz < 200 for px, py, pz, *_ in CAM_SAMPLES[::3])
+
+
 def build(name, x, y, w, d, h, cls, kind=None, style=None, rot=None):
     z0 = ground_height(x, y) - 1.5
     rot = district_angle(x, y) + math.radians(rng.uniform(-4, 4)) if rot is None else rot
-    if PACK_BUILDINGS and kind is None and style is None and cls in ("tall", "mid") and rng.random() < ASSET_SHARE:
+    close = kind is None and style is None and near_path(x, y, KITBASH_DIST)
+    if close and cls == "low":  # perto da câmera, os baixos viram caixas cobertas de fachada de verdade
+        kind = "box"
+    if PACK_BUILDINGS and kind is None and style is None and cls in ("tall", "mid") and (close or rng.random() < ASSET_SHARE):
         w, d, h = pack_building(name, x, y, w, d, h, z0, rot, cls)
         b = dict(x=x, y=y, z0=z0, rot=rot, pts=footprint("box", w, d), w=w, d=d, h=h, base_h=h, cls=cls,
                  kind="pack", top=((x, y), footprint("box", w, d), z0 + h))
@@ -963,6 +1029,8 @@ def build(name, x, y, w, d, h, cls, kind=None, style=None, rot=None):
     kind = kind or rng.choice(["box", "box", "box", "chamfer", "chamfer", "cyl"] if cls == "tall"
                               else ["box", "box", "box", "chamfer", "wedge"])
     mat = rng.choice(LOW_MATS) if cls == "low" else rng.choice(STYLE_MATS[style or pick_style(cls)])
+    if FAR_MATS and style is None and cls in ("low", "mid") and rng.random() < 0.7:
+        mat = rng.choice(FAR_MATS)  # foto de fachada (das cidades de fundo do pack), com janelas acesas
     pts = footprint("box" if kind == "wedge" else kind, w, d)
     tiers = 1 if cls == "low" or kind in ("cyl", "wedge") else rng.choice([1, 2, 2, 3])
     shares = [rng.uniform(0.5, 0.72) for _ in range(tiers - 1)]
@@ -1013,48 +1081,14 @@ megas = [
 ]
 
 
-def build_alley():
-    """Os dois lados do beco: prédios colados um no outro, de alturas variadas, de frente para a rua,
-    e letreiros pendurados para dentro da rua (virados para quem entra no beco)."""
-    for side in (-1, 1):
-        y = A0 - 25
-        while y < A1:
-            d = rng.uniform(10, 22)  # frente do prédio ao longo do beco
-            w = rng.uniform(14, 26)  # fundo, para longe da rua
-            h = rng.uniform(12, 30) if rng.random() < 0.5 else rng.uniform(25, 60)
-            b = build(f"alley_{side}_{int(y)}", AX + side * (AW / 2 + w / 2), y + d / 2, w, d, h,
-                      "low" if h < 30 else "mid", "box", None, 0.0)
-            clad_box(b, f"alley_{side}_{int(y)}")
-            b["clad"] = True
-            y += d + rng.uniform(0, 1.5)
-    for k in range(16):
-        side = rng.choice((-1, 1))
-        y = rng.uniform(A0, A1)
-        sw, sh = rng.uniform(1.2, 2.2), rng.uniform(4, 9)
-        x = AX + side * (AW / 2 - 0.2 - sw / 2)
-        z = ground_height(x, y) + rng.uniform(3.5, 12)
-        brand = BAIZANG if k == 0 else rng.choice(BRANDS)
-        brand_sign(f"alley_sign_{k}", brand, x, y, z, sw, sh, 0.0, "alley")
-        # o letreiro ilumina as paredes em volta com a cor dele
-        lamp(f"alley_sign_light_{k}", (x, y - 0.6, z + sh / 2), brand[2], 1500, 1.5)
-    # luminárias de parede, alternando os lados, e um brilho quente das lojas perto do chão
-    y, side = A0 - 20, -1
-    while y < A1 + 40:
-        x = AX + side * (AW / 2 - 0.4)
-        lamp(f"alley_lamp_{int(y)}", (x, y, ground_height(x, y) + 4.2), (1.0, 0.7, 0.45), 650, 0.3)
-        y += rng.uniform(9, 15)
-        side = -side
-
-
-def lamp(name, loc, color, watts, size):
+def lamp(name, loc, color, watts, size, layer="pit"):
     """Luz de verdade (as luzes do material só acendem a si mesmas no Eevee)."""
     light = bpy.data.lights.new(name, "POINT")
     light.energy, light.color, light.shadow_soft_size = watts, srgb(color), size
     obj = bpy.data.objects.new(name, light)
     obj.location = loc
-    collection("alley").objects.link(obj)
+    collection(layer).objects.link(obj)
     return obj
-
 
 # ---------------------------------------------------------------- marcas inventadas (letreiros com nome)
 # Nomes e logos fictícios, criados para esta cidade. Para trocar um nome, edite esta lista:
@@ -1190,7 +1224,7 @@ def roof_sign(name, brand, b, scale=0.9):
     brand_sign(name, brand, cx, cy, top_z + h * 0.35, w, h, rot, b["cls"], vertical=False)
 
 
-def photo_material(name, stem, tile, wet=0.0):
+def photo_material(name, stem, tile, wet=0.0, uv=False):
     """Material de foto do Poly Haven (cor, aspereza e relevo), repetido a cada tile metros no chão.
     wet: quanto do chão vira poça (espelho que reflete o neon). Sem os arquivos, devolve None."""
     folder = ASSETS / "textures" / "textures"
@@ -1199,11 +1233,15 @@ def photo_material(name, stem, tile, wet=0.0):
     g = Graph(name)
     pos = g.node("ShaderNodeNewGeometry").outputs["Position"]
     x, y, _ = g.xyz(pos)
-    uv = g.combine(g.math("DIVIDE", x, tile), g.math("DIVIDE", y, tile))
+    # no chão: x e y do mundo; nas paredes (uv=True): o UV da malha, já em metros / tile
+    uv = g.node("ShaderNodeTexCoord").outputs["UV"] if uv else g.combine(g.math("DIVIDE", x, tile), g.math("DIVIDE", y, tile))
 
     def image(file, data):
         n = g.node("ShaderNodeTexImage")
-        n.image = bpy.data.images.load(str(folder / file), check_existing=True)
+        path = folder / file
+        if not path.exists():  # alguns mapas vêm em .exr em vez de .jpg
+            path = path.with_suffix(".exr")
+        n.image = bpy.data.images.load(str(path), check_existing=True)
         if data:  # aspereza e relevo são números, não cor
             n.image.colorspace_settings.name = "Non-Color"
         g.link(uv, n.inputs["Vector"])
@@ -1222,27 +1260,202 @@ def photo_material(name, stem, tile, wet=0.0):
     return g.done(b.outputs[0])
 
 
-def alley_floor():
-    """Chão do beco: asfalto de foto molhado, acompanhando o desnível do terreno."""
-    mat = photo_material("asphalt", "asphalt_02", 6.0, 0.45)
-    if not mat:
-        return
-    ys = [A0 - 60 + 2 * i for i in range(int((A1 + 80 - (A0 - 60)) / 2))]
-    half = AW / 2 + 0.5
-    verts = [(AX + sx, yy, ground_height(AX, yy) + 0.06) for yy in ys for sx in (-half, half)]
-    faces = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(ys) - 1)]
-    mesh = bpy.data.meshes.new("alley_floor")
+def mesh_object(name, verts, faces, mat, layer, uvs=None):
+    mesh = bpy.data.meshes.new(name)
     mesh.from_pydata(verts, [], faces)
+    if uvs:  # uvs: um (u, v) por vértice
+        mesh.uv_layers.new().data.foreach_set("uv", [c for lp in mesh.loops for c in uvs[lp.vertex_index]])
     mesh.materials.append(mat)
-    collection("alley").objects.link(bpy.data.objects.new("alley_floor", mesh))
+    obj = bpy.data.objects.new(name, mesh)
+    collection(layer).objects.link(obj)
+    return obj
+
+
+PIT_TOWERS = []
+
+
+def build_pit():
+    """O fosso: torres coladas na parede, do chão lá embaixo até acima da rua, com fachadas de verdade
+    viradas para dentro; parede de concreto atrás (aparece nos vãos entre as torres); chão de asfalto
+    molhado; névoa; letreiros e luminárias (lá embaixo a luz vem deles e das salas acesas)."""
+    rim = ground_height(PX, PY)
+    n, depth = max(12, round(TAU * PR / 16)), 24.0
+    towers = PIT_TOWERS  # (ângulo, raio da face de dentro, largura)
+    for i in range(n):
+        a = TAU * (i + rng.uniform(-0.12, 0.12)) / n
+        ca, sa = math.cos(a), math.sin(a)
+        r = PR + rng.uniform(-3.0, 4.0)
+        w = TAU * r / n * rng.uniform(1.05, 1.2)  # um pouco mais largas: encostam umas nas outras
+        entry = abs(math.atan2(sa, ca) + math.pi / 2) < math.radians(55)  # o lado de onde a câmera chega (sul)
+        top = ground_height(PX + ca * r, PY + sa * r) + (rng.uniform(2, 8) if entry else
+                                                         rng.uniform(3, 28) if rng.random() < 0.75 else rng.uniform(45, 110))
+        cx, cy = PX + ca * (r + depth / 2), PY + sa * (r + depth / 2)
+        rot = math.atan2(-ca, sa)  # a frente (-y da torre) olha para o centro do fosso
+        prism(f"pit_tower_{i}", footprint("box", w, depth), top - PIT_FLOOR, interior_mat, "pit", (cx, cy, PIT_FLOOR), rot)
+        if PACK_PIECES:
+            clad_face(f"pit_tower_{i}_f", to_world(cx, cy, rot, -w / 2, -depth / 2), to_world(cx, cy, rot, w / 2, -depth / 2),
+                      (-ca, -sa), top - PIT_FLOOR, PIT_FLOOR, PACK_PIECES[rng.choice(sorted(PACK_PIECES))], "pit")
+        towers.append((a, r, w))
+
+    wall_mat = photo_material("pit_wall", "cracked_concrete_wall", 8.0, uv=True)
+    if wall_mat:  # parede de concreto atrás das torres, com a foto repetindo a cada 8 m
+        seg, wr, tile = 72, PR + 14, 8.0
+        zs = (PIT_FLOOR - 1, rim + 2)
+        verts = [(PX + wr * math.cos(TAU * k / seg), PY + wr * math.sin(TAU * k / seg), z) for k in range(seg + 1) for z in zs]
+        uvs = [(k * TAU * wr / seg / tile, (z - PIT_FLOOR) / tile) for k in range(seg + 1) for z in zs]
+        mesh_object("pit_wall", verts, [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(seg)], wall_mat, "pit", uvs)
+
+    floor_mat = photo_material("pit_floor", "asphalt_02", 6.0, 0.5) or roof_mat
+    ring = [(PX + (PR + 16) * math.cos(TAU * k / 48), PY + (PR + 16) * math.sin(TAU * k / 48), PIT_FLOOR + 0.05) for k in range(48)]
+    mesh_object("pit_floor", [(PX, PY, PIT_FLOOR + 0.05), *ring], [(0, 1 + k, 1 + (k + 1) % 48) for k in range(48)], floor_mat, "pit")
+
+    fog = bpy.data.materials.new("pit_fog")  # névoa mais grossa lá dentro (a luz dos letreiros vira feixe)
+    fog.use_nodes = True
+    fog.node_tree.nodes.clear()
+    vol = fog.node_tree.nodes.new("ShaderNodeVolumePrincipled")
+    vol.inputs["Density"].default_value = 0.004
+    vol.inputs["Color"].default_value = rgba((0.75, 0.62, 0.55))
+    fog.node_tree.links.new(vol.outputs[0], fog.node_tree.nodes.new("ShaderNodeOutputMaterial").inputs["Volume"])
+    prism("pit_fog", footprint("cyl", 2 * PR + 4, 2 * PR + 4), rim - 20 - PIT_FLOOR, fog, "pit", (PX, PY, PIT_FLOOR), 0.0)
+
+    for k in range(22):  # letreiros nas fachadas, mais perto do fundo
+        a, r, w = rng.choice(towers)
+        ca, sa = math.cos(a), math.sin(a)
+        sw, sh = rng.uniform(2.5, 4.5), rng.uniform(7, 16)
+        z = PIT_FLOOR + 5 + 150 * rng.random() ** 2
+        off, rr = rng.uniform(-0.3, 0.3) * w, r - PIECE_DEPTH - 0.4
+        brand = BAIZANG if k == 0 else rng.choice(BRANDS)
+        brand_sign(f"pit_sign_{k}", brand, PX + ca * rr - sa * off, PY + sa * rr + ca * off, z, sw, sh, math.atan2(-ca, sa), "pit")
+        lamp(f"pit_sign_light_{k}", (PX + ca * (rr - 2) - sa * off, PY + sa * (rr - 2) + ca * off, z + sh / 2), brand[2], 2500, 2.0)
+    for k in range(10):  # luminárias quentes perto do chão, em volta
+        a = TAU * k / 10
+        lamp(f"pit_lamp_{k}", (PX + math.cos(a) * (PR - 8), PY + math.sin(a) * (PR - 8), PIT_FLOOR + 5), (1.0, 0.7, 0.45), 3000, 0.5)
 
 
 def near_flight(b, dist, below=70):
     return any(math.hypot(px - b["x"], py - b["y"]) < dist and pz < below for px, py, pz, *_ in CAM_SAMPLES[::3])
 
 
-build_alley()
-alley_floor()
+build_pit()
+
+
+# ---------------------------------------------------------------- detalhes por código (capítulos 8 a 10 do tutorial)
+# Fios caídos, varais de lâmpadas, passarelas, canos e máquinas: quebram as linhas retas.
+# Nada passa a menos de 16 m do eixo do fosso (por onde a câmera desce).
+cable_mat = plain_material("cable", (0.015, 0.015, 0.017), 0.5, 0.1, 0.2)
+pipe_mat = plain_material("pipe", (0.09, 0.07, 0.055), 0.45, 0.7, 0.7)
+bulb_mat = brand_mat(WARM_WINDOW)
+
+
+def tube(name, pts, radius, mat, layer):
+    """Cano ou fio: uma curva passando pelos pontos, com espessura."""
+    cu = bpy.data.curves.new(name, "CURVE")
+    cu.dimensions, cu.bevel_depth, cu.bevel_resolution = "3D", radius, 1
+    sp = cu.splines.new("POLY")
+    sp.points.add(len(pts) - 1)
+    for p, (x, y, z) in zip(sp.points, pts):
+        p.co = (x, y, z, 1)
+    cu.materials.append(mat)
+    obj = bpy.data.objects.new(name, cu)
+    collection(layer).objects.link(obj)
+    return obj
+
+
+def sag(a, b, droop, n=16):
+    """Pontos de um fio pendurado de a até b, caindo droop metros no meio."""
+    return [(lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t) - droop * 4 * t * (1 - t))
+            for t in (i / n for i in range(n + 1))]
+
+
+def bulbs(name, pts, step, size, mat, layer):
+    """Lâmpadas penduradas ao longo do fio (uma malha só com vários cubinhos)."""
+    verts, faces, left = [], [], 0.0
+    for a, b in zip(pts, pts[1:]):
+        seg = math.dist(a, b)
+        while left < seg:
+            t = left / seg
+            cx, cy, cz = (lerp(a[i], b[i], t) for i in range(3))
+            k = len(verts)
+            verts += [(cx + dx * size, cy + dy * size, cz - 0.3 + dz * size) for dz in (-1, 1) for dy in (-1, 1) for dx in (-1, 1)]
+            faces += [(k, k + 1, k + 3, k + 2), (k + 4, k + 6, k + 7, k + 5), (k, k + 4, k + 5, k + 1),
+                      (k + 2, k + 3, k + 7, k + 6), (k, k + 2, k + 6, k + 4), (k + 1, k + 5, k + 7, k + 3)]
+            left += step
+        left -= seg
+    if verts:
+        mesh_object(name, verts, faces, mat, layer)
+
+
+def wall_point(a, z, inset=2.0):
+    r = PR - PIECE_DEPTH - inset
+    return (PX + r * math.cos(a), PY + r * math.sin(a), z)
+
+
+rim = ground_height(PX, PY)
+for k in range(34):  # fios de um lado ao outro do fosso (e alguns com lâmpadas)
+    a = rng.uniform(0, TAU)
+    da = math.radians(rng.uniform(40, 150))  # até 150 graus: o fio passa longe do meio
+    z = rng.uniform(PIT_FLOOR + 25, rim - 8)
+    a_pt, b_pt = wall_point(a, z), wall_point(a + da, z + rng.uniform(-6, 6))
+    pts = sag(a_pt, b_pt, math.dist(a_pt, b_pt) * rng.uniform(0.04, 0.12))
+    tube(f"pit_cable_{k}", pts, rng.uniform(0.06, 0.18), cable_mat, "pit")
+    if rng.random() < 0.35:
+        bulbs(f"pit_bulbs_{k}", pts, 2.2, 0.16, bulb_mat, "pit")
+for k in range(5):  # passarelas atravessando o fosso, com uma linha de luz embaixo
+    a = rng.uniform(0, TAU)
+    da = math.radians(rng.uniform(50, 120))
+    z = rng.uniform(PIT_FLOOR + 30, rim - 40)
+    a_pt, b_pt = wall_point(a, z, 0.0), wall_point(a + da, z, 0.0)
+    mid = ((a_pt[0] + b_pt[0]) / 2, (a_pt[1] + b_pt[1]) / 2)
+    rot = math.atan2(b_pt[1] - a_pt[1], b_pt[0] - a_pt[0])
+    length = math.dist(a_pt[:2], b_pt[:2])
+    add_box(f"pit_bridge_{k}", (*mid, z), (length, 2.6, 0.35), pipe_mat, "pit", rot)
+    add_box(f"pit_bridge_light_{k}", (*mid, z - 0.08), (length, 0.15, 0.08), neon_for(rng.choice(["cyan", "amber"])), "pit", rot)
+    for side in (-1, 1):  # corrimão
+        ox, oy = -math.sin(rot) * 1.25 * side, math.cos(rot) * 1.25 * side
+        tube(f"pit_rail_{k}_{side}", [(a_pt[0] + ox, a_pt[1] + oy, z + 1.1), (b_pt[0] + ox, b_pt[1] + oy, z + 1.1)], 0.05, pipe_mat, "pit")
+for k in range(4):  # anéis de cano dando a volta no fosso, colados nas fachadas
+    z = rng.uniform(PIT_FLOOR + 15, rim - 20)
+    tube(f"pit_ring_pipe_{k}", [wall_point(TAU * i / 48, z, -0.5) for i in range(49)], rng.uniform(0.4, 0.9), pipe_mat, "pit")
+for k in range(16):  # canos subindo pelas fachadas, em feixes de 2 a 4
+    a = rng.uniform(0, TAU)
+    z_top = rng.uniform(PIT_FLOOR + 60, rim)
+    for j in range(rng.randint(2, 4)):
+        aj = a + j * 1.4 / PR
+        tube(f"pit_pipe_{k}_{j}", [wall_point(aj, PIT_FLOOR), wall_point(aj, z_top)], rng.uniform(0.25, 0.6), pipe_mat, "pit")
+if PACK_ROOF:  # ar-condicionado pendurado nas fachadas, virado para dentro
+    for k in range(60):
+        a = rng.uniform(0, TAU)
+        src = rng.choice([o for o in PACK_ROOF if "Airconditioner" in o.name] or PACK_ROOF)
+        x0, x1, y0, y1, zb0, zb1 = mesh_box(src)
+        s_ = 1.4 / max(0.1, zb1 - zb0)  # cerca de 1,4 m de altura
+        place(src, f"pit_ac_{k}", "pit", ((x0 + x1) / 2, y1, zb0), wall_point(a, rng.uniform(PIT_FLOOR + 3, rim - 5), 0.0),
+              math.atan2(-math.cos(a), math.sin(a)), (s_, s_, s_))
+
+
+for b in buildings:
+    if near_path(b["x"], b["y"], KITBASH_DIST) and b["kind"] == "box" and b["cls"] in ("low", "mid") and not b.get("clad"):
+        clad_box(b, f"clad_{int(b['x'])}_{int(b['y'])}")
+
+# Fios entre prédios vizinhos perto do caminho da câmera (de um telhado ou parede para o outro)
+near = [b for b in buildings if near_path(b["x"], b["y"], KITBASH_DIST)]
+for k in range(40):
+    if len(near) < 2:
+        break
+    a = rng.choice(near)
+    others = [o for o in near if o is not a and 12 < math.hypot(o["x"] - a["x"], o["y"] - a["y"]) < 55]
+    if not others:
+        continue
+    b = rng.choice(others)
+    za = a["z0"] + min(a["h"], b["h"]) * rng.uniform(0.4, 0.95)
+    zb = za + rng.uniform(-4, 4)
+    d_ = math.hypot(b["x"] - a["x"], b["y"] - a["y"])
+    ux, uy = (b["x"] - a["x"]) / d_, (b["y"] - a["y"]) / d_
+    pa = (a["x"] + ux * min(a["w"], a["d"]) / 2, a["y"] + uy * min(a["w"], a["d"]) / 2, za)
+    pb = (b["x"] - ux * min(b["w"], b["d"]) / 2, b["y"] - uy * min(b["w"], b["d"]) / 2, zb)
+    pts = sag(pa, pb, math.dist(pa, pb) * rng.uniform(0.05, 0.12))
+    tube(f"city_cable_{k}", pts, 0.1, cable_mat, "mid")
+    if rng.random() < 0.3:
+        bulbs(f"city_bulbs_{k}", pts, 2.0, 0.14, bulb_mat, "mid")
 target, tries = 1150, 0
 while len(buildings) < target and tries < target * 40:
     tries += 1
@@ -1252,13 +1465,11 @@ while len(buildings) < target and tries < target * 40:
         continue
     cls, w, d, h = size_for(x, y)
     r = max(w, d) / 2
+    if math.hypot(x - PX, y - PY) < PR + 26 + r:  # o fosso e as torres da borda
+        continue
     if not on_land(x, y, r) or not free(x, y, r) or near_road(x, y, r) or blocks_camera(x, y, r, ground_height(x, y) + h):
         continue
     build(f"b{len(buildings)}", x, y, w, d, h, cls)
-
-for b in buildings:
-    if near_flight(b, 110) and b["kind"] == "box" and b["cls"] in ("low", "mid") and not b.get("clad"):
-        clad_box(b, f"clad_{int(b['x'])}_{int(b['y'])}")
 
 
 # ---------------------------------------------------------------- detalhes nos prédios
@@ -1426,11 +1637,11 @@ scene.camera = cam
 
 def animate_camera():
     """Uma chave por quadro, seguindo a curva suave entre as posições de CAM_KEYS.
-    A velocidade depende da altura: rápida lá no alto, devagar perto do chão. Assim o movimento
+    A velocidade depende da distância até o que está perto: rápida lá no alto, devagar perto do chão. Assim o movimento
     na tela parece constante (como um drone), sem arrancar nem frear."""
     t = [0.0]
     for a, b in zip(CAM_SAMPLES, CAM_SAMPLES[1:]):
-        t.append(t[-1] + math.dist(a[:3], b[:3]) / (b[2] - ground_height(b[0], b[1]) + 50))
+        t.append(t[-1] + math.dist(a[:3], b[:3]) / (clearance(*b[:3]) + 50))
     frames = SHOT * FPS
     j = 0
     for f in range(frames):
