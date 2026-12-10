@@ -839,6 +839,62 @@ for o in append_objects("maxhay/City Buildings Modular Pieces.blend", "Building_
 PACK_ROOF = append_objects("maxhay/Rooftop Assets.blend", "Rooftop_Airconditioner") + \
     append_objects("maxhay/Rooftop Assets.blend", "Rooftop_Extension")
 night_lights()
+PACK_FAR = append_objects("maxhay/LowPoly Background Cities.blend", "City_LowPoly_")
+
+
+def far_city_lights():
+    """Capítulo 7 do tutorial: as cidades de fundo do pack são fotos de fachada de dia. Escurece a foto
+    e acende as janelas: a parte escura da foto (o vidro) vira luz, só em manchas sorteadas por ruído
+    (bairros acesos e apagados), em cores que variam devagar de quente para fria."""
+    for m in bpy.data.materials:
+        if not (m.name.startswith("Wall_") and m.name.endswith("_LowPoly")) or not m.node_tree:
+            continue
+        nodes, links = m.node_tree.nodes, m.node_tree.links
+        img = next(n for n in nodes if n.bl_idname == "ShaderNodeTexImage")
+        bsdf = next(n for n in nodes if n.bl_idname == "ShaderNodeBsdfPrincipled")
+
+        def ramp(src, a, b, flip=False):
+            r = nodes.new("ShaderNodeValToRGB")
+            r.color_ramp.elements[0].position, r.color_ramp.elements[1].position = a, b
+            r.color_ramp.elements[0].color = (1, 1, 1, 1) if flip else (0, 0, 0, 1)
+            r.color_ramp.elements[1].color = (0, 0, 0, 1) if flip else (1, 1, 1, 1)
+            links.new(src, r.inputs[0])
+            return r.outputs["Color"]
+
+        def noise(scale):
+            n = nodes.new("ShaderNodeTexNoise")
+            n.inputs["Scale"].default_value = scale
+            links.new(nodes.new("ShaderNodeTexCoord").outputs["Object"], n.inputs["Vector"])
+            return n.outputs["Fac"]
+
+        def math(op, a, b):
+            n = nodes.new("ShaderNodeMath", )
+            n.operation = op
+            for i, v in enumerate((a, b)):
+                if isinstance(v, float):
+                    n.inputs[i].default_value = v
+                else:
+                    links.new(v, n.inputs[i])
+            return n.outputs[0]
+
+        glass = ramp(img.outputs["Color"], 0.12, 0.26, flip=True)  # escuro na foto -> janela
+        lit = math("MULTIPLY", math("MULTIPLY", glass, ramp(noise(0.012), 0.46, 0.54)), 7.0)
+        tint = nodes.new("ShaderNodeMix")
+        tint.data_type = "RGBA"
+        links.new(ramp(noise(0.004), 0.4, 0.6), tint.inputs["Factor"])
+        tint.inputs["A"].default_value = (*srgb(WARM_WINDOW), 1)
+        tint.inputs["B"].default_value = (*srgb(COOL_WINDOW), 1)
+        links.new(tint.outputs["Result"], bsdf.inputs["Emission Color"])
+        links.new(lit, bsdf.inputs["Emission Strength"])
+        dim = nodes.new("ShaderNodeMix")  # a fachada de dia vira noite
+        dim.data_type = "RGBA"
+        dim.inputs["Factor"].default_value = 0.85
+        links.new(img.outputs["Color"], dim.inputs["A"])
+        dim.inputs["B"].default_value = (0, 0, 0, 1)
+        links.new(dim.outputs["Result"], bsdf.inputs["Base Color"])
+
+
+far_city_lights()
 print("pack:", len(PACK_BUILDINGS), "prédios,", len(PACK_PIECES), "fachadas,", len(PACK_ROOF), "máquinas")
 
 
@@ -977,10 +1033,10 @@ def build_alley():
         sw, sh = rng.uniform(1.2, 2.2), rng.uniform(4, 9)
         x = AX + side * (AW / 2 - 0.2 - sw / 2)
         z = ground_height(x, y) + rng.uniform(3.5, 12)
-        i = rng.randrange(len(signs))
-        add_plane(f"alley_sign_{k}", (x, y, z), (sw, sh), 0.0, signs[i], "alley")
+        brand = BAIZANG if k == 0 else rng.choice(BRANDS)
+        brand_sign(f"alley_sign_{k}", brand, x, y, z, sw, sh, 0.0, "alley")
         # o letreiro ilumina as paredes em volta com a cor dele
-        lamp(f"alley_sign_light_{k}", (x, y - 0.6, z + sh / 2), SIGN_COLORS[i % len(SIGN_COLORS)], 1500, 1.5)
+        lamp(f"alley_sign_light_{k}", (x, y - 0.6, z + sh / 2), brand[2], 1500, 1.5)
     # luminárias de parede, alternando os lados, e um brilho quente das lojas perto do chão
     y, side = A0 - 20, -1
     while y < A1 + 40:
@@ -1000,7 +1056,193 @@ def lamp(name, loc, color, watts, size):
     return obj
 
 
+# ---------------------------------------------------------------- marcas inventadas (letreiros com nome)
+# Nomes e logos fictícios, criados para esta cidade. Para trocar um nome, edite esta lista:
+# (nome em letras latinas, nome em chinês ou japonês para os letreiros verticais, cor, logo)
+BRANDS = [
+    ("HOTEL BAIZANG", "白藏酒店", AMBER, "diamond"),
+    ("YUNQI NOODLES", "云起面馆", (1.0, 0.3, 0.3), "bowl"),
+    ("OKKADO", "オッカド", MAGENTA, "circle"),
+    ("MIRREL CLINIC", "ミレル", (0.5, 1.0, 0.8), "cross"),
+    ("QUENZA", "クエンザ", CYAN, "bolt"),
+    ("OSHIRO BANK", "大城銀行", VIOLET, "hex"),
+    ("TAVRIK MOTORS", "タヴリク", AMBER, "triangle"),
+    ("KARAOKE 88", "卡拉OK", MAGENTA, "star"),
+    ("RAMEN", "ラーメン", (1.0, 0.3, 0.3), "bowl"),
+    ("OPEN 24H", "営業中", CYAN, None),
+]
+BAIZANG = BRANDS[0]
+
+
+def load_font(path):
+    return bpy.data.fonts.load(path) if Path(path).exists() else None
+
+
+FONT_LATIN = load_font("C:/Windows/Fonts/bahnschrift.ttf")  # fontes que já vêm no Windows
+FONT_CJK = load_font("C:/Windows/Fonts/msyhbd.ttc")
+
+
+def unit_shape(kind):
+    """Contorno do logo, de -1 a 1 (x para o lado, y para cima)."""
+    ring = lambda n, r=1.0, a0=90: [(r * math.cos(math.radians(a0 + 360 * i / n)), r * math.sin(math.radians(a0 + 360 * i / n))) for i in range(n)]
+    if kind == "circle":
+        return ring(28)
+    if kind == "diamond":
+        return ring(4)
+    if kind == "hex":
+        return ring(6, 1.0, 0)
+    if kind == "triangle":
+        return ring(3)
+    if kind == "star":
+        return [p for i in range(5) for p in (ring(5)[i], ring(5, 0.45, 126)[i])]
+    if kind == "cross":
+        a = 0.33
+        return [(-a, 1), (a, 1), (a, a), (1, a), (1, -a), (a, -a), (a, -1), (-a, -1), (-a, -a), (-1, -a), (-1, a), (-a, a)]
+    if kind == "bolt":
+        return [(0.2, 1), (-0.6, -0.1), (-0.05, -0.1), (-0.3, -1), (0.6, 0.15), (0.05, 0.15), (0.4, 1)]
+    if kind == "bowl":  # tigela: meia-lua embaixo e a borda reta em cima
+        return [(math.cos(math.radians(a)), 0.3 + 0.9 * math.sin(math.radians(a))) for a in range(180, 361, 15)]
+    return []
+
+
+brand_mats = {}
+
+
+def brand_mat(color):
+    if color not in brand_mats:  # um material por cor (cada material novo custa tempo no Eevee)
+        brand_mats[color] = neon_material(f"brand_{len(brand_mats)}", color, 9)
+    return brand_mats[color]
+
+
+sign_board_mat = plain_material("sign_board", (0.025, 0.025, 0.03), 0.45, 0.4, 0.3)
+
+
+def text_obj(name, body, font, size, mat, layer, loc, rot):
+    """Letras de verdade (3D, um pouco de espessura), de pé e viradas como os planos (rot 0 = para -y)."""
+    cu = bpy.data.curves.new(name, "FONT")
+    cu.body = body
+    if font:
+        cu.font = font
+    cu.size, cu.extrude, cu.space_line = size, size * 0.04, 0.92
+    cu.align_x, cu.align_y = "CENTER", "CENTER"
+    cu.materials.append(mat)
+    obj = bpy.data.objects.new(name, cu)
+    obj.location = loc
+    obj.rotation_euler = (math.radians(90), 0, rot)
+    collection(layer).objects.link(obj)
+    return obj
+
+
+def logo_obj(name, kind, loc, size, rot, mat, layer):
+    """Logo em tubo de neon (uma curva com espessura)."""
+    pts = unit_shape(kind)
+    cu = bpy.data.curves.new(name, "CURVE")
+    cu.dimensions, cu.bevel_depth, cu.bevel_resolution = "3D", size * 0.035, 2
+    sp = cu.splines.new("POLY")
+    sp.points.add(len(pts) - 1)
+    for p, (px, pz) in zip(sp.points, pts):
+        p.co = (px * size / 2, 0, pz * size / 2, 1)
+    sp.use_cyclic_u = True
+    cu.materials.append(mat)
+    obj = bpy.data.objects.new(name, cu)
+    obj.location, obj.rotation_euler = loc, (0, 0, rot)
+    collection(layer).objects.link(obj)
+    return obj
+
+
+def brand_sign(name, brand, cx, cy, z, w, h, rot, layer, vertical=True, script=None):
+    """Letreiro de marca: placa escura, moldura de neon, logo e nome. Vertical: letras empilhadas
+    (chinês/japonês quando há fonte). Horizontal: logo à esquerda e o nome em letras latinas."""
+    latin, cjk, color, logo = brand
+    mat, d = brand_mat(color), 0.3
+    add_box(f"{name}_board", (cx, cy, z), (w, d, h), sign_board_mat, layer, rot)
+    front = lambda lx, extra=0.0: to_world(cx, cy, rot, lx, -(d / 2 + 0.03 + extra))
+    t = min(w, h) * 0.035 + 0.04  # espessura do neon da moldura
+    for k, (lx, lz, bw, bh) in enumerate([(0, h - t, w, t), (0, 0, w, t), (-(w - t) / 2, 0, t, h), ((w - t) / 2, 0, t, h)]):
+        add_box(f"{name}_frame{k}", (*front(lx), z + lz), (bw, 0.05, bh), mat, layer, rot)
+    if vertical:
+        use_cjk = FONT_CJK is not None and (script == "cjk" or script is None and rng.random() < 0.6)
+        body = cjk if use_cjk else latin.split()[-1] if len(latin.split()[-1]) > 2 else latin.replace(" ", "")
+        chars = body.replace(" ", "")
+        logo_h = w * 0.62 if logo else 0.0
+        room = h - logo_h - 4 * t
+        size = min(w * 0.66, room / (len(chars) * 0.98))
+        text_obj(f"{name}_text", "\n".join(chars), FONT_CJK if use_cjk else FONT_LATIN, size, mat, layer,
+                 (*front(0), z + 2 * t + room / 2), rot)
+        if logo:
+            logo_obj(f"{name}_logo", logo, (*front(0, 0.05), z + h - 2 * t - logo_h / 2), logo_h * 0.8, rot, mat, layer)
+    else:
+        logo_w = h * 0.75 if logo else 0.0
+        room = w - logo_w - 4 * t
+        size = min(h * 0.55, room / (len(latin) * 0.56))
+        text_obj(f"{name}_text", latin, FONT_LATIN, size, mat, layer, (*front(logo_w / 2), z + h / 2), rot)
+        if logo:
+            logo_obj(f"{name}_logo", logo, (*front(-w / 2 + 2 * t + logo_w / 2, 0.05), z + h / 2), logo_w * 0.7, rot, mat, layer)
+
+
+def roof_sign(name, brand, b, scale=0.9):
+    """Letreiro grande em pé no telhado, virado para a câmera, em cima de uma base escura."""
+    (cx, cy), _, top_z = b["top"]
+    w = min(b["w"], b["d"]) * scale
+    h = max(2.5, w * 0.2)
+    rot = math.atan2(CAM[0] - cx, -(CAM[1] - cy))
+    add_box(f"{name}_base", (cx, cy, top_z), (w * 0.9, 1.2, h * 0.35), sign_board_mat, b["cls"], rot)
+    brand_sign(name, brand, cx, cy, top_z + h * 0.35, w, h, rot, b["cls"], vertical=False)
+
+
+def photo_material(name, stem, tile, wet=0.0):
+    """Material de foto do Poly Haven (cor, aspereza e relevo), repetido a cada tile metros no chão.
+    wet: quanto do chão vira poça (espelho que reflete o neon). Sem os arquivos, devolve None."""
+    folder = ASSETS / "textures" / "textures"
+    if not (folder / f"{stem}_diff_2k.jpg").exists():
+        return None
+    g = Graph(name)
+    pos = g.node("ShaderNodeNewGeometry").outputs["Position"]
+    x, y, _ = g.xyz(pos)
+    uv = g.combine(g.math("DIVIDE", x, tile), g.math("DIVIDE", y, tile))
+
+    def image(file, data):
+        n = g.node("ShaderNodeTexImage")
+        n.image = bpy.data.images.load(str(folder / file), check_existing=True)
+        if data:  # aspereza e relevo são números, não cor
+            n.image.colorspace_settings.name = "Non-Color"
+        g.link(uv, n.inputs["Vector"])
+        return n.outputs["Color"]
+
+    puddle = g.math("GREATER_THAN", g.noise(pos, 0.3, 3.0), 1.0 - wet * 0.75)
+    rough = g.math("ADD", g.math("MULTIPLY", image(f"{stem}_rough_2k.jpg", True), g.math("SUBTRACT", 1.0, puddle)),
+                   g.math("MULTIPLY", puddle, 0.04))
+    nmap = g.node("ShaderNodeNormalMap")
+    nmap.inputs["Strength"].default_value = 0.7
+    g.link(image(f"{stem}_nor_gl_2k.exr", True), nmap.inputs["Color"])
+    b = g.node("ShaderNodeBsdfPrincipled")
+    g.link(g.mix(g.math("MULTIPLY", puddle, 0.55), image(f"{stem}_diff_2k.jpg", False), (0.0, 0.0, 0.0)), b.inputs["Base Color"])
+    g.link(rough, b.inputs["Roughness"])
+    g.link(nmap.outputs["Normal"], b.inputs["Normal"])
+    return g.done(b.outputs[0])
+
+
+def alley_floor():
+    """Chão do beco: asfalto de foto molhado, acompanhando o desnível do terreno."""
+    mat = photo_material("asphalt", "asphalt_02", 6.0, 0.45)
+    if not mat:
+        return
+    ys = [A0 - 60 + 2 * i for i in range(int((A1 + 80 - (A0 - 60)) / 2))]
+    half = AW / 2 + 0.5
+    verts = [(AX + sx, yy, ground_height(AX, yy) + 0.06) for yy in ys for sx in (-half, half)]
+    faces = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(ys) - 1)]
+    mesh = bpy.data.meshes.new("alley_floor")
+    mesh.from_pydata(verts, [], faces)
+    mesh.materials.append(mat)
+    collection("alley").objects.link(bpy.data.objects.new("alley_floor", mesh))
+
+
+def near_flight(b, dist, below=70):
+    return any(math.hypot(px - b["x"], py - b["y"]) < dist and pz < below for px, py, pz, *_ in CAM_SAMPLES[::3])
+
+
 build_alley()
+alley_floor()
 target, tries = 1150, 0
 while len(buildings) < target and tries < target * 40:
     tries += 1
@@ -1015,8 +1257,7 @@ while len(buildings) < target and tries < target * 40:
     build(f"b{len(buildings)}", x, y, w, d, h, cls)
 
 for b in buildings:
-    near_flight = any(math.hypot(px - b["x"], py - b["y"]) < 110 and pz < 70 for px, py, pz, *_ in CAM_SAMPLES[::3])
-    if near_flight and b["kind"] == "box" and b["cls"] in ("low", "mid") and not b.get("clad"):
+    if near_flight(b, 110) and b["kind"] == "box" and b["cls"] in ("low", "mid") and not b.get("clad"):
         clad_box(b, f"clad_{int(b['x'])}_{int(b['y'])}")
 
 
@@ -1046,16 +1287,22 @@ def ring(name, b, z, mat, t=0.6):
     prism(name, grown, t, mat, b["cls"], (cx, cy, z), b["rot"])
 
 
+roof_signs = 0
 for n, b in enumerate(buildings):
     if b["kind"] == "pack":  # o prédio do pack já vem com telhado, máquinas e janelas
         continue
+    close = near_flight(b, 260, 200)  # perto do caminho da câmera, dá para ler: letreiro com nome
+    if close and b["cls"] in ("tall", "mid") and roof_signs < 14 and rng.random() < 0.3:
+        roof_sign(f"roof_sign_{n}", rng.choice(BRANDS), b, rng.uniform(0.7, 0.95))
+        roof_signs += 1
+        b["roof_sign"] = True
     cls, h, z0 = b["cls"], b["h"], b["z0"]
     (cx, cy), cur, top_z = b["top"]
     face_mid, normal, face_w = facing_camera(b)
     plane_rot = math.atan2(normal[0], -normal[1])
     out = (face_mid[0] + normal[0] * 0.35, face_mid[1] + normal[1] * 0.35)
 
-    if b["kind"] != "wedge":  # máquinas no telhado (e caixas d'água redondas nos baixos)
+    if b["kind"] != "wedge" and not b.get("roof_sign"):  # máquinas no telhado (e caixas d'água redondas nos baixos)
         for k in range(rng.randint(1, 4) if cls != "tall" else rng.randint(0, 2)):
             s = rng.uniform(2, max(2.5, min(7, b["w"] * 0.3)))
             wx, wy = to_world(cx, cy, b["rot"], rng.uniform(-0.3, 0.3) * b["w"], rng.uniform(-0.3, 0.3) * b["d"])
@@ -1091,12 +1338,31 @@ for n, b in enumerate(buildings):
         z = z0 + rng.uniform(4.5, max(4.6, h - sh - 1))
         offset = rng.uniform(-0.3, 0.3) * face_w
         sx, sy = out[0] + normal[1] * offset, out[1] - normal[0] * offset
-        add_plane(f"sign_{n}", (sx, sy, z), (sw, sh), plane_rot, rng.choice(signs), cls)
+        if close:
+            brand_sign(f"sign_{n}", rng.choice(BRANDS), sx, sy, z, sw, sh, plane_rot, cls)
+        else:
+            add_plane(f"sign_{n}", (sx, sy, z), (sw, sh), plane_rot, rng.choice(signs), cls)
 
 # Uma antena só, na torre mais alta, com a luz de aviso
 (mx, my), _, mz = megas[0]["top"]
 add_box("antenna", (mx, my, mz), (1.2, 1.2, 55), plain_material("metal", (0.08, 0.085, 0.09), 0.35, 0.8, 0.4), "tall")
 add_box("antenna_beacon", (mx, my, mz + 55), (2.2, 2.2, 2.2), beacon_material("beacon", 0.0), "tall")
+
+# Cidades de fundo, depois da nossa (as altas mais perto, as baixas lá longe, só um tapete de luz)
+for src, (fx, fy, fr) in zip(PACK_FAR, [(-1400, 2700, 0.0), (1000, 2900, 0.5), (-3600, 3900, 0.2), (3300, 3800, -0.3)]):
+    x0, x1, y0, y1, zb0, _ = mesh_box(src)
+    place(src, f"far_{src.name}", "far", ((x0 + x1) / 2, (y0 + y1) / 2, zb0), (fx, fy, -4.0), fr, (1, 1, 1))
+
+# O hotel Baizang no alto da torre de vidro (dá para ler desde o começo do voo)
+roof_sign("roof_sign_baizang", BAIZANG, megas[1], 1.0)
+# e o nome do hotel descendo pela fachada, em letras grandes
+b = megas[1]
+face_mid, normal, face_w = facing_camera(b)
+side = face_w * 0.32
+sh = min(120.0, b["base_h"] * 0.7)
+brand_sign("baizang_tall", BAIZANG, face_mid[0] + normal[0] * 0.5 + normal[1] * side,
+           face_mid[1] + normal[1] * 0.5 - normal[0] * side, b["z0"] + b["base_h"] * 0.2, 14.0, sh,
+           math.atan2(normal[0], -normal[1]), "tall", script="latin")
 
 # Uma passarela gigante ligando as duas megatorres lá no alto
 a, b = megas[0], megas[1]
