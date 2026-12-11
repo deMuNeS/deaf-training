@@ -13,12 +13,15 @@
 #      Cada prédio tem a sua cor de luz, de vidro e de concreto (propriedades do objeto: luz_cor,
 #      luz_forca e vidro_cor; dá para mudar no Blender em Object Properties > Custom Properties).
 #   3. Prédios prontos do pack do vídeo (art/assets/pack_video), misturados com os modelados.
+#   4. Fotos de cidade à noite (art/assets/fotos_cidade) em planos gigantes: a maioria invisível para a
+#      câmera, só no reflexo dos vidros e da água; algumas visíveis lá no fundo, tapando buracos.
 #
 # Como rodar (na pasta do projeto):
 #   blender -b -P art/blender/tutorial_city.py -- --frame 1   (imagem de um quadro do voo)
 #   blender -b -P art/blender/tutorial_city.py -- --frame 1 --detail   (o mesmo lugar, com zoom nos prédios)
 #   blender -b -P art/blender/tutorial_city.py -- --frame 1 --clay     (só as formas, sem material)
 #   blender -b -P art/blender/tutorial_city.py -- --top       (planta vista de cima, com o caminho da câmera)
+#   blender -b -P art/blender/tutorial_city.py -- --frame 1 --real   (Cycles: reflexos de verdade, ~45 s)
 #   blender -b -P art/blender/tutorial_city.py -- --anim      (vídeo do voo)
 #   blender -P art/blender/tutorial_city.py                   (abre no Blender para olhar)
 
@@ -406,8 +409,9 @@ LIGHTS = [
     ((1.0, 0.6, 0.3), 3.0), ((1.0, 0.88, 0.72), 3.0), ((0.7, 0.85, 1.0), 2.2),
     ((0.3, 0.9, 1.0), 0.9), ((1.0, 0.35, 0.75), 0.6), ((0.45, 1.0, 0.75), 0.4),
 ]
-# Cor do vidro: neutro, azul, verde, bronze, quase preto
-GLASS_TINTS = [(0.1, 0.105, 0.11), (0.05, 0.08, 0.13), (0.06, 0.11, 0.09), (0.14, 0.1, 0.06), (0.025, 0.025, 0.03)]
+# Cor do vidro: neutro, azul, verde, bronze, escuro. Num material metálico a cor é o quanto ele reflete:
+# cor clara reflete muito (as fotos de cidade aparecem), cor escura quase não reflete.
+GLASS_TINTS = [(0.6, 0.62, 0.65), (0.4, 0.55, 0.75), (0.45, 0.65, 0.55), (0.7, 0.55, 0.4), (0.25, 0.25, 0.28)]
 
 
 def paint(obj, colors=None):
@@ -674,6 +678,130 @@ bridges()
 lows = lower_city()
 
 
+# ---------------------------------------------------------------- passo 4: fotos de cidade em planos
+# No tutorial: uma foto de cidade à noite, vista do outro lado da água, num plano enorme repetido pela
+# cena. A maioria fica invisível para a câmera (no Blender: Object Properties > Visibility > Ray
+# Visibility > Camera desligado). Não aparece no quadro, mas aparece no reflexo das janelas e da água,
+# e a cidade parece refletir uma cidade de verdade. Algumas ficam visíveis lá no fundo, para tapar os
+# buracos entre os prédios, mas meio escondidas (se aparecerem demais, dá para ver que são fotos).
+PHOTO_CROPS = {  # faixa de cada foto que tem os prédios (0 = embaixo, 1 = em cima), sem a água
+    "diane": (0.33, 0.73), "fabio": (0.42, 0.9), "mike": (0.32, 0.77),
+}
+# Fotos de céu escuro servem para o fundo visível. Delas, só a faixa baixa e densa, abaixo das torres
+# famosas (as fotos são de Nova York e a cidade é inventada): o topo some aos poucos, como na névoa.
+LOW_BANDS = {"diane": (0.33, 0.5), "mike": (0.33, 0.47)}
+photo_rng = random.Random(41)  # sorteio separado: não muda o resto da cidade
+
+
+def city_photos():
+    folder = ASSETS / "fotos_cidade"
+    photos = []
+    for f in sorted([*folder.glob("*.jpg"), *folder.glob("*.png")]):
+        img = bpy.data.images.load(str(f), check_existing=True)
+        crop = next((c for k, c in PHOTO_CROPS.items() if f.name.startswith(k)), (0.3, 0.8))
+        photos.append((f.stem, img, crop))
+    return photos
+
+
+PHOTOS = city_photos()
+_photo_mats = {}
+
+
+def photo_material(stem, img, cut_sky, band=None):
+    # a foto brilha sozinha (emissão); com cut_sky, o céu escuro some e só ficam os prédios acesos,
+    # e o topo da faixa (band) vai sumindo
+    key = (stem, cut_sky)
+    if key in _photo_mats:
+        return _photo_mats[key]
+    mat = bpy.data.materials.new(f"foto_{stem[:12]}_{'fundo' if cut_sky else 'reflexo'}")
+    mat.diffuse_color = (0.3, 0.3, 0.35, 1.0)
+    nodes, links, out = node_tree(mat)
+    tex = nodes.new("ShaderNodeTexImage")
+    tex.image, tex.extension = img, "CLIP"
+    glow = nodes.new("ShaderNodeEmission")
+    glow.inputs["Strength"].default_value = 0.65 if cut_sky else 1.4  # o fundo mais fraco: fica mais longe
+    links.new(tex.outputs["Color"], glow.inputs["Color"])
+    if not cut_sky:
+        links.new(glow.outputs["Emission"], out.inputs["Surface"])
+    else:
+        gray = nodes.new("ShaderNodeRGBToBW")
+        links.new(tex.outputs["Color"], gray.inputs["Color"])
+        cut = nodes.new("ShaderNodeMapRange")
+        cut.inputs["From Min"].default_value, cut.inputs["From Max"].default_value = 0.01, 0.06
+        links.new(gray.outputs["Val"], cut.inputs["Value"])
+        v0, v1 = band
+        height = nodes.new("ShaderNodeSeparateXYZ")
+        links.new(nodes.new("ShaderNodeTexCoord").outputs["UV"], height.inputs["Vector"])
+        fade = nodes.new("ShaderNodeMapRange")  # 1 embaixo, 0 no topo da faixa
+        fade.inputs["From Min"].default_value, fade.inputs["From Max"].default_value = v1, v1 - 0.4 * (v1 - v0)
+        links.new(height.outputs["Y"], fade.inputs["Value"])
+        both = nodes.new("ShaderNodeMath")
+        both.operation = "MULTIPLY"
+        links.new(cut.outputs["Result"], both.inputs[0])
+        links.new(fade.outputs["Result"], both.inputs[1])
+        mix = nodes.new("ShaderNodeMixShader")
+        links.new(both.outputs["Value"], mix.inputs["Fac"])
+        links.new(nodes.new("ShaderNodeBsdfTransparent").outputs["BSDF"], mix.inputs[1])
+        links.new(glow.outputs["Emission"], mix.inputs[2])
+        links.new(mix.outputs["Shader"], out.inputs["Surface"])
+    _photo_mats[key] = mat
+    return mat
+
+
+def photo_card(name, photo, width, x, y, rot, camera, band=None, mirror=False):
+    # plano em pé com a foto: a base fica no chão (x, y), virado para a direção rot.
+    # band troca a faixa da foto; mirror espelha (para a mesma foto não se repetir igual)
+    stem, img, crop = photo
+    v0, v1 = band or crop
+    height = width * (v1 - v0) * img.size[1] / img.size[0]
+    bm = bmesh.new()
+    verts = [bm.verts.new(p) for p in ((-width / 2, 0, 0), (width / 2, 0, 0), (width / 2, 0, height), (-width / 2, 0, height))]
+    face = bm.faces.new(verts)
+    uv = bm.loops.layers.uv.new("UVMap")
+    u0, u1 = (1, 0) if mirror else (0, 1)
+    for loop, coords in zip(face.loops, ((u0, v0), (u1, v0), (u1, v1), (u0, v1))):
+        loop[uv].uv = coords
+    obj = mesh_object(name, bm, photo_material(stem, img, cut_sky=camera, band=(v0, v1)), "fotos")
+    obj.location = (x, y, GROUND)
+    obj.rotation_euler.z = rot
+    obj.visible_camera = camera   # a "Ray Visibility > Camera" do tutorial
+    obj.visible_shadow = False
+    return obj
+
+
+def place_photos():
+    if not PHOTOS:
+        return 0
+    cards = 0
+    # 1. a outra margem: atrás de onde a câmera começa, virada para a cidade (só no reflexo)
+    for i, x in enumerate(range(-3600, 3601, 1800)):
+        photo_card(f"foto_margem_{i}", PHOTOS[i % len(PHOTOS)], 1900, x, -2700, math.pi, camera=False)
+        cards += 1
+    # 2. dos dois lados da cidade, viradas para dentro (só no reflexo)
+    for side in (-1, 1):
+        for i, y in enumerate(range(-300, 1700, 900)):
+            photo_card(f"foto_lado_{side}_{i}", photo_rng.choice(PHOTOS), 1000, side * 1500, y,
+                       -side * math.pi / 2, camera=False)
+            cards += 1
+    # 3. o fundo, atrás da cidade: visível para a câmera, só com os prédios acesos (céu transparente).
+    # Na escala de uma cidade de verdade: a foto cobre uns 6 km de largura.
+    dark = [p for p in PHOTOS if p[0].startswith(tuple(LOW_BANDS))]
+    for i in range(5):
+        photo = dark[i % len(dark)]
+        band = next(b for k, b in LOW_BANDS.items() if photo[0].startswith(k))
+        photo_card(f"foto_fundo_{i}", photo, photo_rng.uniform(5200, 6400),
+                   -4000 + i * 2000 + photo_rng.uniform(-200, 200), photo_rng.uniform(2500, 3100), 0.0,
+                   camera=True, band=band, mirror=i % 2 == 1)
+        cards += 1
+    return cards
+
+
+cards = place_photos()
+
+# Os reflexos das fotos só aparecem no Cycles (opção --real), que calcula o reflexo de verdade. O Eevee
+# só reflete o que está na tela, então nele as fotos invisíveis não aparecem: ele fica para as prévias.
+
+
 # ---------------------------------------------------------------- render
 # Água: escura e lisa, para refletir a cidade (a água do tutorial)
 water = bpy.data.objects["agua"]
@@ -711,6 +839,33 @@ scene.view_settings.view_transform = "AgX"
 scene.view_settings.look = "AgX - Punchy"
 scene.render.resolution_x, scene.render.resolution_y = 1920, 1080
 OUT.mkdir(exist_ok=True)
+
+
+def use_cycles(samples=96):
+    """O motor do tutorial: o Cycles calcula a luz e o reflexo de verdade (o vidro reflete até o
+    que a câmera não vê, como as fotos de cidade). Usa a placa de vídeo e limpa o chuvisco com o
+    denoiser. Bem mais lento que o Eevee."""
+    scene.render.engine = "CYCLES"
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    for kind in ("OPTIX", "CUDA"):
+        try:
+            prefs.compute_device_type = kind
+            prefs.get_devices()
+            if any(d.type == kind for d in prefs.devices):
+                break
+        except TypeError:
+            continue
+    for d in prefs.devices:
+        d.use = d.type != "CPU"
+    cy = scene.cycles
+    cy.device, cy.samples = "GPU", samples
+    cy.use_adaptive_sampling, cy.use_denoising = True, True
+    cy.max_bounces = 6
+    print("Cycles em", prefs.compute_device_type, [d.name for d in prefs.devices if d.use])
+
+
+if "--real" in ARGS:
+    use_cycles()
 
 
 def clay_render():
@@ -752,6 +907,7 @@ def top_view():
 
 
 faces = sum(len(o.data.polygons) for o in collection("cidade_alta").objects)
+print("fotos de cidade:", cards)
 print("prédios do pack:", sum(1 for o in collection("cidade_alta").objects if o.name.startswith("pack_")
                               and not o.name.endswith("_dentro")))
 print("prédios da cidade alta:", highs, "| da cidade baixa:", lows, "| faces da cidade alta:", faces)
@@ -784,7 +940,7 @@ if "--top" in ARGS:
 elif "--frame" in ARGS:
     frame = int(ARGS[ARGS.index("--frame") + 1])
     scene.frame_set(frame)
-    tag = "".join(f"_{a[2:]}" for a in ARGS if a in ("--detail", "--clay", "--closeup")) + \
+    tag = "".join(f"_{a[2:]}" for a in ARGS if a in ("--detail", "--clay", "--closeup", "--real")) + \
         ("_pack" if "pack" in ARGS else "")
     scene.render.filepath = str(OUT / f"{NAME}_f{frame}{tag}.png")
     bpy.ops.render.render(write_still=True)
