@@ -37,8 +37,129 @@
   },
   "settings": {
     "title": "Settings",
-    "intro": "Language and daily goal.",
-    "languageLead": "The site's language."
+    "intro": "Make the site yours. Anything tagged Coming soon does nothing yet.",
+    "sectionsLabel": "Settings sections",
+    "soon": "Coming soon",
+    "sections": {
+      "general": {
+        "name": "General",
+        "lead": "The basics of your practice."
+      },
+      "appearance": {
+        "name": "Appearance",
+        "lead": "Colors, text and motion on the site."
+      },
+      "practice": {
+        "name": "Practice",
+        "lead": "How the exercises look for you."
+      },
+      "notifications": {
+        "name": "Notifications",
+        "lead": "Reminders so you keep your streak."
+      },
+      "privacy": {
+        "name": "Privacy and security",
+        "lead": "What others see and what gets saved."
+      }
+    },
+    "options": {
+      "weekStart": {
+        "label": "Week starts on",
+        "hint": "Changes the week's XP and the calendar.",
+        "sunday": "Sunday",
+        "monday": "Monday"
+      },
+      "sounds": {
+        "label": "Right and wrong sounds",
+        "hint": "A short sound for each answer in practice."
+      },
+      "accent": {
+        "label": "Accent color",
+        "hint": "The color of buttons, your level and selected items.",
+        "cyan": "Cyan",
+        "blue": "Blue",
+        "violet": "Violet",
+        "pink": "Pink",
+        "gold": "Gold"
+      },
+      "theme": {
+        "label": "Theme",
+        "hint": "For now the site only has the dark theme.",
+        "dark": "Dark",
+        "light": "Light",
+        "system": "Device"
+      },
+      "textSize": {
+        "label": "Text size",
+        "hint": "Makes the whole site a bit bigger.",
+        "normal": "Normal",
+        "large": "Large"
+      },
+      "motion": {
+        "label": "Animations",
+        "hint": "Reduce keeps the site still, with no motion effects.",
+        "auto": "Device",
+        "reduce": "Reduce"
+      },
+      "hand": {
+        "label": "Playing hand",
+        "hint": "Left-handed mirrors the guitar neck in the diagrams.",
+        "right": "Right-handed",
+        "left": "Left-handed"
+      },
+      "noteNames": {
+        "label": "Note names",
+        "hint": "How notes show up in the exercises.",
+        "letters": "C D E",
+        "solfege": "Do Re Mi"
+      },
+      "instrument": {
+        "label": "Main instrument",
+        "hint": "The default for the tuner and the sounds.",
+        "acoustic": "Acoustic",
+        "electric": "Electric"
+      },
+      "reminder": {
+        "label": "Practice reminder",
+        "hint": "One reminder a day, at the time you choose."
+      },
+      "streakRisk": {
+        "label": "Streak at risk",
+        "hint": "Lets you know at night if you haven't practiced yet."
+      },
+      "news": {
+        "label": "What's new",
+        "hint": "When a new tool or workout comes out."
+      },
+      "rankings": {
+        "label": "Show me in rankings",
+        "hint": "Your @name and XP on the ranking lists."
+      },
+      "publicProfile": {
+        "label": "Public profile",
+        "hint": "Other people can see your level and streak."
+      },
+      "account": {
+        "label": "Password and sign-in",
+        "hint": "Change your password, sign in or sign out.",
+        "action": "Open my account"
+      },
+      "export": {
+        "label": "Download my data",
+        "hint": "A file with all your progress.",
+        "action": "Download"
+      },
+      "clearLocal": {
+        "label": "Erase progress on this device",
+        "hint": "XP, streak and mastery saved in this browser. This can't be undone.",
+        "action": "Erase"
+      },
+      "deleteAccount": {
+        "label": "Delete account",
+        "hint": "Deletes the account and everything saved in it.",
+        "action": "Delete"
+      }
+    }
   },
   "account": {
     "title": "Your account",

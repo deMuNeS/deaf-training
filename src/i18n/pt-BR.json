@@ -37,8 +37,129 @@
   },
   "settings": {
     "title": "Configurações",
-    "intro": "Idioma e meta do dia.",
-    "languageLead": "O idioma do site."
+    "intro": "Ajuste o site do seu jeito. O que tem a etiqueta Em breve ainda não muda nada.",
+    "sectionsLabel": "Seções das configurações",
+    "soon": "Em breve",
+    "sections": {
+      "general": {
+        "name": "Geral",
+        "lead": "O básico do seu treino."
+      },
+      "appearance": {
+        "name": "Aparência",
+        "lead": "Cores, texto e movimento do site."
+      },
+      "practice": {
+        "name": "Treino",
+        "lead": "Como os exercícios aparecem para você."
+      },
+      "notifications": {
+        "name": "Notificações",
+        "lead": "Lembretes para não perder a ofensiva."
+      },
+      "privacy": {
+        "name": "Privacidade e segurança",
+        "lead": "O que os outros veem e o que fica guardado."
+      }
+    },
+    "options": {
+      "weekStart": {
+        "label": "Começo da semana",
+        "hint": "Muda a conta do XP da semana e o calendário.",
+        "sunday": "Domingo",
+        "monday": "Segunda"
+      },
+      "sounds": {
+        "label": "Sons de acerto e erro",
+        "hint": "Um som curto a cada resposta nos treinos."
+      },
+      "accent": {
+        "label": "Cor de destaque",
+        "hint": "A cor dos botões, do nível e do que está marcado.",
+        "cyan": "Ciano",
+        "blue": "Azul",
+        "violet": "Violeta",
+        "pink": "Rosa",
+        "gold": "Dourado"
+      },
+      "theme": {
+        "label": "Tema",
+        "hint": "Por enquanto o site só tem o tema escuro.",
+        "dark": "Escuro",
+        "light": "Claro",
+        "system": "Do aparelho"
+      },
+      "textSize": {
+        "label": "Tamanho do texto",
+        "hint": "Deixa todo o site um pouco maior.",
+        "normal": "Normal",
+        "large": "Grande"
+      },
+      "motion": {
+        "label": "Animações",
+        "hint": "Reduzir deixa o site parado, sem efeitos de movimento.",
+        "auto": "Do aparelho",
+        "reduce": "Reduzir"
+      },
+      "hand": {
+        "label": "Mão que toca",
+        "hint": "Canhoto espelha o braço do violão nos desenhos.",
+        "right": "Destro",
+        "left": "Canhoto"
+      },
+      "noteNames": {
+        "label": "Nome das notas",
+        "hint": "Como as notas aparecem nos exercícios.",
+        "letters": "C D E",
+        "solfege": "Dó Ré Mi"
+      },
+      "instrument": {
+        "label": "Instrumento principal",
+        "hint": "O padrão do afinador e dos sons.",
+        "acoustic": "Violão",
+        "electric": "Guitarra"
+      },
+      "reminder": {
+        "label": "Lembrete para treinar",
+        "hint": "Um aviso por dia, na hora que você escolher."
+      },
+      "streakRisk": {
+        "label": "Ofensiva em risco",
+        "hint": "Avisa à noite se você ainda não treinou no dia."
+      },
+      "news": {
+        "label": "Novidades do site",
+        "hint": "Quando entrar uma ferramenta ou um treino novo."
+      },
+      "rankings": {
+        "label": "Aparecer nos rankings",
+        "hint": "Seu @nome e seu XP na lista dos rankings."
+      },
+      "publicProfile": {
+        "label": "Perfil público",
+        "hint": "Outras pessoas podem ver seu nível e sua ofensiva."
+      },
+      "account": {
+        "label": "Senha e login",
+        "hint": "Trocar a senha, entrar ou sair da sua conta.",
+        "action": "Abrir minha conta"
+      },
+      "export": {
+        "label": "Baixar meus dados",
+        "hint": "Um arquivo com todo o seu progresso.",
+        "action": "Baixar"
+      },
+      "clearLocal": {
+        "label": "Apagar o progresso deste aparelho",
+        "hint": "XP, ofensiva e domínio guardados neste navegador. Não dá para desfazer.",
+        "action": "Apagar"
+      },
+      "deleteAccount": {
+        "label": "Excluir conta",
+        "hint": "Apaga a conta e tudo o que está guardado nela.",
+        "action": "Excluir"
+      }
+    }
   },
   "account": {
     "title": "Sua conta",

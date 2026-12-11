@@ -442,3 +442,18 @@ html:not(.is-ready) .app *::after {
     transform: translateY(-4px) rotate(-6deg);
   }
 }
+
+
+/* Configurações > Animações > Reduzir: o mesmo que pedir menos movimento no aparelho.
+   As animações terminam na hora (no quadro final) e as rolagens ficam instantâneas */
+html[data-motion='reduce'] *,
+html[data-motion='reduce'] *::before,
+html[data-motion='reduce'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+html[data-motion='reduce'] {
+  scroll-behavior: auto !important;
+}

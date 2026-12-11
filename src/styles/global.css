@@ -10,6 +10,11 @@ html {
   scrollbar-gutter: stable; /* a página não "pula" quando a barra de rolagem volta depois do carregamento */
 }
 
+/* Configurações > Tamanho do texto: Grande deixa tudo (que usa rem) 12,5% maior */
+html[data-text='large'] {
+  font-size: 112.5%;
+}
+
 /* Rolagem suave só para quem não pediu menos movimento */
 @media (prefers-reduced-motion: no-preference) {
   html {

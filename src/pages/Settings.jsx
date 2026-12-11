@@ -1,19 +1,47 @@
-import LanguageSwitch from '../components/LanguageSwitch.jsx'
-import { XP } from '../config.js'
+import { useRef, useState } from 'react'
+import { Link } from 'react-router'
+import Icon from '../components/Icon.jsx'
+import { ACCOUNTS, SETTINGS, XP } from '../config.js'
 import usePlayer from '../hooks/usePlayer.js'
+import useSettings from '../hooks/useSettings.js'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import { chooseGoal } from '../progress/rewards.js'
 import { streakSummary } from '../progress/streak.js'
 
-// Configurações do site: idioma e meta do dia (a mesma escolha que aparece nas estatísticas)
+// Seções do menu da esquerda e o que cada uma tem, na ordem
+const SECTIONS = [
+  { id: 'general', icon: 'settings', rows: ['goal', 'weekStart', 'sounds'] },
+  { id: 'appearance', icon: 'palette', rows: ['accent', 'theme', 'textSize', 'motion'] },
+  { id: 'practice', icon: 'fretboard', rows: ['hand', 'noteNames', 'instrument'] },
+  { id: 'notifications', icon: 'bell', rows: ['reminder', 'streakRisk', 'news'] },
+  { id: 'privacy', icon: 'lock', rows: ['rankings', 'publicProfile', 'account', 'export', 'clearLocal', 'deleteAccount'] },
+]
+
+// Opções de ligar e desligar (as outras são escolhas, cores ou botões)
+const TOGGLES = ['sounds', 'reminder', 'streakRisk', 'news', 'rankings', 'publicProfile']
+const ACTIONS = ['export', 'clearLocal', 'deleteAccount']
+
+// Configurações: o menu de seções à esquerda (abas) e as opções da seção à direita.
+// No celular o menu vira uma fileira que rola para o lado, em cima das opções.
 export default function Settings() {
-  const { t, language } = useI18n()
-  const [profile, refresh] = usePlayer()
-  const goal = streakSummary(profile, Date.now()).goal
-  const number = new Intl.NumberFormat(language)
+  const { t } = useI18n()
+  const [section, setSection] = useState(SECTIONS[0].id)
+  const tabs = useRef({})
+  const current = SECTIONS.find((s) => s.id === section)
+
+  // Teclado nas abas: setas andam (e já abrem a seção), Home e End vão para a primeira e a última
+  const onKeyDown = (e) => {
+    const i = SECTIONS.findIndex((s) => s.id === section)
+    const moves = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: SECTIONS.length - 1 }
+    if (!(e.key in moves)) return
+    e.preventDefault()
+    const next = SECTIONS[(moves[e.key] + SECTIONS.length) % SECTIONS.length].id
+    setSection(next)
+    tabs.current[next]?.focus()
+  }
 
   return (
-    <section className="container acct">
+    <section className="container set">
       <header className="fbt__head">
         <div>
           <h1 className="fbt__title">{t('settings.title')}</h1>
@@ -21,40 +49,153 @@ export default function Settings() {
         </div>
       </header>
 
-      <div className="scl__panel acct__card set__row">
-        <div>
-          <h2 className="acct__panel-title" id="set-lang">
-            {t('a11y.language')}
-          </h2>
-          <p className="acct__hint">{t('settings.languageLead')}</p>
-        </div>
-        <LanguageSwitch />
-      </div>
-
-      <div className="scl__panel acct__card set__goals">
-        <h2 className="acct__panel-title" id="set-goal">
-          {t('streak.goalTitle')}
-        </h2>
-        <p className="acct__hint">{t('streak.goalLead')}</p>
-        <div className="streak__goal-list" role="group" aria-labelledby="set-goal">
-          {XP.goals.map((g) => (
+      <div className="set__layout">
+        <div className="set__nav" role="tablist" aria-orientation="vertical" aria-label={t('settings.sectionsLabel')} onKeyDown={onKeyDown}>
+          {SECTIONS.map((s) => (
             <button
-              key={g.id}
+              key={s.id}
+              ref={(el) => (tabs.current[s.id] = el)}
               type="button"
-              className="streak__goal"
-              aria-pressed={g.id === goal.id}
-              onClick={() => {
-                chooseGoal(g.id)
-                refresh()
-              }}
+              role="tab"
+              id={`set-tab-${s.id}`}
+              className="set__tab"
+              aria-selected={s.id === section}
+              aria-controls="set-panel"
+              tabIndex={s.id === section ? 0 : -1}
+              onClick={() => setSection(s.id)}
             >
-              <span className="streak__goal-name">{t(`streak.goals.${g.id}`)}</span>
-              <span className="streak__goal-xp">{t('streak.perDay', { xp: number.format(g.xp) })}</span>
-              <span className="streak__goal-bonus">{t('streak.bonus', { xp: number.format(g.bonus) })}</span>
+              <Icon name={s.icon} size={20} />
+              {t(`settings.sections.${s.id}.name`)}
             </button>
           ))}
         </div>
+
+        {/* key: trocar de seção remonta o painel, e ele entra com a animação */}
+        <div className="set__panel" role="tabpanel" id="set-panel" aria-labelledby={`set-tab-${section}`} key={section}>
+          <h2 className="set__panel-title">{t(`settings.sections.${section}.name`)}</h2>
+          <p className="set__lead">{t(`settings.sections.${section}.lead`)}</p>
+          {current.rows.map((id, i) => (id === 'goal' ? <GoalRow key={id} index={i} /> : <OptionRow key={id} id={id} index={i} />))}
+        </div>
       </div>
     </section>
+  )
+}
+
+// Uma linha: nome e explicação à esquerda, o controle à direita
+function Row({ id, index, label, hint, soon, stack, children }) {
+  const { t } = useI18n()
+  return (
+    <div className={stack ? 'set__row set__row--stack' : 'set__row'} style={{ '--i': index }}>
+      <div className="set__text">
+        <h3 className="set__label" id={`set-${id}`}>
+          {label}
+          {soon && <span className="set__soon">{t('settings.soon')}</span>}
+        </h3>
+        <p className="set__hint" id={`set-${id}-hint`}>
+          {hint}
+        </p>
+      </div>
+      <div className="set__control">{children}</div>
+    </div>
+  )
+}
+
+function OptionRow({ id, index }) {
+  const { t } = useI18n()
+  const [settings, save] = useSettings()
+  const text = (key) => t(`settings.options.${id}.${key}`)
+  const soon = SETTINGS.soon.includes(id)
+  let control
+
+  if (TOGGLES.includes(id)) {
+    control = (
+      <button
+        type="button"
+        role="switch"
+        className="switch"
+        aria-checked={Boolean(settings[id])}
+        aria-labelledby={`set-${id}`}
+        aria-describedby={`set-${id}-hint`}
+        onClick={() => save(id, !settings[id])}
+      >
+        <span className="switch__knob" />
+      </button>
+    )
+  } else if (id === 'accent') {
+    control = (
+      <div className="set__swatches" role="group" aria-labelledby={`set-${id}`}>
+        {Object.entries(SETTINGS.accents).map(([name, color]) => (
+          <button
+            key={name}
+            type="button"
+            className="set__swatch"
+            style={{ '--swatch': color }}
+            aria-pressed={settings.accent === name}
+            aria-label={text(name)}
+            title={text(name)}
+            onClick={() => save('accent', name)}
+          />
+        ))}
+      </div>
+    )
+  } else if (SETTINGS.choices[id]) {
+    control = (
+      <div className="scl__seg seg" role="group" aria-labelledby={`set-${id}`}>
+        {SETTINGS.choices[id].map((value) => (
+          <button key={value} type="button" className="scl__chip" aria-pressed={settings[id] === value} onClick={() => save(id, value)}>
+            {text(value)}
+          </button>
+        ))}
+      </div>
+    )
+  } else if (id === 'account') {
+    control = (
+      <Link className="btn btn--ghost" to={ACCOUNTS.path}>
+        {text('action')}
+      </Link>
+    )
+  } else if (ACTIONS.includes(id)) {
+    // Ainda não funcionam: o botão aparece, mas desligado
+    control = (
+      <button type="button" className={id === 'export' ? 'btn btn--ghost' : 'btn btn--ghost set__danger'} disabled>
+        {text('action')}
+      </button>
+    )
+  }
+
+  return (
+    <Row id={id} index={index} label={text('label')} hint={text('hint')} soon={soon}>
+      {control}
+    </Row>
+  )
+}
+
+// Meta do dia: a mesma escolha das estatísticas (essa já funciona)
+function GoalRow({ index }) {
+  const { t, language } = useI18n()
+  const [profile, refresh] = usePlayer()
+  const goal = streakSummary(profile, Date.now()).goal
+  const number = new Intl.NumberFormat(language)
+  return (
+    <Row id="goal" index={index} label={t('streak.goalTitle')} hint={t('streak.goalLead')} stack>
+      <div className="streak__goal-list" role="group" aria-labelledby="set-goal">
+        {XP.goals.map((g) => (
+          <button
+            key={g.id}
+            type="button"
+            className="streak__goal"
+            aria-pressed={g.id === goal.id}
+            onClick={() => {
+              chooseGoal(g.id)
+              refresh()
+            }}
+          >
+            <span className="streak__goal-name">{t(`streak.goals.${g.id}`)}</span>
+            <span className="streak__goal-xp">{t('streak.perDay', { xp: number.format(g.xp) })}</span>
+            <span className="streak__goal-bonus">{t('streak.bonus', { xp: number.format(g.bonus) })}</span>
+          </button>
+        ))}
+      </div>
+    </Row>
   )
 }

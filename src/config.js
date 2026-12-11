@@ -43,6 +43,7 @@ export const STORAGE_KEYS = {
   workouts: 'deaf-treino.workouts', // treino montado (rascunho) e os treinos salvos pela pessoa
   tours: 'deaf-treino.tours', // páginas cuja apresentação em balões já abriu sozinha uma vez
   streakSeen: 'deaf-treino.streak-seen', // última ofensiva comemorada (o aviso só aparece quando ela sobe)
+  settings: 'deaf-treino.settings', // página Configurações (src/settings/settings.js)
 }
 
 // Medição discreta do domínio (o que o radar mostra): algumas perguntas do treino medem, sem aviso.
@@ -64,6 +65,38 @@ export const PROFICIENCY = {
 }
 
 // XP e nível do jogador: medem o esforço, nunca descem. Base para personagem, loja e moedas no futuro.
+// Página Configurações: valores de cada opção, o padrão e as que ainda não fazem nada (etiqueta Em breve)
+export const SETTINGS = {
+  defaults: {
+    weekStart: 'sunday',
+    sounds: true,
+    accent: 'cyan',
+    theme: 'dark',
+    textSize: 'normal',
+    motion: 'auto',
+    hand: 'right',
+    noteNames: 'letters',
+    instrument: 'acoustic',
+    reminder: false,
+    streakRisk: true,
+    news: false,
+    rankings: true,
+    publicProfile: true,
+  },
+  choices: {
+    weekStart: ['sunday', 'monday'],
+    theme: ['dark', 'light', 'system'],
+    textSize: ['normal', 'large'],
+    motion: ['auto', 'reduce'],
+    hand: ['right', 'left'],
+    noteNames: ['letters', 'solfege'],
+    instrument: ['acoustic', 'electric'],
+  },
+  // Cores de destaque (a primeira é a do tema)
+  accents: { cyan: '#4fb3bf', blue: '#6f9bff', violet: '#a98bff', pink: '#f07fae', gold: '#e2b14f' },
+  soon: ['weekStart', 'sounds', 'theme', 'hand', 'noteNames', 'instrument', 'reminder', 'streakRisk', 'news', 'rankings', 'publicProfile', 'export', 'clearLocal', 'deleteAccount'],
+}
+
 // Marcas da ofensiva: a partir de quantos dias seguidos a chama muda de cor (as cores ficam em player.css)
 export const STREAK_TIERS = [
   { id: 'start', days: 0 },

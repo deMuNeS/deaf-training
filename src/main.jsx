@@ -24,6 +24,7 @@ import './styles/technique.css'
 import './styles/workout.css'
 import './styles/songs.css'
 import './styles/account.css'
+import './styles/settings.css'
 import './styles/player.css'
 import './styles/stats.css'
 import './styles/tour.css'
@@ -32,6 +33,10 @@ import './styles/motion.css'
 import './styles/grain.css'
 
 import App from './App.jsx'
+import { applySettings } from './settings/settings.js'
+
+// Cor de destaque, tamanho do texto e animações escolhidos em Configurações, antes de desenhar a tela
+applySettings()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

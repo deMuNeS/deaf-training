@@ -136,6 +136,22 @@ const PATHS = {
       <circle cx="9" cy="16.5" r="2.5" />
     </>
   ),
+  // Paleta: aparência
+  palette: (
+    <>
+      <path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.3 0 1.9-.8 1.9-1.7 0-1.3-1.2-1.6-1.2-2.8 0-1 .8-1.7 1.8-1.7h2.1a3.9 3.9 0 0 0 3.9-3.9c0-3.8-3.8-6.9-8.5-6.9Z" />
+      <circle cx="7.9" cy="11.2" r="1.15" fill="currentColor" stroke="none" />
+      <circle cx="10.4" cy="7.6" r="1.15" fill="currentColor" stroke="none" />
+      <circle cx="14.8" cy="7.8" r="1.15" fill="currentColor" stroke="none" />
+    </>
+  ),
+  // Sino: notificações
+  bell: (
+    <>
+      <path d="M6.2 16.5h11.6l-1.5-2.1V10a4.3 4.3 0 0 0-8.6 0v4.4Z" />
+      <path d="M10.2 19.3a2 2 0 0 0 3.6 0M12 4.2v1.5" />
+    </>
+  ),
   // Lupa: pesquisar
   search: (
     <>
