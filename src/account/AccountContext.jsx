@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { useI18n } from '../i18n/I18nContext.jsx'
 import { supabase } from './supabase.js'
 
 const AccountContext = createContext(null)
@@ -11,6 +12,14 @@ export function AccountProvider({ children }) {
   // Perfil (nome de usuário) de quem está logado. status: idle | loading | ready | missing (tabela não criada) | error
   const [profile, setProfile] = useState({ status: 'idle', username: null })
   const userId = session?.user?.id ?? null
+  const { language } = useI18n()
+  const savedLanguage = session?.user?.user_metadata?.lang
+
+  // Guarda o idioma do site na conta: os e-mails (confirmar conta, trocar senha) saem nesse idioma
+  useEffect(() => {
+    if (!supabase || !userId || savedLanguage === language) return
+    supabase.auth.updateUser({ data: { lang: language } })
+  }, [userId, savedLanguage, language])
 
   useEffect(() => {
     if (!supabase) return

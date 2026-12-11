@@ -133,6 +133,13 @@ Uma por vez, na ordem. Cada etapa termina com o site rodando e um commit.
 - **T8 — Ritmo e progresso.** Exercícios de ritmo e o progresso salvo. Pronto quando: fechar e abrir o site mantém o progresso.
 - **T9 — Polimento e deploy.** Celular, desempenho, acessibilidade, PWA se fizer sentido, hospedagem escolhida pelo autor. Pronto quando: o site está no ar e funciona offline nas ferramentas que não precisam de internet.
 - **T10 — Chatbot professor (por último, ideia do autor).** Um assistente que ensina os usuários (tira dúvidas de teoria, explica exercícios). Ainda não decidido: qual serviço de IA, custo, privacidade (o site hoje é estático, sem backend) e o que ele pode ver do progresso. Só começar depois do T9, perguntando essas decisões ao autor.
+- **T11 — Online (próximas, escolhidas pelo autor).** Contas e nomes de usuário já existem (Supabase). Uma de cada vez, nesta ordem salvo pedido diferente:
+  1. **Desafio do dia:** um jogo diário de música no estilo do "krillion" que o autor citou (perguntar a ele como é antes de começar). Mesmo desafio para todos, uma tentativa por dia, ranking do dia e resultado para compartilhar.
+  2. **Rankings:** XP da semana, com ligas que sobem e descem.
+  3. **Treinos compartilhados:** publicar um treino montado; outros copiam e curtem.
+  4. **Recordes de técnica:** ranking do BPM mais alto tocado limpo em cada exercício.
+  5. **Duelos ao vivo 1 contra 1:** mesma pergunta para os dois ao mesmo tempo (Supabase Realtime).
+  - **Anti-trapaça (vale para todos):** pontos conferidos no banco, não no navegador (funções no Supabase que recebem as respostas e calculam a nota); limite de XP por hora e por dia; o servidor sorteia as perguntas do desafio e dos duelos e guarda a hora de cada resposta; detecção de padrão suspeito (respostas rápidas demais para uma pessoa, acerto perfeito com tempo sempre igual, XP fora da curva da pessoa) que marca a conta numa tabela de suspeitas; conta marcada sai dos rankings públicos até alguém revisar, sem avisar nem apagar o progresso dela.
 
 ## 8. Decisões em aberto (perguntar ao autor, uma de cada vez e curtas)
 

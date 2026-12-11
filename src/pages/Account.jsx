@@ -67,7 +67,7 @@ function Message({ message }) {
 
 // Sem conta: entrar, criar conta ou pedir o link para trocar a senha
 function SignIn() {
-  const { t } = useI18n()
+  const { t, language } = useI18n()
   const [mode, setMode] = useState('signin') // signin | signup | reset
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -87,7 +87,7 @@ function SignIn() {
     if (mode === 'signin') {
       result = await supabase.auth.signInWithPassword({ email, password })
     } else if (mode === 'signup') {
-      result = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: accountReturnUrl() } })
+      result = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: accountReturnUrl(), data: { lang: language } } })
       // Com confirmação por e-mail ligada, a conta só vale depois do link.
       // E-mail que já tem conta volta sem erro (para ninguém descobrir quem é cliente), mas sem "identities"
       if (!result.error && !result.data.session) {
