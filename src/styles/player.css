@@ -46,15 +46,79 @@
   stroke: var(--color-primary);
   stroke-width: 2.5;
   stroke-linecap: round;
-  transition: stroke-dashoffset 0.6s var(--ease-out);
 }
 
+/* O número: Manrope com algarismos do mesmo tamanho (a Cormorant tem números "de texto", que
+   sobem e descem e pareciam fora do centro). text-box corta o espaço vazio de cima e de baixo da letra */
 .xpb__level {
-  font-family: var(--font-title);
-  font-size: 1.15rem;
-  font-weight: 700;
+  font-family: var(--font-text);
+  font-size: 0.95rem;
+  font-weight: 800;
   line-height: 1;
-  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums tabular-nums;
+  text-box: trim-both cap alphabetic;
+}
+
+/* Passar o mouse: o anel engrossa e brilha, dá uma volta, o número pula e uma onda sai do anel */
+.xpb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--color-primary);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.xpb__track,
+.xpb__fill {
+  transition:
+    stroke 0.25s,
+    stroke-width 0.25s var(--ease-out),
+    stroke-dashoffset 0.6s var(--ease-out),
+    filter 0.25s;
+}
+
+.xpb:is(:hover, :focus-visible) .xpb__track {
+  stroke: color-mix(in srgb, var(--color-primary) 30%, transparent);
+}
+
+.xpb:is(:hover, :focus-visible) .xpb__fill {
+  stroke-width: 3.3;
+  filter: drop-shadow(0 0 3px var(--color-primary));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .xpb:is(:hover, :focus-visible) .xpb__ring {
+    animation: xpb-spin 0.9s var(--ease-out);
+  }
+  .xpb:is(:hover, :focus-visible) .xpb__level {
+    animation: xpb-bump 0.5s var(--ease-out);
+  }
+  .xpb:is(:hover, :focus-visible)::after {
+    animation: xpb-ping 0.9s var(--ease-out);
+  }
+}
+
+@keyframes xpb-spin {
+  from {
+    rotate: -1turn;
+  }
+}
+@keyframes xpb-bump {
+  40% {
+    scale: 1.22;
+  }
+}
+@keyframes xpb-ping {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 0;
+    scale: 1.5;
+  }
 }
 
 /* "+8 XP" sobe do anel e some; ao subir de nível o anel acende em âmbar */

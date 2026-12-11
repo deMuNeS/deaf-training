@@ -112,9 +112,22 @@ const PATHS = {
     </>
   ),
   // Três traços: menu
-  menu: <path d="M4.5 7h15M4.5 12h15M4.5 17h15" />,
+  // (três traços separados: o menu do topo anima cada um e vira um X quando abre)
+  menu: (
+    <>
+      <path d="M4.5 7h15" />
+      <path d="M4.5 12h15" />
+      <path d="M4.5 17h15" />
+    </>
+  ),
   // Barras: estatísticas
-  chart: <path d="M5.5 19.5v-7M12 19.5v-15M18.5 19.5v-10" strokeWidth="2.2" />,
+  chart: (
+    <>
+      <path d="M5.5 19.5v-7" strokeWidth="2.2" />
+      <path d="M12 19.5v-15" strokeWidth="2.2" />
+      <path d="M18.5 19.5v-10" strokeWidth="2.2" />
+    </>
+  ),
   // Controles deslizantes: configurações
   settings: (
     <>

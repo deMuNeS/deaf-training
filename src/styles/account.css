@@ -256,17 +256,45 @@
   color: var(--color-primary);
 }
 
-.menu-btn__dot {
-  position: absolute;
-  top: 0.05rem;
-  right: 0.05rem;
-  width: 0.6rem;
-  height: 0.6rem;
-  border: 2px solid var(--color-bg);
-  border-radius: 50%;
-  background: var(--color-primary);
+/* Os três traços: ondulam ao passar o mouse e viram um X com o menu aberto */
+.menu-btn svg path {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 0.35s var(--ease-out),
+    opacity 0.2s;
 }
 
+.menu-btn:has(+ .site-menu:popover-open) svg path:nth-child(1) {
+  transform: translateY(5px) rotate(45deg);
+}
+.menu-btn:has(+ .site-menu:popover-open) svg path:nth-child(2) {
+  transform: scaleX(0);
+  opacity: 0;
+}
+.menu-btn:has(+ .site-menu:popover-open) svg path:nth-child(3) {
+  transform: translateY(-5px) rotate(-45deg);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .menu-btn:hover:not(:has(+ .site-menu:popover-open)) svg path {
+    animation: menu-wave 0.6s var(--ease-out);
+  }
+  .menu-btn:hover svg path:nth-child(2) {
+    animation-delay: 70ms;
+  }
+  .menu-btn:hover svg path:nth-child(3) {
+    animation-delay: 140ms;
+  }
+}
+
+@keyframes menu-wave {
+  40% {
+    transform: translateX(3px) scaleX(0.6);
+  }
+}
+
+/* O menu cresce a partir do botão (canto de cima, à direita), com um leve quique; fecha mais rápido */
 .site-menu {
   position: fixed;
   inset: calc(var(--header-h) + 0.35rem) max(var(--gutter), (100vw - 80rem) / 2 + var(--gutter)) auto auto;
@@ -278,22 +306,70 @@
   background: color-mix(in srgb, var(--color-surface) 55%, var(--color-bg));
   color: var(--color-text);
   box-shadow: 0 18px 44px rgb(0 0 0 / 0.55);
+  transform-origin: top right;
   opacity: 0;
-  translate: 0 -6px;
+  translate: 0 -10px;
+  scale: 0.92;
   transition:
-    opacity 0.18s,
-    translate 0.25s var(--ease-out),
-    overlay 0.25s allow-discrete,
-    display 0.25s allow-discrete;
+    opacity 0.16s ease-in,
+    translate 0.2s ease-in,
+    scale 0.2s ease-in,
+    overlay 0.2s allow-discrete,
+    display 0.2s allow-discrete;
 }
 
 .site-menu:popover-open {
   opacity: 1;
   translate: 0 0;
+  scale: 1;
+  transition:
+    opacity 0.2s ease-out,
+    translate 0.42s cubic-bezier(0.34, 1.5, 0.64, 1),
+    scale 0.42s cubic-bezier(0.34, 1.5, 0.64, 1),
+    overlay 0.42s allow-discrete,
+    display 0.42s allow-discrete;
 }
 
 @starting-style {
   .site-menu:popover-open {
+    opacity: 0;
+    translate: 0 -10px;
+    scale: 0.92;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-menu,
+  .site-menu:popover-open {
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+/* Ao abrir, as linhas do menu entram uma depois da outra */
+@media (prefers-reduced-motion: no-preference) {
+  .site-menu:popover-open :is(.site-menu__who, .site-menu__list li, .site-menu__lang) {
+    animation: menu-item-in 0.4s var(--ease-out) both;
+  }
+  .site-menu:popover-open .site-menu__who {
+    animation-delay: 40ms;
+  }
+  .site-menu:popover-open .site-menu__list li:nth-child(1) {
+    animation-delay: 80ms;
+  }
+  .site-menu:popover-open .site-menu__list li:nth-child(2) {
+    animation-delay: 120ms;
+  }
+  .site-menu:popover-open .site-menu__list li:nth-child(3) {
+    animation-delay: 160ms;
+  }
+  .site-menu:popover-open .site-menu__lang {
+    animation-delay: 200ms;
+  }
+}
+
+@keyframes menu-item-in {
+  from {
     opacity: 0;
     translate: 0 -6px;
   }
@@ -366,9 +442,92 @@
   color: var(--color-text-muted);
 }
 
+/* Passar o mouse (ou o teclado) numa linha: o fundo acende, a linha anda um pouco
+   e o ícone faz um gesto próprio (as barras crescem, os botões deslizam, a interrogação balança) */
+:is(.site-menu__who, .site-menu__list a, .site-menu__list button) {
+  transition:
+    background-color 0.2s,
+    translate 0.25s var(--ease-out),
+    scale 0.15s;
+}
+
+.site-menu__list svg {
+  transition: color 0.2s;
+}
+
+:is(.site-menu__who, .site-menu__list a, .site-menu__list button):active {
+  scale: 0.97;
+}
+
 @media (hover: hover) {
   :is(.site-menu__who, .site-menu__list a, .site-menu__list button):hover {
     background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+  }
+}
+
+:is(.site-menu__list a, .site-menu__list button):is(:hover, :focus-visible) svg {
+  color: var(--color-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.site-menu__list a, .site-menu__list button):is(:hover, :focus-visible) {
+    translate: 4px 0;
+  }
+
+  [data-icon='chart']:is(:hover, :focus-visible) svg path {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: icon-grow 0.6s var(--ease-out) both;
+  }
+  [data-icon='chart']:is(:hover, :focus-visible) svg path:nth-child(2) {
+    animation-delay: 80ms;
+  }
+  [data-icon='chart']:is(:hover, :focus-visible) svg path:nth-child(3) {
+    animation-delay: 160ms;
+  }
+
+  [data-icon='settings']:is(:hover, :focus-visible) svg circle:nth-of-type(1) {
+    animation: icon-knob-left 0.7s var(--ease-out);
+  }
+  [data-icon='settings']:is(:hover, :focus-visible) svg circle:nth-of-type(2) {
+    animation: icon-knob-right 0.7s var(--ease-out);
+  }
+
+  [data-icon='help']:is(:hover, :focus-visible) svg {
+    animation: icon-tilt 0.6s var(--ease-out);
+  }
+
+  .site-menu__who:is(:hover, :focus-visible) .site-menu__avatar {
+    animation: icon-pop 0.5s var(--ease-out);
+  }
+}
+
+@keyframes icon-grow {
+  from {
+    transform: scaleY(0.2);
+  }
+}
+@keyframes icon-knob-left {
+  45% {
+    translate: -5px 0;
+  }
+}
+@keyframes icon-knob-right {
+  45% {
+    translate: 5px 0;
+  }
+}
+@keyframes icon-tilt {
+  30% {
+    rotate: -14deg;
+  }
+  65% {
+    rotate: 9deg;
+  }
+}
+@keyframes icon-pop {
+  40% {
+    scale: 1.12;
   }
 }
 

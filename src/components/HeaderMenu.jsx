@@ -21,8 +21,6 @@ export default function HeaderMenu({ onHelp }) {
     <>
       <button type="button" className="help-btn menu-btn" popoverTarget="site-menu" aria-label={t('menu.open')} title={t('menu.open')}>
         <Icon name="menu" size={22} />
-        {/* pontinho ciano: está logado */}
-        {user && <span className="menu-btn__dot" aria-hidden="true" />}
       </button>
 
       <div id="site-menu" className="site-menu" popover="auto" ref={menuRef} aria-label={t('menu.open')}>
@@ -40,13 +38,13 @@ export default function HeaderMenu({ onHelp }) {
 
         <ul className="site-menu__list">
           <li>
-            <Link to="/stats" onClick={close}>
+            <Link to="/stats" onClick={close} data-icon="chart">
               <Icon name="chart" size={20} />
               {t('stats.title')}
             </Link>
           </li>
           <li>
-            <Link to={ACCOUNTS.settingsPath} onClick={close}>
+            <Link to={ACCOUNTS.settingsPath} onClick={close} data-icon="settings">
               <Icon name="settings" size={20} />
               {t('settings.title')}
             </Link>
@@ -54,6 +52,7 @@ export default function HeaderMenu({ onHelp }) {
           <li>
             <button
               type="button"
+              data-icon="help"
               onClick={() => {
                 close()
                 onHelp()
