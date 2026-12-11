@@ -242,12 +242,15 @@
   color: var(--color-primary);
 }
 
-/* Os três traços: ondulam ao passar o mouse e viram um X com o menu aberto */
+/* Os três traços: ao passar o mouse os de baixo encolhem para a direita (em escada);
+   com o menu aberto viram um X. O encolher usa scale/translate e o X usa transform, então um não atrapalha o outro */
 .menu-btn svg path {
   transform-box: fill-box;
   transform-origin: center;
   transition:
     transform 0.35s var(--ease-out),
+    scale 0.3s var(--ease-out),
+    translate 0.3s var(--ease-out),
     opacity 0.2s;
 }
 
@@ -262,21 +265,16 @@
   transform: translateY(-5px) rotate(-45deg);
 }
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .menu-btn:hover:not(:has(+ .site-menu:popover-open)) svg path {
-    animation: menu-wave 0.6s var(--ease-out);
+@media (hover: hover) {
+  /* traço de 15: 0,7 dele fica com 10,5 e anda 2,25 para a direita, colado na borda */
+  .menu-btn:hover:not(:has(+ .site-menu:popover-open)) svg path:nth-child(2) {
+    scale: 0.7 1;
+    translate: 2.25px 0;
   }
-  .menu-btn:hover svg path:nth-child(2) {
-    animation-delay: 70ms;
-  }
-  .menu-btn:hover svg path:nth-child(3) {
-    animation-delay: 140ms;
-  }
-}
-
-@keyframes menu-wave {
-  40% {
-    transform: translateX(3px) scaleX(0.6);
+  .menu-btn:hover:not(:has(+ .site-menu:popover-open)) svg path:nth-child(3) {
+    scale: 0.45 1;
+    translate: 4.1px 0;
+    transition-delay: 40ms;
   }
 }
 

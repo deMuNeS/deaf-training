@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Link, useOutletContext } from 'react-router'
+import { Link } from 'react-router'
 import HeroGlow from '../components/HeroGlow.jsx'
 import Icon from '../components/Icon.jsx'
 import SkillRadar from '../components/SkillRadar.jsx'
@@ -37,11 +37,8 @@ export default function Home() {
     return t(unit === 'rounds' && b.amount === 1 ? 'workout.units.round' : `workout.units.${unit}`, { n: b.amount })
   }
 
-  // "Comece por aqui": na primeira vez abre a apresentação em balões (fica em Layout.jsx);
-  // depois disso só desce até as habilidades
-  const { openTourOnce } = useOutletContext()
-  const startHere = () => {
-    if (openTourOnce()) return
+  // "Ver habilidades": desce até o mapa das habilidades
+  const seeSkills = () => {
     const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
     skillsRef.current?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' })
     skillsRef.current?.focus({ preventScroll: true })
@@ -62,7 +59,7 @@ export default function Home() {
           </h1>
           <span className="hero__rule" aria-hidden="true" />
           <p className="hero__subtitle">{t('hero.subtitle')}</p>
-          <button type="button" className="btn btn--primary hero__cta" onClick={startHere}>
+          <button type="button" className="btn btn--primary hero__cta" onClick={seeSkills}>
             {t('hero.cta')}
             <Icon name="down" size={20} />
           </button>

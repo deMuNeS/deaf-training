@@ -44,8 +44,8 @@ function markTourSeen(path) {
   }
 }
 
-// Apresentação em balões da página aberta: abre sozinha na primeira visita (menos na inicial,
-// que tem o botão Comece por aqui) e pelo botão ? do cabeçalho
+// Apresentação em balões da página aberta: abre sozinha na primeira visita
+// e pelo menu do topo (Como usar esta página)
 function usePageTour(pathname) {
   const [tour, setTour] = useState(null) // { steps, key } enquanto está aberta
   const returnFocus = useRef(null)
@@ -67,7 +67,7 @@ function usePageTour(pathname) {
   // Trocou de página: fecha. Primeira visita: espera o site carregar e a página aparecer, e abre
   useEffect(() => {
     setTour(null)
-    if (pathname === '/' || !PAGE_TOURS[pathname] || readSeenTours().includes(pathname)) return
+    if (!PAGE_TOURS[pathname] || readSeenTours().includes(pathname)) return
     let tries = 0
     let timer
     const check = () => {
@@ -82,15 +82,7 @@ function usePageTour(pathname) {
     return () => clearTimeout(timer)
   }, [pathname])
 
-  // Comece por aqui: a apresentação abre só na primeira vez. Devolve false se ela já foi vista
-  const openOnce = useCallback(() => {
-    if (readSeenTours().includes(pathname)) return false
-    markTourSeen(pathname)
-    open()
-    return true
-  }, [pathname, open])
-
-  return { tour, open, openOnce, close }
+  return { tour, open, close }
 }
 
 export default function Layout() {
@@ -100,7 +92,7 @@ export default function Layout() {
   const isHome = pathname === '/'
   const scrolled = useScrolledPastHero(isHome)
   const headerState = !isHome ? 'page' : scrolled ? 'scrolled' : 'hero'
-  const { tour, open: openTour, openOnce: openTourOnce, close: closeTour } = usePageTour(pathname)
+  const { tour, open: openTour, close: closeTour } = usePageTour(pathname)
 
   // Ao trocar de página, volta ao topo sem animação. Layout effect: acontece antes da "foto"
   // da página nova tirada pela transição, senão ela entraria ainda rolada
@@ -136,7 +128,7 @@ export default function Layout() {
         <ViewTransition key={pathname} default="none" enter="page-enter" exit="page-exit">
           {/* Enquanto o arquivo da ferramenta chega (só na primeira vez), o cabeçalho continua na tela */}
           <Suspense fallback={null}>
-            <Outlet context={{ openTour, openTourOnce }} />
+            <Outlet context={{ openTour }} />
           </Suspense>
         </ViewTransition>
       </main>
