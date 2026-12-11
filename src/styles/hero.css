@@ -4,7 +4,109 @@
   display: flex;
   align-items: center;
   min-height: max(100svh, 34rem);
+  isolation: isolate;
   background: var(--color-bg);
+}
+
+/* ---------- Fundo: manchas de cor que flutuam e uma luz que segue o mouse (HeroGlow.jsx) ----------
+   As mesmas cores da seção de baixo (âmbar e ciano), um pouco mais fortes. O pé some na cor do fundo
+   para emendar com a seção seguinte sem corte. */
+.hero__glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, #000 62%, transparent);
+}
+
+.hero__blob {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: radial-gradient(closest-side, var(--tint), transparent);
+}
+
+.hero__blob--warm {
+  --x: 22%;
+  --y: 38%;
+  --size: max(70vmax, 40rem);
+  --tint: color-mix(in srgb, var(--color-accent) 15%, transparent);
+}
+
+.hero__blob--cool {
+  --x: 78%;
+  --y: 52%;
+  --size: max(62vmax, 36rem);
+  --tint: color-mix(in srgb, var(--color-primary) 11%, transparent);
+}
+
+.hero__blob--low {
+  --x: 52%;
+  --y: 92%;
+  --size: max(46vmax, 28rem);
+  --tint: color-mix(in srgb, var(--color-accent-light) 8%, transparent);
+}
+
+/* A luz do mouse: só aparece com o mouse em cima do hero */
+.hero__blob--mouse {
+  --x: calc(var(--mx, 0.5) * 100%);
+  --y: calc(var(--my, 0.45) * 100%);
+  --size: max(34vmax, 22rem);
+  --tint: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  opacity: 0;
+  transition: opacity 0.8s var(--ease-out);
+}
+
+.hero__glow[data-follow] .hero__blob--mouse {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero__blob--warm {
+    animation: drift-a 26s ease-in-out infinite alternate;
+  }
+  .hero__blob--cool {
+    animation: drift-b 32s ease-in-out infinite alternate;
+  }
+  .hero__blob--low {
+    animation: drift-c 21s ease-in-out infinite alternate;
+  }
+  .hero__blob:not(.hero__blob--mouse) {
+    will-change: transform;
+  }
+}
+
+@keyframes drift-a {
+  33% {
+    transform: translate(9vw, -7vh) scale(1.08);
+  }
+  66% {
+    transform: translate(-3vw, 8vh) scale(0.94);
+  }
+  to {
+    transform: translate(14vw, 4vh) scale(1.04);
+  }
+}
+@keyframes drift-b {
+  40% {
+    transform: translate(-12vw, 9vh) scale(0.92);
+  }
+  to {
+    transform: translate(-4vw, -10vh) scale(1.1);
+  }
+}
+@keyframes drift-c {
+  50% {
+    transform: translate(-16vw, -9vh) scale(1.12);
+  }
+  to {
+    transform: translate(12vw, -4vh) scale(0.96);
+  }
 }
 
 .hero__content {

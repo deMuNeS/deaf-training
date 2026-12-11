@@ -81,7 +81,15 @@ function usePageTour(pathname) {
     return () => clearTimeout(timer)
   }, [pathname])
 
-  return { tour, open, close }
+  // Comece por aqui: a apresentação abre só na primeira vez. Devolve false se ela já foi vista
+  const openOnce = useCallback(() => {
+    if (readSeenTours().includes(pathname)) return false
+    markTourSeen(pathname)
+    open()
+    return true
+  }, [pathname, open])
+
+  return { tour, open, openOnce, close }
 }
 
 export default function Layout() {
@@ -91,7 +99,7 @@ export default function Layout() {
   const isHome = pathname === '/'
   const scrolled = useScrolledPastHero(isHome)
   const headerState = !isHome ? 'page' : scrolled ? 'scrolled' : 'hero'
-  const { tour, open: openTour, close: closeTour } = usePageTour(pathname)
+  const { tour, open: openTour, openOnce: openTourOnce, close: closeTour } = usePageTour(pathname)
 
   // Ao trocar de página, volta ao topo sem animação. Layout effect: acontece antes da "foto"
   // da página nova tirada pela transição, senão ela entraria ainda rolada
@@ -127,7 +135,7 @@ export default function Layout() {
         <ViewTransition key={pathname} default="none" enter="page-enter" exit="page-exit">
           {/* Enquanto o arquivo da ferramenta chega (só na primeira vez), o cabeçalho continua na tela */}
           <Suspense fallback={null}>
-            <Outlet context={{ openTour }} />
+            <Outlet context={{ openTour, openTourOnce }} />
           </Suspense>
         </ViewTransition>
       </main>
