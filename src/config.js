@@ -395,4 +395,6 @@ export const ACCOUNTS = {
   path: '/account',
   settingsPath: '/settings',
   google: false,
+  // Nome de usuário: a mesma regra da tabela "profiles" (supabase/01_perfis.sql)
+  username: { pattern: '^[a-z0-9_]{3,20}$', min: 3, max: 20 },
 }

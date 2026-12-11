@@ -382,3 +382,45 @@
   font-size: 0.9rem;
   font-weight: 600;
 }
+
+/* ---------- Nome de usuário ---------- */
+.acct__handle span {
+  padding-left: 0.9rem;
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
+.acct__handle input {
+  padding-left: 0.2rem;
+}
+
+.acct__actions {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.acct__actions .acct__link {
+  justify-self: center;
+}
+
+.acct__name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
+.acct__name-row .acct__link {
+  padding: 0;
+}
+
+/* Escolher o nome ocupa a linha inteira, acima do perfil */
+@media (min-width: 760px) {
+  .acct__username {
+    grid-column: 1 / -1;
+  }
+}
+
+.acct__grid .acct__username {
+  max-width: 34rem;
+}

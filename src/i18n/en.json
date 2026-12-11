@@ -77,6 +77,19 @@
     "progressTitle": "Progress",
     "localNote": "For now your progress is saved on this device only.",
     "privacy": "We only keep your email to sign you in. We never share it.",
+    "username": {
+      "label": "Username",
+      "choose": "Choose your username",
+      "change": "Change your username",
+      "lead": "It's the name other players see in rankings.",
+      "hint": "3 to 20 characters: lowercase letters, numbers and _.",
+      "save": "Save username",
+      "cancel": "Cancel",
+      "edit": "Change",
+      "format": "Use 3 to 20 characters: lowercase letters, numbers or _.",
+      "taken": "@{name} is already taken. Try another one.",
+      "unavailable": "Usernames aren't available yet."
+    },
     "errors": {
       "wrongLogin": "Wrong email or password.",
       "notConfirmed": "Confirm your email first: open the link we sent you.",

@@ -8,6 +8,9 @@ const AccountContext = createContext(null)
 export function AccountProvider({ children }) {
   const [session, setSession] = useState(supabase ? undefined : null)
   const [recovering, setRecovering] = useState(false) // voltou do link "trocar senha" do e-mail
+  // Perfil (nome de usuário) de quem está logado. status: idle | loading | ready | missing (tabela não criada) | error
+  const [profile, setProfile] = useState({ status: 'idle', username: null })
+  const userId = session?.user?.id ?? null
 
   useEffect(() => {
     if (!supabase) return
@@ -19,6 +22,29 @@ export function AccountProvider({ children }) {
     return () => data.subscription.unsubscribe()
   }, [])
 
+  // Busca o nome de usuário sempre que entra alguém (ou troca de conta)
+  useEffect(() => {
+    if (!supabase || !userId) {
+      setProfile({ status: 'idle', username: null })
+      return
+    }
+    let alive = true
+    setProfile({ status: 'loading', username: null })
+    supabase
+      .from('profiles')
+      .select('username')
+      .eq('id', userId)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!alive) return
+        if (error) setProfile({ status: error.code === 'PGRST205' || error.code === '42P01' ? 'missing' : 'error', username: null })
+        else setProfile({ status: 'ready', username: data?.username ?? null })
+      })
+    return () => {
+      alive = false
+    }
+  }, [userId])
+
   const value = useMemo(
     () => ({
       available: Boolean(supabase),
@@ -26,8 +52,11 @@ export function AccountProvider({ children }) {
       user: session?.user ?? null,
       recovering,
       endRecovery: () => setRecovering(false),
+      username: profile.username,
+      profileStatus: profile.status,
+      setUsername: (username) => setProfile({ status: 'ready', username }),
     }),
-    [session, recovering],
+    [session, recovering, profile],
   )
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>
 }

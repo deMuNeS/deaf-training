@@ -2,6 +2,7 @@ import { useId, useState } from 'react'
 import { Link } from 'react-router'
 import { accountReturnUrl, supabase } from '../account/supabase.js'
 import { useAccount } from '../account/AccountContext.jsx'
+import { cleanUsername, isValidUsername } from '../account/username.js'
 import Icon from '../components/Icon.jsx'
 import { ACCOUNTS } from '../config.js'
 import usePlayer from '../hooks/usePlayer.js'
@@ -205,6 +206,80 @@ function NewPassword({ title, onDone }) {
   )
 }
 
+// Nome de usuário: escolher (primeira vez) ou trocar. Público: aparece nos rankings.
+function UsernameCard({ user, current, onDone }) {
+  const { t } = useI18n()
+  const account = useAccount()
+  const [value, setValue] = useState(current ?? '')
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState(null)
+
+  async function submit(event) {
+    event.preventDefault()
+    const name = cleanUsername(value)
+    if (!isValidUsername(name)) {
+      setMessage({ tone: 'error', text: t('account.username.format') })
+      return
+    }
+    if (name === current) {
+      onDone?.()
+      return
+    }
+    setBusy(true)
+    setMessage(null)
+    const { error } = await supabase.from('profiles').upsert({ id: user.id, username: name })
+    setBusy(false)
+    if (error) {
+      // 23505 = já existe (a tabela não deixa dois iguais)
+      setMessage({ tone: 'error', text: error.code === '23505' ? t('account.username.taken', { name }) : t('account.errors.failed') })
+      return
+    }
+    account.setUsername(name)
+    onDone?.()
+  }
+
+  return (
+    <form className="scl__panel acct__card acct__form acct__username" onSubmit={submit}>
+      <div>
+        <h2 className="acct__panel-title">{current ? t('account.username.change') : t('account.username.choose')}</h2>
+        <p className="acct__hint">{t('account.username.lead')}</p>
+      </div>
+      <div className="acct__field">
+        <label htmlFor="acct-username">{t('account.username.label')}</label>
+        <div className="acct__password acct__handle">
+          <span aria-hidden="true">@</span>
+          <input
+            id="acct-username"
+            type="text"
+            value={value}
+            required
+            maxLength={21}
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck="false"
+            aria-describedby="acct-username-hint"
+            onChange={(e) => setValue(e.target.value)}
+          />
+        </div>
+        <p className="acct__hint" id="acct-username-hint">
+          {t('account.username.hint')}
+        </p>
+      </div>
+      <Message message={message} />
+      <div className="acct__actions">
+        <button type="submit" className="btn btn--primary acct__submit" disabled={busy}>
+          {busy ? t('account.wait') : t('account.username.save')}
+        </button>
+        {current && (
+          <button type="button" className="acct__link" onClick={onDone}>
+            {t('account.username.cancel')}
+          </button>
+        )}
+      </div>
+    </form>
+  )
+}
+
 // Logado: quem é, como entrou, o progresso e sair
 function Profile({ user }) {
   const { t, language } = useI18n()
@@ -215,6 +290,9 @@ function Profile({ user }) {
   const byGoogle = user.app_metadata?.provider === 'google'
   const since = new Intl.DateTimeFormat(language, { dateStyle: 'long' }).format(new Date(user.created_at))
   const [leaving, setLeaving] = useState(false)
+  const account = useAccount()
+  const [editing, setEditing] = useState(false)
+  const needsName = account.profileStatus === 'ready' && !account.username
 
   async function signOut() {
     setLeaving(true)
@@ -223,9 +301,24 @@ function Profile({ user }) {
 
   return (
     <div className="acct__grid">
+      {(needsName || editing) && <UsernameCard user={user} current={account.username} onDone={() => setEditing(false)} />}
       <div className="scl__panel acct__card">
         <h2 className="acct__panel-title">{t('account.profileTitle')}</h2>
         <dl className="acct__facts">
+          {account.username && (
+            <div>
+              <dt>{t('account.username.label')}</dt>
+              <dd className="acct__name-row">
+                <span>@{account.username}</span>
+                {!editing && (
+                  <button type="button" className="acct__link" onClick={() => setEditing(true)}>
+                    {t('account.username.edit')}
+                  </button>
+                )}
+              </dd>
+            </div>
+          )}
+          {account.profileStatus === 'missing' && <p className="acct__hint">{t('account.username.unavailable')}</p>}
           <div>
             <dt>{t('account.email')}</dt>
             <dd className="acct__email">{user.email}</dd>

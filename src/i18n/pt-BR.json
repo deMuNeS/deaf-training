@@ -77,6 +77,19 @@
     "progressTitle": "Progresso",
     "localNote": "Por enquanto seu progresso fica salvo só neste aparelho.",
     "privacy": "Guardamos seu e-mail só para você entrar. Nunca compartilhamos.",
+    "username": {
+      "label": "Nome de usuário",
+      "choose": "Escolha seu nome de usuário",
+      "change": "Trocar o nome de usuário",
+      "lead": "É o nome que os outros jogadores veem nos rankings.",
+      "hint": "3 a 20 caracteres: letras minúsculas, números e _.",
+      "save": "Salvar nome",
+      "cancel": "Cancelar",
+      "edit": "Trocar",
+      "format": "Use de 3 a 20 caracteres: letras minúsculas, números ou _.",
+      "taken": "@{name} já tem dono. Tente outro.",
+      "unavailable": "Os nomes de usuário ainda não estão disponíveis."
+    },
     "errors": {
       "wrongLogin": "E-mail ou senha errados.",
       "notConfirmed": "Confirme seu e-mail primeiro: abra o link que mandamos.",
