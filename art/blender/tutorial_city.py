@@ -10,6 +10,9 @@
 #   2. Prédios modelados como no tutorial: cubo, cortes (colunas e andares), moldura em cada janela e a
 #      janela empurrada para dentro; concreto por fora, vidro meio metálico e meio transparente, e atrás
 #      do vidro uma caixa que brilha com a foto de janelas acesas (art/assets/janelas).
+#      Cada prédio tem a sua cor de luz, de vidro e de concreto (propriedades do objeto: luz_cor,
+#      luz_forca e vidro_cor; dá para mudar no Blender em Object Properties > Custom Properties).
+#   3. Prédios prontos do pack do vídeo (art/assets/pack_video), misturados com os modelados.
 #
 # Como rodar (na pasta do projeto):
 #   blender -b -P art/blender/tutorial_city.py -- --frame 1   (imagem de um quadro do voo)
@@ -61,6 +64,8 @@ def clay(name, color):
     # material de bloqueio: uma cor lisa, como o cinza do viewport no tutorial
     mat = bpy.data.materials.new(name)
     mat.diffuse_color = (*color, 1.0)
+    mat.use_nodes = True  # no render da noite usa a mesma cor (mais escura), não o branco padrão
+    mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*(c * 0.3 for c in color), 1.0)
     return mat
 
 
@@ -314,6 +319,13 @@ def concrete_material(name, tint):
     return mat
 
 
+def object_value(nodes, name):
+    # lê uma propriedade do objeto (Custom Properties) dentro do material: cada prédio com a sua cor
+    attr = nodes.new("ShaderNodeAttribute")
+    attr.attribute_type, attr.attribute_name = "OBJECT", name
+    return attr
+
+
 def glass_material():
     # Vidro do tutorial: "metálico para cima, rugosidade para baixo, alpha um pouco para baixo".
     # Não refrata: reflete quase tudo e deixa passar um pouco da luz de dentro.
@@ -321,7 +333,7 @@ def glass_material():
     mat.diffuse_color = (0.1, 0.12, 0.14, 1.0)
     nodes, links, out = node_tree(mat)
     bsdf = nodes.new("ShaderNodeBsdfPrincipled")
-    bsdf.inputs["Base Color"].default_value = (0.1, 0.105, 0.11, 1.0)
+    links.new(object_value(nodes, "vidro_cor").outputs["Color"], bsdf.inputs["Base Color"])
     bsdf.inputs["Metallic"].default_value = 1.0
     bsdf.inputs["Roughness"].default_value = 0.04
     bsdf.inputs["Alpha"].default_value = 0.35
@@ -335,21 +347,39 @@ def interior_material():
     mat.diffuse_color = (0.9, 0.7, 0.4, 1.0)
     nodes, links, out = node_tree(mat)
     glow = nodes.new("ShaderNodeEmission")
-    glow.inputs["Strength"].default_value = 7.0
     links.new(glow.outputs["Emission"], out.inputs["Surface"])
+    power = nodes.new("ShaderNodeMath")
+    power.operation = "MULTIPLY"
+    power.inputs[1].default_value = 7.0
+    links.new(object_value(nodes, "luz_forca").outputs["Fac"], power.inputs[0])
+    links.new(power.outputs["Value"], glow.inputs["Strength"])
     img = first_image(ASSETS / "janelas")
     if img is None:
         glow.inputs["Color"].default_value = (0.4, 0.25, 0.1, 1.0)
         return mat
     width = 45.0  # a foto inteira cobre 45 m de largura de fachada
     tex = box_texture(nodes, links, img, width, width * img.size[1] / img.size[0], random_offset=True)
-    # cor ao quadrado: o cinza da parede da foto quase some e só as janelas acesas brilham
+    # tira boa parte da cor da foto (fica quase cinza) para a cor de cada prédio mandar
+    gray = nodes.new("ShaderNodeRGBToBW")
+    links.new(tex.outputs["Color"], gray.inputs["Color"])
+    pale = nodes.new("ShaderNodeMix")
+    pale.data_type = "RGBA"
+    pale.inputs["Factor"].default_value = 0.7
+    links.new(tex.outputs["Color"], pale.inputs["A"])
+    links.new(gray.outputs["Val"], pale.inputs["B"])
+    # ao quadrado: o cinza da parede da foto quase some e só as janelas acesas brilham
     square = nodes.new("ShaderNodeMix")
     square.data_type, square.blend_type = "RGBA", "MULTIPLY"
     square.inputs["Factor"].default_value = 1.0
-    links.new(tex.outputs["Color"], square.inputs["A"])
-    links.new(tex.outputs["Color"], square.inputs["B"])
-    links.new(square.outputs["Result"], glow.inputs["Color"])
+    links.new(pale.outputs["Result"], square.inputs["A"])
+    links.new(pale.outputs["Result"], square.inputs["B"])
+    # vezes a cor da luz do prédio
+    tint = nodes.new("ShaderNodeMix")
+    tint.data_type, tint.blend_type = "RGBA", "MULTIPLY"
+    tint.inputs["Factor"].default_value = 1.0
+    links.new(square.outputs["Result"], tint.inputs["A"])
+    links.new(object_value(nodes, "luz_cor").outputs["Color"], tint.inputs["B"])
+    links.new(tint.outputs["Result"], glow.inputs["Color"])
     return mat
 
 
@@ -365,8 +395,29 @@ def metal_material():
     return mat
 
 
-CONCRETES = [concrete_material(f"concreto_{k}", tint) for k, tint in
-             enumerate(((0.85, 0.85, 0.85), (0.55, 0.56, 0.58), (0.32, 0.32, 0.34)))]
+CONCRETES = [concrete_material(f"concreto_{k}", tint) for k, tint in enumerate((
+    (0.85, 0.85, 0.85), (0.55, 0.56, 0.58), (0.32, 0.32, 0.34),   # claro, médio, escuro
+    (0.8, 0.7, 0.58), (0.48, 0.55, 0.66), (0.17, 0.17, 0.19),     # bege, azulado, quase preto
+))]
+
+# Cor da luz das janelas de cada prédio (e o quanto aparece cada uma): quente de apartamento,
+# branca, fria de escritório, e umas poucas de neon (ciano, rosa, verde-água), como em Night City
+LIGHTS = [
+    ((1.0, 0.6, 0.3), 3.0), ((1.0, 0.88, 0.72), 3.0), ((0.7, 0.85, 1.0), 2.2),
+    ((0.3, 0.9, 1.0), 0.9), ((1.0, 0.35, 0.75), 0.6), ((0.45, 1.0, 0.75), 0.4),
+]
+# Cor do vidro: neutro, azul, verde, bronze, quase preto
+GLASS_TINTS = [(0.1, 0.105, 0.11), (0.05, 0.08, 0.13), (0.06, 0.11, 0.09), (0.14, 0.1, 0.06), (0.025, 0.025, 0.03)]
+
+
+def paint(obj, colors=None):
+    # sorteia (ou repete) as cores de um prédio e grava no objeto
+    if colors is None:
+        light = rng.choices([c for c, _ in LIGHTS], [wgt for _, wgt in LIGHTS])[0]
+        colors = dict(luz_cor=light, luz_forca=rng.uniform(0.45, 1.5), vidro_cor=rng.choice(GLASS_TINTS))
+    for key, value in colors.items():
+        obj[key] = value
+    return colors
 GLASS = glass_material()
 INTERIOR = interior_material()
 METAL = metal_material()
@@ -384,7 +435,7 @@ FACADES = [
 ]
 
 
-def tower(name, x, y, z, w, d, h, rot, layer, facade=None, concrete=None):
+def tower(name, x, y, z, w, d, h, rot, layer, facade=None, concrete=None, colors=None):
     """Prédio feito como no tutorial, tudo numa malha só."""
     fa = dict(facade or rng.choice(FACADES))
     fa["col"] *= rng.uniform(0.85, 1.15)
@@ -433,6 +484,77 @@ def tower(name, x, y, z, w, d, h, rot, layer, facade=None, concrete=None):
         obj.data.materials.append(mat)
     obj.location = (x, y, z)
     obj.rotation_euler.z = rot
+    paint(obj, colors)
+    return obj
+
+
+# ---------------------------------------------------------------- passo 3: prédios prontos do pack
+PACK_FILE = ASSETS / "pack_video" / "Free Buildings Pack.blend"
+
+
+def window_shell(mesh):
+    # O "lado de dentro" de um prédio do pack: só as faces de vidro (material Window), empurradas
+    # 1,5 m para dentro. Serve para qualquer formato de prédio (uma caixa sairia pelos prédios curvos).
+    glass = {i for i, m in enumerate(mesh.materials) if m and m.name.startswith("Window")}
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index not in glass], context="FACES")
+    bm.normal_update()
+    for v in bm.verts:
+        v.co -= v.normal * 1.5
+    for f in bm.faces:
+        f.material_index = 0
+    shell = bpy.data.meshes.new(mesh.name + "_dentro")
+    bm.to_mesh(shell)
+    bm.free()
+    shell.materials.append(INTERIOR)
+    return shell
+
+
+def load_pack():
+    # Traz os 11 prédios do pack. Cada um tem um modificador de Geometry Nodes: o resultado é "assado"
+    # numa malha só uma vez, e todas as cópias na cidade usam essa mesma malha (fica leve).
+    if not PACK_FILE.exists():
+        return []
+    with bpy.data.libraries.load(str(PACK_FILE), link=False) as (src, dst):
+        dst.objects = list(src.objects)
+    parts = [o for o in dst.objects if o is not None and o.type == "MESH" and o.parent is None]
+    for o in parts:
+        scene.collection.objects.link(o)
+    deps = bpy.context.evaluated_depsgraph_get()
+    pack = []
+    for o in parts:
+        mesh = bpy.data.meshes.new_from_object(o.evaluated_get(deps), depsgraph=deps)
+        mesh.name = "pack_" + o.name
+        xs = [v.co.x for v in mesh.vertices]
+        ys = [v.co.y for v in mesh.vertices]
+        zs = [v.co.z for v in mesh.vertices]
+        pack.append(dict(name=o.name, mesh=mesh, shell=window_shell(mesh), x0=min(xs), x1=max(xs),
+                         y0=min(ys), y1=max(ys), h=max(zs)))
+    for o in parts:
+        bpy.data.objects.remove(o)
+    return pack
+
+
+PACK = load_pack()
+
+
+def pack_building(name, b, x, y, rot, scale, layer, colors=None):
+    # uma cópia de um prédio do pack (mesma malha), girada e na escala do lote
+    obj = bpy.data.objects.new(name, b["mesh"])
+    collection(layer).objects.link(obj)
+    obj.scale = (scale, scale, scale)
+    obj.rotation_euler.z = rot
+    cx, cy = (b["x0"] + b["x1"]) / 2, (b["y0"] + b["y1"]) / 2
+    off = Vector((cx * scale, cy * scale, 0))
+    off.rotate(obj.rotation_euler)
+    obj.location = (x - off.x, y - off.y, GROUND)
+    # por dentro: a foto de janelas brilhando logo atrás de cada vidro (a mesma receita do passo 2)
+    inner = bpy.data.objects.new(name + "_dentro", b["shell"])
+    collection(layer).objects.link(inner)
+    inner.location, inner.rotation_euler, inner.scale = obj.location, obj.rotation_euler, obj.scale
+    colors = paint(inner, colors)
+    paint(obj, colors)
     return obj
 
 
@@ -458,11 +580,25 @@ def upper_city():
                for o in collection("cidade_alta").objects):
             continue
         rot = rng.uniform(-0.15, 0.15)
+        if PACK and h < 140 and rng.random() < 0.4:
+            # um prédio pronto do pack, na escala do lote (de 0,8x a 1,6x o tamanho original)
+            b = rng.choice(PACK)
+            turn = rng.choice((0, 1, 2, 3))
+            bw, bd = b["x1"] - b["x0"], b["y1"] - b["y0"]
+            if turn % 2:
+                bw, bd = bd, bw
+            scale = max(0.8, min(1.6, min(w / bw, d / bd)))
+            if blocks_camera(x, y, r, GROUND + b["h"] * scale):
+                continue
+            pack_building(f"pack_{count}", b, x, y, rot + turn * math.pi / 2, scale, "cidade_alta")
+            count += 1
+            continue
         if h > 120 and rng.random() < 0.35:
             # prédio em degraus: a base larga e uma torre mais fina em cima
             base = h * rng.uniform(0.35, 0.6)
-            tower(f"alto_{count}", x, y, GROUND, w, d, base, rot, "cidade_alta")
-            tower(f"alto_{count}_topo", x, y, GROUND + base, w * 0.7, d * 0.7, h - base, rot, "cidade_alta")
+            low = tower(f"alto_{count}", x, y, GROUND, w, d, base, rot, "cidade_alta")
+            tower(f"alto_{count}_topo", x, y, GROUND + base, w * 0.7, d * 0.7, h - base, rot, "cidade_alta",
+                  colors={k: low[k] for k in ("luz_cor", "luz_forca", "vidro_cor")})
         else:
             tower(f"alto_{count}", x, y, GROUND, w, d, h, rot, "cidade_alta")
         count += 1
@@ -616,6 +752,8 @@ def top_view():
 
 
 faces = sum(len(o.data.polygons) for o in collection("cidade_alta").objects)
+print("prédios do pack:", sum(1 for o in collection("cidade_alta").objects if o.name.startswith("pack_")
+                              and not o.name.endswith("_dentro")))
 print("prédios da cidade alta:", highs, "| da cidade baixa:", lows, "| faces da cidade alta:", faces)
 
 if "--clay" in ARGS or "--top" in ARGS:
@@ -625,7 +763,9 @@ if "--detail" in ARGS:
     CAM.data.lens = 120  # zoom nos prédios, do mesmo lugar
 if "--closeup" in ARGS:
     # câmera parada perto de um prédio da beira da água, para ver a receita do tutorial de perto
-    near = min((o for o in collection("cidade_alta").objects if o.dimensions.z > 60),
+    want_pack = ARGS[ARGS.index("--closeup") + 1:][:1] == ["pack"]
+    near = min((o for o in collection("cidade_alta").objects if o.dimensions.z > 40
+                and o.name.startswith("pack_") == want_pack and not o.name.endswith("_dentro")),
                key=lambda o: math.hypot(o.location.x + 20, o.location.y))
     CAM.animation_data_clear()
     CAM.data.animation_data_clear()
@@ -644,7 +784,8 @@ if "--top" in ARGS:
 elif "--frame" in ARGS:
     frame = int(ARGS[ARGS.index("--frame") + 1])
     scene.frame_set(frame)
-    tag = "".join(f"_{a[2:]}" for a in ARGS if a in ("--detail", "--clay", "--closeup"))
+    tag = "".join(f"_{a[2:]}" for a in ARGS if a in ("--detail", "--clay", "--closeup")) + \
+        ("_pack" if "pack" in ARGS else "")
     scene.render.filepath = str(OUT / f"{NAME}_f{frame}{tag}.png")
     bpy.ops.render.render(write_still=True)
 elif "--anim" in ARGS:
