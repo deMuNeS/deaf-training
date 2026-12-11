@@ -97,6 +97,20 @@ const PATHS = {
       <path d="M12 17h.01" strokeWidth="2.4" />
     </>
   ),
+  // Pessoa: conta
+  user: (
+    <>
+      <circle cx="12" cy="8.5" r="3.75" />
+      <path d="M4.75 20c.9-3.6 3.8-5.5 7.25-5.5s6.35 1.9 7.25 5.5" />
+    </>
+  ),
+  // Cadeado: privacidade
+  lock: (
+    <>
+      <rect x="5" y="10.5" width="14" height="9.5" rx="2" />
+      <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+    </>
+  ),
   // Lupa: pesquisar
   search: (
     <>

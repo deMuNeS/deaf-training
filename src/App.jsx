@@ -1,5 +1,6 @@
 import { lazy, useEffect, useState } from 'react'
 import { HashRouter, Navigate, Route, Routes } from 'react-router'
+import { AccountProvider } from './account/AccountContext.jsx'
 import Layout from './components/Layout.jsx'
 import TuningLoader from './components/TuningLoader.jsx'
 import { I18nProvider } from './i18n/I18nContext.jsx'
@@ -10,6 +11,7 @@ import { startSmoothScroll } from './scroll/smoothScroll.js'
 // Cada ferramenta vira um arquivo separado, baixado só quando a pessoa abre a página dela
 // (a página inicial abre mais rápido). A espera fica por conta do <Suspense> em Layout.jsx.
 const PAGES = {
+  account: () => import('./pages/Account.jsx'),
   chords: () => import('./tools/Chords/Chords.jsx'),
   ear: () => import('./tools/EarTraining/EarTraining.jsx'),
   fretboard: () => import('./tools/Fretboard/Fretboard.jsx'),
@@ -35,6 +37,7 @@ function page(load) {
   return Page
 }
 
+const Account = page(PAGES.account)
 const Chords = page(PAGES.chords)
 const EarTraining = page(PAGES.ear)
 const Fretboard = page(PAGES.fretboard)
@@ -49,7 +52,7 @@ const Workout = page(PAGES.workout)
 // Assim, ao trocar de página, ela já está pronta: nada de tela vazia esperando o arquivo chegar
 function preloadPages() {
   const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 1500))
-  idle(() => [Chords, EarTraining, Fretboard, Metronome, Stats, Technique, Theory, Tuner, Workout].forEach((p) => p.preload().catch(() => {})))
+  idle(() => [Account, Chords, EarTraining, Fretboard, Metronome, Stats, Technique, Theory, Tuner, Workout].forEach((p) => p.preload().catch(() => {})))
 }
 
 // HashRouter (URLs com #) funciona em qualquer hospedagem estática, sem configurar redirecionamento.
@@ -77,6 +80,7 @@ export default function App() {
 
   return (
     <I18nProvider>
+      <AccountProvider>
       <TuningLoader onReady={() => setReady(true)} />
       <HashRouter>
         <Routes>
@@ -97,12 +101,15 @@ export default function App() {
             <Route path="tuner" element={<Tuner />} />
             {/* Estatísticas do jogador (o nível no cabeçalho leva para cá) */}
             <Route path="stats" element={<Stats />} />
+            {/* Conta: entrar, criar conta, sair (Supabase) */}
+            <Route path="account" element={<Account />} />
             <Route path="*" element={<Home />} />
           </Route>
         </Routes>
       </HashRouter>
       {/* Grão de filme bem leve por cima de tudo (só visual, ver grain.css) */}
       <div className="grain" aria-hidden="true" />
+      </AccountProvider>
     </I18nProvider>
   )
 }

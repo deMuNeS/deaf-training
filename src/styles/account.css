@@ -1,0 +1,253 @@
+/* ---------- Conta ----------
+   Sem conta: um cartão só (entrar / criar conta). Logado: perfil, progresso e trocar senha. */
+
+.acct {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vh, 2.25rem);
+  max-width: 60rem;
+  padding-block: clamp(1rem, 3vh, 1.75rem) 3rem;
+}
+
+.acct__card {
+  gap: 1.1rem;
+  max-width: 28rem;
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+}
+
+.acct__grid {
+  display: grid;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (min-width: 760px) {
+  .acct__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .acct__grid .acct__card {
+    max-width: none;
+  }
+}
+
+.acct__panel-title {
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+
+.acct__modes {
+  width: 100%;
+}
+
+.acct__modes .scl__chip {
+  flex: 1;
+}
+
+.acct__google {
+  width: 100%;
+}
+
+/* "ou" entre o Google e o e-mail, com um fio de cada lado */
+.acct__or {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.acct__or::before,
+.acct__or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.acct__form {
+  display: grid;
+  gap: 0.95rem;
+}
+
+.acct__field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.acct__field label {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.acct__field input,
+.acct__password {
+  min-height: 3rem;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-surface) 45%, transparent);
+  transition: border-color 0.2s;
+}
+
+.acct__field input {
+  width: 100%;
+  padding: 0 0.9rem;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.acct__field input:focus {
+  border-color: var(--color-primary);
+}
+
+/* Senha: o campo e o botão "mostrar" dentro da mesma caixa */
+.acct__password {
+  display: flex;
+  align-items: center;
+}
+
+.acct__password:focus-within {
+  border-color: var(--color-primary);
+}
+
+.acct__password:has(input:focus-visible) {
+  outline: 3px solid var(--color-accent-light);
+  outline-offset: 3px;
+}
+
+.acct__password input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+}
+
+.acct__password input:focus-visible {
+  outline: none;
+}
+
+.acct__reveal {
+  flex: none;
+  min-height: 2.5rem;
+  margin-right: 0.25rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (hover: hover) {
+  .acct__reveal:hover {
+    background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+  }
+}
+
+.acct__hint {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.acct__message:empty {
+  display: none;
+}
+
+.acct__message {
+  padding: 0.7rem 0.9rem;
+  border-left: 3px solid var(--color-primary);
+  border-radius: 4px 10px 10px 4px;
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  font-size: 0.92rem;
+}
+
+.acct__message[data-tone='error'] {
+  border-left-color: var(--color-danger);
+  background: color-mix(in srgb, var(--color-danger) 12%, transparent);
+}
+
+.acct__submit {
+  width: 100%;
+}
+
+.acct__submit:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Link discreto: "Esqueceu a senha?", "Ver estatísticas" */
+.acct__link {
+  justify-self: start;
+  padding: 0.35rem 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+  text-underline-offset: 0.2em;
+}
+
+.acct__facts {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0;
+}
+
+.acct__facts dt {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.acct__facts dd {
+  margin: 0.1rem 0 0;
+  font-weight: 600;
+}
+
+.acct__email {
+  overflow-wrap: anywhere;
+}
+
+.acct__level {
+  font-family: var(--font-title);
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+}
+
+.acct__privacy {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+/* Botão da conta no topo: pontinho ciano quando a pessoa está logada */
+.account-btn {
+  position: relative;
+}
+
+.account-btn.is-active {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.account-btn__dot {
+  position: absolute;
+  top: 0.1rem;
+  right: 0.1rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 2px solid var(--color-bg);
+  border-radius: 50%;
+  background: var(--color-primary);
+}

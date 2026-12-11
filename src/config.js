@@ -389,3 +389,9 @@ export const SONGS = {
   // Chave da API do YouTube, no arquivo .env.local (fora do git). Sem ela, a pesquisa abre o YouTube em outra aba.
   apiKey: import.meta.env.VITE_YOUTUBE_API_KEY ?? '',
 }
+
+// Contas (Supabase). google: liga o botão "Continuar com Google" depois de configurar o Google no Supabase.
+export const ACCOUNTS = {
+  path: '/account',
+  google: false,
+}
