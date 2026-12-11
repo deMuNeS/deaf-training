@@ -376,3 +376,16 @@ export const WORKOUT = {
   ],
   home: ['warmup', 'balanced', 'full'], // as que aparecem na página inicial (se a pessoa ainda não salvou treinos)
 }
+
+// Cifras e tabs (página inicial): a cifra e a tab abrem no site deles, em outra aba
+// (os termos deles não deixam mostrar dentro de outro site); os vídeos do YouTube tocam aqui mesmo.
+export const SONGS = {
+  chordsUrl: 'https://www.cifraclub.com.br/?q=',
+  tabsUrl: 'https://www.songsterr.com/?pattern=',
+  youtubeUrl: 'https://www.youtube.com/results?search_query=',
+  searchApi: 'https://www.googleapis.com/youtube/v3/search',
+  embedUrl: 'https://www.youtube-nocookie.com/embed/', // versão do player que não guarda cookies até dar play
+  results: 8, // vídeos por pesquisa
+  // Chave da API do YouTube, no arquivo .env.local (fora do git). Sem ela, a pesquisa abre o YouTube em outra aba.
+  apiKey: import.meta.env.VITE_YOUTUBE_API_KEY ?? '',
+}

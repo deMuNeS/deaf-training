@@ -1,0 +1,308 @@
+/* ---------- Página inicial: Aprenda uma música ----------
+   À esquerda a pesquisa e os links da cifra e da tab; à direita o player e os vídeos achados. */
+
+.songs {
+  padding-block: clamp(1rem, 3vw, 2rem) clamp(4rem, 10vw, 7rem);
+}
+
+.songs__inner {
+  display: grid;
+  gap: clamp(2.25rem, 5vw, 3rem);
+}
+
+@media (min-width: 960px) {
+  .songs__inner {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    gap: 3.5rem;
+  }
+}
+
+.songs__side {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+}
+
+.songs__title {
+  font-size: clamp(2.4rem, 6vw, 3.8rem);
+}
+
+.songs__lead {
+  max-width: 34rem;
+  color: var(--color-text-muted);
+  font-size: 1.1rem;
+}
+
+/* ---------- Pesquisa ---------- */
+.songs__form {
+  display: grid;
+  gap: 0.45rem;
+  width: 100%;
+  margin-top: 0.75rem;
+}
+
+.songs__label {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.songs__label:not(:first-child) {
+  margin-top: 0.85rem;
+}
+
+/* O campo é uma pílula com a lupa dentro; o foco aparece na pílula inteira */
+.songs__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding-inline: 1.15rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-surface) 45%, transparent);
+  color: var(--color-text-muted);
+  transition: border-color 0.2s;
+}
+
+.songs__bar:focus-within {
+  border-color: var(--color-primary);
+}
+
+.songs__bar:has(input:focus-visible) {
+  outline: 3px solid var(--color-accent-light);
+  outline-offset: 3px;
+}
+
+.songs__bar svg {
+  flex: none;
+}
+
+.songs__bar input {
+  flex: 1;
+  min-width: 0;
+  min-height: 3.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.songs__bar input:focus-visible {
+  outline: none;
+}
+
+.songs__bar input::placeholder {
+  color: color-mix(in srgb, var(--color-text-muted) 75%, transparent);
+  font-weight: 500;
+}
+
+.songs__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem 1rem;
+}
+
+/* ---------- Cifra e tab: como os setlists, um fio âmbar em cima e o card inteiro clicável ---------- */
+.songs__out {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.songs__site {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'what icon'
+    'where icon';
+  align-items: center;
+  column-gap: 0.75rem;
+  padding: 0.85rem 0.25rem 0.5rem;
+  border-top: 2px solid var(--color-accent);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.25s;
+}
+
+.songs__site-what {
+  grid-area: what;
+  font-family: var(--font-title);
+  font-size: clamp(1.6rem, 3vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1.1;
+  transition: color 0.25s;
+}
+
+.songs__site-where {
+  grid-area: where;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.songs__site svg {
+  grid-area: icon;
+  color: var(--color-text-muted);
+  transition:
+    color 0.25s,
+    transform 0.25s var(--ease-out);
+}
+
+@media (hover: hover) {
+  .songs__site:hover {
+    border-top-color: var(--color-primary);
+  }
+  .songs__site:hover .songs__site-what {
+    color: var(--color-accent-light);
+  }
+  .songs__site:hover svg {
+    color: var(--color-primary);
+    transform: translate(2px, -2px);
+  }
+}
+
+/* ---------- Player e vídeos ---------- */
+.songs__stage {
+  display: grid;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+/* Tela 16:9; ao subir até ela (celular), não fica escondida atrás do topo nem da barra de baixo */
+.songs__player {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--color-bg) 70%, #000);
+  scroll-margin-block: calc(var(--header-h) + 1rem) calc(var(--tabbar-h) + 1rem);
+}
+
+.songs__player iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.songs__empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.85rem;
+  padding: 1.5rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.songs__empty svg {
+  box-sizing: content-box;
+  padding: 0.85rem 0.8rem 0.85rem 0.95rem; /* o triângulo fica no centro do círculo */
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  color: var(--color-primary);
+}
+
+.songs__empty p {
+  max-width: 22rem;
+}
+
+.songs__status {
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+}
+
+.songs__status a {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.songs__list {
+  display: grid;
+  gap: 0.35rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 600px) {
+  .songs__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.songs__video {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  padding: 0.4rem;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  transition: background-color 0.2s;
+}
+
+.songs__video img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.songs__video-text {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.songs__video-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.3;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.songs__video-channel {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* O vídeo que está tocando */
+.songs__video[aria-current='true'] {
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+}
+
+.songs__video[aria-current='true'] .songs__video-title {
+  color: var(--color-primary);
+}
+
+@media (hover: hover) {
+  .songs__video:not([aria-current='true']):hover {
+    background: color-mix(in srgb, var(--color-surface) 60%, transparent);
+  }
+}

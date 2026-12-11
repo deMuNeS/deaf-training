@@ -3,6 +3,7 @@ import { Link, useOutletContext } from 'react-router'
 import HeroBackdrop from '../components/HeroBackdrop.jsx'
 import Icon from '../components/Icon.jsx'
 import SkillRadar from '../components/SkillRadar.jsx'
+import SongsSection from '../components/SongsSection.jsx'
 import { GAME_NAME, SKILLS, WORKOUT } from '../config.js'
 import usePlayer from '../hooks/usePlayer.js'
 import useReveal from '../hooks/useReveal.js'
@@ -155,6 +156,9 @@ export default function Home() {
           </ul>
         </div>
       </section>
+
+      {/* Aprenda uma música: cifra e tab nos sites deles, vídeos do YouTube aqui mesmo */}
+      <SongsSection />
     </>
   )
 }
