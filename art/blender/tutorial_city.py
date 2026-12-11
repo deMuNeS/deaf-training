@@ -50,7 +50,15 @@ CEILING = GROUND - PLATE  # o "teto" da cidade baixa (a parte de baixo da laje)
 X0, X1 = -900.0, 900.0
 Y0, Y1 = 0.0, 1400.0
 
-bpy.ops.wm.read_factory_settings(use_empty=True)
+if bpy.app.background:
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+else:
+    # com a janela do Blender aberta: só esvazia a cena (recarregar o padrão de fábrica trocaria
+    # também as preferências de quem está usando)
+    for data in (bpy.data.objects, bpy.data.meshes, bpy.data.materials, bpy.data.cameras, bpy.data.lights,
+                 bpy.data.collections, bpy.data.images, bpy.data.node_groups, bpy.data.curves):
+        for block in list(data):
+            data.remove(block)
 scene = bpy.context.scene
 scene.render.fps = FPS
 scene.frame_start, scene.frame_end = 1, SHOT * FPS
@@ -1013,6 +1021,8 @@ def photo_card(name, photo, width, x, y, rot, camera, band=None, mirror=False):
     obj.rotation_euler.z = rot
     obj.visible_camera = camera   # a "Ray Visibility > Camera" do tutorial
     obj.visible_shadow = False
+    if not camera:
+        obj.hide_set(True)  # esconde só na janela do Blender (o olho): no render ela continua no reflexo
     return obj
 
 
@@ -1208,3 +1218,19 @@ elif "--anim" in ARGS:
     scene.render.ffmpeg.codec = "H264"
     scene.render.filepath = str(OUT / f"{NAME}_voo.mp4")
     bpy.ops.render.render(animation=True)
+
+
+def show_in_window():
+    """Quando o script roda com a janela do Blender aberta: olha pela câmera e enxerga longe."""
+    if bpy.app.background:
+        return
+    for window in bpy.context.window_manager.windows:
+        for area in window.screen.areas:
+            if area.type == "VIEW_3D":
+                space = area.spaces.active
+                space.clip_start, space.clip_end = 1.0, 20000.0
+                space.region_3d.view_perspective = "CAMERA"
+    print("pronto: a cidade está montada na janela do Blender")
+
+
+show_in_window()
