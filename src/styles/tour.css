@@ -21,7 +21,7 @@
   border: 1px solid color-mix(in srgb, var(--color-accent-light) 45%, transparent);
   border-radius: 14px;
   background: var(--color-surface-raised);
-  box-shadow: 0 14px 36px rgb(0 0 0 / 0.5);
+  box-shadow: 0 14px 36px rgb(0 0 0 / calc(0.5 * var(--shadow-k)));
   opacity: 0;
   transition: opacity 0.3s var(--ease-out);
 }

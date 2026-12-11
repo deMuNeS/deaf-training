@@ -126,7 +126,7 @@
   letter-spacing: 0.1em;
   /* o espaço extra à direita compensa o letter-spacing do último caractere */
   padding-left: 0.1em;
-  text-shadow: 0 4px 0 rgb(0 0 0 / 0.35);
+  text-shadow: 0 4px 0 rgb(0 0 0 / calc(0.35 * var(--text-shadow-k)));
 }
 
 .hero__title span {
@@ -153,7 +153,7 @@
   font-size: clamp(1.1rem, 3.4vw, 1.4rem);
   line-height: 1.5;
   color: color-mix(in srgb, var(--color-text) 92%, transparent);
-  text-shadow: 0 2px 18px rgb(0 0 0 / 0.7);
+  text-shadow: 0 2px 18px rgb(0 0 0 / calc(0.7 * var(--text-shadow-k)));
   animation: rise 1s var(--ease-out) 0.9s both;
 }
 

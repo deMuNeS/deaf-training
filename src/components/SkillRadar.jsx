@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { COLORS, SKILLS } from '../config.js'
+import { SKILLS } from '../config.js'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import { angleOf, CX, CY, H, LABEL_GAP, pointAt, polygonOf, R, RINGS, W } from './radarGeometry.js'
 import RadarParticles from './RadarParticles.jsx'
@@ -31,8 +31,9 @@ export default function SkillRadar({ levels }) {
       <svg viewBox={`0 0 ${W} ${H}`} className="radar__chart" role="img" aria-label={`${t('home.chartLabel')}: ${summary}`}>
         <defs>
           <radialGradient id="radar-glow" gradientUnits="userSpaceOnUse" cx={CX} cy={CY} r={R}>
-            <stop offset="0" stopColor={COLORS.primary} stopOpacity="0.12" />
-            <stop offset="1" stopColor={COLORS.primary} stopOpacity="0.02" />
+            {/* a cor vem do tema (stop-color aceita a variável do CSS) */}
+            <stop offset="0" style={{ stopColor: 'var(--color-primary)' }} stopOpacity="0.12" />
+            <stop offset="1" style={{ stopColor: 'var(--color-primary)' }} stopOpacity="0.02" />
           </radialGradient>
         </defs>
 

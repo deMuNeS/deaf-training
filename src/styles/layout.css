@@ -173,7 +173,7 @@
 /* Sobre o hero o texto precisa de mais contraste com a cidade */
 .header[data-state='hero'] .header__link {
   color: var(--color-text);
-  text-shadow: 0 1px 12px rgb(0 0 0 / 0.8);
+  text-shadow: 0 1px 12px rgb(0 0 0 / calc(0.8 * var(--text-shadow-k)));
 }
 
 .header__link:hover {

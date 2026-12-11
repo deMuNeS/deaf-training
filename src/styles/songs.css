@@ -186,6 +186,10 @@
   background: color-mix(in srgb, var(--color-bg) 70%, #000);
   scroll-margin-block: calc(var(--header-h) + 1rem) calc(var(--tabbar-h) + 1rem);
 }
+/* Tema claro: a tela vazia fica clara (cinza bem leve), senão o texto cinza some no fundo escuro */
+html[data-theme='light'] .songs__player {
+  background: color-mix(in srgb, var(--color-text) 6%, var(--color-surface));
+}
 
 .songs__player iframe {
   position: absolute;

@@ -22,7 +22,7 @@
   border-radius: 50%;
   background: var(--color-primary);
   color: var(--color-on-primary);
-  box-shadow: 0 10px 26px rgb(0 0 0 / 0.35);
+  box-shadow: 0 10px 26px rgb(0 0 0 / calc(0.35 * var(--shadow-k)));
   transition:
     transform 0.2s var(--ease-out),
     background-color 0.2s;

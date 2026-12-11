@@ -10,6 +10,7 @@ import { useI18n } from '../i18n/I18nContext.jsx'
 import { chooseGoal } from '../progress/rewards.js'
 import { streakSummary } from '../progress/streak.js'
 import { clearLocalProgress, exportData } from '../settings/data.js'
+import { accentColor } from '../settings/settings.js'
 
 // Seções do menu da esquerda e o que cada uma tem, na ordem
 const SECTIONS = [
@@ -127,12 +128,12 @@ function OptionRow({ id, index }) {
   } else if (id === 'accent') {
     control = (
       <div className="set__swatches" role="group" aria-labelledby={`set-${id}`}>
-        {Object.entries(SETTINGS.accents).map(([name, color]) => (
+        {Object.keys(SETTINGS.accents).map((name) => (
           <button
             key={name}
             type="button"
             className="set__swatch"
-            style={{ '--swatch': color }}
+            style={{ '--swatch': accentColor(name) }}
             aria-pressed={settings.accent === name}
             aria-label={text(name)}
             title={text(name)}

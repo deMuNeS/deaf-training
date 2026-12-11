@@ -97,7 +97,11 @@ export const SETTINGS = {
   },
   // Cores de destaque (a primeira é a do tema)
   accents: { cyan: '#4fb3bf', blue: '#6f9bff', violet: '#a98bff', pink: '#f07fae', gold: '#e2b14f' },
-  soon: ['theme', 'instrument', 'reminder', 'streakRisk', 'news', 'rankings', 'publicProfile'],
+  // as mesmas no tema claro, mais escuras (a primeira é a de html[data-theme='light'] em theme.css)
+  accentsLight: { cyan: '#19707b', blue: '#2f5fcf', violet: '#6a4bc9', pink: '#b8336e', gold: '#8a6410' },
+  // cor do fundo de cada tema (barra do navegador no celular); a do escuro é COLORS.bg
+  lightBg: '#E9EDF1',
+  soon: ['instrument', 'reminder', 'streakRisk', 'news', 'rankings', 'publicProfile'],
 }
 
 // Marcas da ofensiva: a partir de quantos dias seguidos a chama muda de cor (as cores ficam em player.css)

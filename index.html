@@ -7,8 +7,17 @@
     <meta name="theme-color" content="#0B0E14" />
     <meta name="description" content="Free tools to practice guitar: fretboard notes, ear training, chords, music theory, metronome and tuner. No account. Nothing leaves your device." />
     <title>DEAF Training</title>
-    <!-- Evita o flash branco antes do CSS carregar -->
-    <style>html,body{background:#0B0E14}</style>
+    <!-- Evita o flash de outra cor antes do CSS carregar. O tema claro é lido aqui, antes de tudo
+         (mesma regra de src/settings/settings.js; a chave é STORAGE_KEYS.settings) -->
+    <script>
+      try {
+        var s = JSON.parse(localStorage.getItem('deaf-treino.settings') || '{}')
+        if (s.theme === 'light' || (s.theme === 'system' && matchMedia('(prefers-color-scheme: light)').matches)) {
+          document.documentElement.dataset.theme = 'light'
+        }
+      } catch (e) {}
+    </script>
+    <style>html,body{background:#0B0E14}html[data-theme=light],html[data-theme=light] body{background:#E9EDF1}</style>
   </head>
   <body>
     <div id="root"></div>

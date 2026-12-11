@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { COLORS, SKILLS } from '../config.js'
+import { SETTINGS_EVENT } from '../settings/settings.js'
 import { angleOf, CX, CY, R, W } from './radarGeometry.js'
 import { sampleRadarPoints, TONE } from './radarPoints.js'
 
@@ -24,7 +25,12 @@ const PLUCK_AMP = 7 // afastamento máximo da linha (unidades do viewBox)
 const PLUCK_HZ = 7 // vibrações por segundo: devagar o bastante para o olho acompanhar
 const PLUCK_DECAY = 0.3 // segundos para a vibração cair a ~37%
 const PLUCK_MS = 1500 // depois disso a vibração é invisível
-const TONES = { [TONE.PRIMARY]: COLORS.primary, [TONE.TEXT]: COLORS.text, [TONE.AMBER]: COLORS.accentLight }
+// Cores dos pontos: as do tema em uso (CSS), para seguir o tema claro e a cor de destaque
+function readTones() {
+  const css = getComputedStyle(document.documentElement)
+  const v = (name, fallback) => css.getPropertyValue(name).trim() || fallback
+  return { [TONE.PRIMARY]: v('--color-primary', COLORS.primary), [TONE.TEXT]: v('--color-text', COLORS.text), [TONE.AMBER]: v('--color-accent-light', COLORS.accentLight) }
+}
 
 const clamp = (v, max) => Math.max(-max, Math.min(max, v))
 
@@ -37,6 +43,7 @@ export default function RadarParticles({ levels }) {
     const host = canvas.parentElement // .radar: recebe o mouse, inclusive em cima dos rótulos
     const points = sampleRadarPoints(levels).map((p) => ({ ...p, x: p.hx, y: p.hy, vx: 0, vy: 0, delay: 0 }))
     const pointer = { x: 0, y: 0, px: 0, py: 0, active: false }
+    let tones = readTones()
 
     // De qual eixo cada ponto faz parte (along: 0 no centro, 1 na ponta; nx/ny: direção da vibração)
     for (const p of points) {
@@ -133,7 +140,7 @@ export default function RadarParticles({ levels }) {
         if (vis <= 0) continue
         if (p.tone !== tone) {
           tone = p.tone
-          ctx.fillStyle = TONES[tone]
+          ctx.fillStyle = tones[tone]
         }
         // Pontos em movimento brilham mais: o rastro do mouse fica visível
         const speed = Math.abs(p.vx) + Math.abs(p.vy)
@@ -280,7 +287,15 @@ export default function RadarParticles({ levels }) {
     host.addEventListener('pointerover', onOver)
     host.addEventListener('focusin', onFocus)
 
+    // Trocou o tema ou a cor de destaque: relê as cores e redesenha
+    const onSettings = () => {
+      tones = readTones()
+      if (!running) draw(performance.now())
+    }
+    window.addEventListener(SETTINGS_EVENT, onSettings)
+
     return () => {
+      window.removeEventListener(SETTINGS_EVENT, onSettings)
       cancelAnimationFrame(frame)
       io.disconnect()
       mo.disconnect()

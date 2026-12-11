@@ -345,14 +345,14 @@ a.xpb:hover .xpb__track {
   border-radius: 999px;
   background: color-mix(in srgb, var(--color-surface) 55%, var(--color-bg));
   box-shadow:
-    0 16px 40px rgb(0 0 0 / 0.5),
+    0 16px 40px rgb(0 0 0 / calc(0.5 * var(--shadow-k))),
     0 0 26px color-mix(in srgb, var(--flame) 20%, transparent);
 }
 
 .streak-pop__card[data-mark] {
   border-color: var(--flame);
   box-shadow:
-    0 16px 40px rgb(0 0 0 / 0.5),
+    0 16px 40px rgb(0 0 0 / calc(0.5 * var(--shadow-k))),
     0 0 40px color-mix(in srgb, var(--flame) 38%, transparent);
 }
 
@@ -550,4 +550,21 @@ a.xpb:hover .xpb__track {
     display: flex;
     justify-content: center;
   }
+}
+
+/* Tema claro: as mesmas marcas, em tons mais fortes para aparecer no fundo claro */
+html[data-theme='light'] [data-tier='week'] {
+  --flame: #d4561c;
+}
+html[data-theme='light'] [data-tier='month'] {
+  --flame: #cc3468;
+}
+html[data-theme='light'] [data-tier='quarter'] {
+  --flame: #7650d2;
+}
+html[data-theme='light'] [data-tier='half'] {
+  --flame: #1883b8;
+}
+html[data-theme='light'] [data-tier='year'] {
+  --flame: #b07f05;
 }
