@@ -28,11 +28,12 @@
 import math
 import random
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 
 import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 OUT = Path(__file__).resolve().parent / "renders"
@@ -563,9 +564,19 @@ def pack_building(name, b, x, y, rot, scale, layer, colors=None):
 
 
 # ---------------------------------------------------------------- cidade alta
+# Quantidade de prédios (para afinar depois):
+#   UPPER_TRIES: quantas vezes o sorteio tenta pôr um prédio na cidade alta (menos = menos prédios)
+#   UPPER_GAP: metros a mais de espaço entre um prédio e outro (maior = ruas mais largas, menos prédios)
+#   LOWER_TRIES: o mesmo para a cidade de baixo
+# Com 1400, 0 e 2600 a cidade fica como está hoje.
+UPPER_TRIES = 1400
+UPPER_GAP = 0.0
+LOWER_TRIES = 2600
+
+
 def upper_city():
     count = 0
-    for _ in range(1400):
+    for _ in range(UPPER_TRIES):
         x, y = rng.uniform(X0 + 40, X1 - 40), rng.uniform(Y0 + 30, Y1 - 40)
         w, d = rng.uniform(25, 60), rng.uniform(25, 60)
         r = math.hypot(w, d) / 2
@@ -580,7 +591,8 @@ def upper_city():
         if blocks_camera(x, y, r, GROUND + h):
             continue
         # não deixa prédios sobrepostos: testa contra os que já existem
-        if any(math.hypot(x - o.location.x, y - o.location.y) < r + max(o.dimensions.x, o.dimensions.y) / 2 * 0.8
+        if any(math.hypot(x - o.location.x, y - o.location.y)
+               < r + max(o.dimensions.x, o.dimensions.y) / 2 * 0.8 + UPPER_GAP
                for o in collection("cidade_alta").objects):
             continue
         rot = rng.uniform(-0.15, 0.15)
@@ -609,26 +621,258 @@ def upper_city():
     return count
 
 
-# Prédios especiais do tutorial (só a forma, por enquanto): a pirâmide com o feixe de luz no topo,
-# a torre com a esfera, e o prédio-ponte que passa por cima da fenda, preso em duas torres.
+# ---------------------------------------------------------------- passo 5: prédios especiais
+# No tutorial, depois da cidade, ele faz uns prédios diferentes para quebrar a repetição:
+#   - a "pirâmide": um prédio em X (quatro braços) que afina em degraus até a ponta, com janelas
+#     (inspirada na pirâmide de Las Vegas; o feixe de luz que sai do topo é o passo 10);
+#   - a torre de TV: um mastro com uma esfera grande cheia de janelas e pontos vermelhos;
+#   - torres de treliça: uma caixa fina cortada em andares, com uma diagonal em cada quadrado e o
+#     modificador Wireframe, mais antenas parabólicas (cones rasos) e luz vermelha;
+#   - o prédio-ponte (inspirado num prédio de Singapura): um bloco comprido em cima de duas torres.
+RED = bpy.data.materials.new("luz_vermelha")
+RED.diffuse_color = (1.0, 0.05, 0.02, 1.0)
+_nodes, _links, _out = node_tree(RED)
+_red = _nodes.new("ShaderNodeEmission")
+_red.inputs["Color"].default_value = (1.0, 0.04, 0.02, 1.0)
+_links.new(_red.outputs["Emission"], _out.inputs["Surface"])
+# pisca como as luzes de aviso para avião: meio segundo acesa, meio segundo apagada
+for _f in range(1, SHOT * FPS + 1, FPS):
+    for _frame, _value in ((_f, 60.0), (_f + FPS // 2 - 1, 60.0), (_f + FPS // 2, 0.3), (_f + FPS - 1, 0.3)):
+        _red.inputs["Strength"].default_value = _value
+        _red.inputs["Strength"].keyframe_insert("default_value", frame=_frame)
+
+
+@contextmanager
+def keep_dice():
+    """O que for sorteado aqui dentro não muda o sorteio do resto da cidade."""
+    state = rng.getstate()
+    yield
+    rng.setstate(state)
+
+
+def quad_grid(bm, a, b, c, d, cols, rows):
+    """Corta a face a-b-c-d (a e b embaixo, d e c em cima) numa grade de cols x rows.
+    Funciona em qualquer quadrilátero (até inclinado). Devolve as faces linha por linha, de baixo para cima."""
+    def at(i, j):
+        return a.lerp(b, i / cols).lerp(d.lerp(c, i / cols), j / rows)
+    grid = [[bm.verts.new(at(i, j)) for j in range(rows + 1)] for i in range(cols + 1)]
+    return [[bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1])) for i in range(cols)]
+            for j in range(rows)]
+
+
+def windows_with_glow(bm, windows, frame=0.35, depth=0.5):
+    """A receita do passo 2 em qualquer forma: moldura, janela empurrada para dentro e, 1,5 m atrás de
+    cada vidro, uma cópia dela com a foto de janelas acesas (como nos prédios do pack)."""
+    bmesh.ops.inset_individual(bm, faces=windows, thickness=frame, depth=-depth, use_even_offset=True)
+    bm.normal_update()
+    for face in windows:
+        face.material_index = 1
+    pairs = bmesh.ops.duplicate(bm, geom=windows)["face_map"]
+    wanted = set(windows)
+    for one, other in pairs.items():
+        old, new = (one, other) if one in wanted else (other, one)
+        for v in new.verts:
+            v.co -= old.normal * 1.5
+        new.material_index = 2
+
+
+def special_object(name, bm, layer, concrete, colors):
+    # materiais: 0 concreto, 1 vidro, 2 janelas acesas, 3 metal, 4 luz vermelha
+    obj = mesh_object(name, bm, concrete, layer)
+    for mat in (GLASS, INTERIOR, METAL, RED):
+        obj.data.materials.append(mat)
+    paint(obj, colors)
+    return obj
+
+
+def cross_pyramid(name, x, y, reach, arm, height, tiers, rot, colors, col=5.0, floor=4.5):
+    """A "pirâmide" do tutorial: a planta é um X (reach = tamanho do braço, arm = meia largura dele),
+    que encolhe a cada degrau até virar uma ponta. Cada degrau tem as paredes inclinadas, cheias de
+    janelas, e termina numa laje um pouco saliente."""
+    cross = [(reach, -arm), (reach, arm), (arm, arm), (arm, reach), (-arm, reach), (-arm, arm),
+             (-reach, arm), (-reach, -arm), (-arm, -arm), (-arm, -reach), (arm, -reach), (arm, -arm)]
+    bm = bmesh.new()
+    windows = []
+    step = height / tiers
+
+    def ring(scale, z):
+        return [Vector((px * scale, py * scale, z)) for px, py in cross]
+
+    def size(t):
+        return 1.0 - 0.88 * t / tiers  # o X encolhe a cada degrau
+
+    for t in range(tiers):
+        low, high = ring(size(t), t * step), ring(size(t + 1) + 0.03, (t + 1) * step)
+        for k in range(12):
+            a, b, c, d = low[k], low[(k + 1) % 12], high[(k + 1) % 12], high[k]
+            cols = max(1, round((b - a).length / col))
+            rows = max(2, round(step / floor))
+            for j, row in enumerate(quad_grid(bm, a, b, c, d, cols, rows)):
+                if j > 0:  # a primeira linha de cada degrau é a laje de concreto
+                    windows.extend(row)
+        # a laje do degrau: o anel entre o topo deste degrau e a base do próximo
+        inner = ring(size(t + 1), (t + 1) * step) if t < tiers - 1 else None
+        if inner:
+            for k in range(12):
+                bm.faces.new([bm.verts.new(p) for p in (high[k], high[(k + 1) % 12], inner[(k + 1) % 12], inner[k])])
+        else:
+            bm.faces.new([bm.verts.new(p) for p in high])  # o telhado da ponta
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.01)
+    windows_with_glow(bm, windows)
+    obj = special_object(name, bm, "especiais", CONCRETES[1], colors)
+    obj.location, obj.rotation_euler.z = (x, y, GROUND), rot
+    # na ponta: uma torre de treliça com a luz vermelha
+    lattice_mast(name + "_mastro", x, y, GROUND + height, 3.0, height * 0.12, "especiais", dishes=2)
+    return obj
+
+
+def sphere_tower(name, x, y, height, radius, colors):
+    """Torre de TV: um mastro que afina para cima, uma esfera grande com faixas de janelas e pontos
+    vermelhos, uma esfera pequena mais acima e uma agulha na ponta."""
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=16, radius1=11, radius2=4.5, depth=height,
+                          matrix=Matrix.Translation((0, 0, height / 2)))
+    middle = height * 0.72
+    ball = bmesh.ops.create_uvsphere(bm, u_segments=36, v_segments=18, radius=radius,
+                                     matrix=Matrix.Translation((0, 0, middle)))["verts"]
+    windows = []
+    for face in {f for v in ball for f in v.link_faces}:
+        lat = (face.calc_center_median().z - middle) / radius  # -1 embaixo, 1 em cima
+        ring_number = round((math.asin(max(-1.0, min(1.0, lat))) / math.pi + 0.5) * 18)
+        if abs(lat) < 0.85 and ring_number % 3:  # a cada três faixas, uma de concreto
+            windows.append(face)
+    windows_with_glow(bm, windows, frame=0.3, depth=0.4)
+    bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, radius=radius * 0.38,
+                              matrix=Matrix.Translation((0, 0, height * 0.93)))
+    tip = bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=1.4, radius2=0.15, depth=height * 0.2,
+                                matrix=Matrix.Translation((0, 0, height * 1.1)))["verts"]
+    for face in {f for v in tip for f in v.link_faces}:
+        face.material_index = 3
+    # pontos vermelhos em volta da esfera e na agulha
+    reds = [(math.cos(i / 12 * math.tau) * radius * 1.01, math.sin(i / 12 * math.tau) * radius * 1.01, middle)
+            for i in range(12)] + [(0, 0, height * 1.2 + 0.5)]
+    for p in reds:
+        dot = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.8, matrix=Matrix.Translation(p))["verts"]
+        for face in {f for v in dot for f in v.link_faces}:
+            face.material_index = 4
+    obj = special_object(name, bm, "especiais", CONCRETES[2], colors)
+    obj.location = (x, y, GROUND)
+    return obj
+
+
+def lattice_mast(name, x, y, z, w, h, layer, dishes=0):
+    """Torre de treliça do tutorial: uma caixa fina cortada em andares, uma diagonal em cada quadrado
+    (Triangulate) e o modificador Wireframe, que troca cada aresta por uma barra. Com antenas
+    parabólicas (cones bem rasos virados para fora) e uma luz vermelha no topo."""
+    bm = bmesh.new()
+    segs = max(2, round(h / w))
+    base = [Vector((-w / 2, -w / 2, 0)), Vector((w / 2, -w / 2, 0)), Vector((w / 2, w / 2, 0)), Vector((-w / 2, w / 2, 0))]
+    up = Vector((0, 0, h))
+    for k in range(4):
+        a, b = base[k], base[(k + 1) % 4]
+        quad_grid(bm, a, b, b + up, a + up, 1, segs)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.001)
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    mast = mesh_object(name, bm, METAL, layer)
+    wire = mast.modifiers.new("trelica", "WIREFRAME")
+    wire.thickness = max(0.2, w * 0.06)
+    mast.location = (x, y, z)
+    extras = bmesh.new()
+    light = bmesh.ops.create_icosphere(extras, subdivisions=1, radius=max(0.5, w * 0.15),
+                                       matrix=Matrix.Translation((0, 0, h + 0.6)))["verts"]
+    for i in range(dishes):
+        height = h * (0.35 + 0.5 * i / max(1, dishes - 1))
+        turn = rng.uniform(0, math.tau)
+        size = rng.uniform(1.2, 2.2) * max(1.0, w / 4)
+        place = (Matrix.Translation((math.cos(turn) * (w / 2 + size * 0.3), math.sin(turn) * (w / 2 + size * 0.3), height))
+                 @ Matrix.Rotation(turn, 4, "Z") @ Matrix.Rotation(math.radians(90), 4, "Y"))
+        bmesh.ops.create_cone(extras, cap_ends=False, segments=16, radius1=size * 0.12, radius2=size,
+                              depth=size * 0.35, matrix=place)
+    for face in {f for v in light for f in v.link_faces}:
+        face.material_index = 1
+    parts = mesh_object(name + "_antenas", extras, METAL, layer)
+    parts.data.materials.append(RED)
+    parts.location = (x, y, z)
+    return mast
+
+
+# Onde ficam os prédios especiais (x, y, raio): ali não pode ter prédio comum
+SPECIAL_SPOTS = [(380, 820, 175), (-600, 1080, 110), (-420, 700, 32), (-170, 700, 34), (200, 690, 34), (520, 140, 10)]
+BRIDGE = dict(x=15, y=695, z=GROUND + 190, length=430, width=50)
+
+
 def specials():
-    # pirâmide (cone de 4 lados)
-    bm = bmesh.new()
-    bmesh.ops.create_cone(bm, cap_ends=True, segments=4, radius1=130, radius2=8, depth=260)
-    bmesh.ops.translate(bm, vec=(0, 0, 130), verts=bm.verts)
-    pyr = mesh_object("piramide", bm, SPECIAL, "especiais")
-    pyr.location = (380, 820, GROUND)
-    pyr.rotation_euler.z = math.radians(45)
-    # torre com esfera
-    cylinder("torre_esfera_haste", -420, 700, GROUND, 7, 230, SPECIAL, "especiais")
-    bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=16, radius=26)
-    ball = mesh_object("torre_esfera", bm, SPECIAL, "especiais")
-    ball.location = (-420, 700, GROUND + 200)
+    cool = dict(luz_cor=(0.7, 0.85, 1.0), luz_forca=1.3, vidro_cor=GLASS_TINTS[1])
+    warm = dict(luz_cor=(1.0, 0.6, 0.3), luz_forca=1.1, vidro_cor=GLASS_TINTS[3])
+    # duas pirâmides em X, como no tutorial
+    cross_pyramid("piramide", 380, 820, 140, 26, 400, 6, math.radians(8), cool)
+    cross_pyramid("piramide_2", -600, 1080, 100, 20, 270, 5, math.radians(-12), warm)
+    sphere_tower("torre_esfera", -420, 700, 250, 28, dict(cool, luz_cor=(1.0, 0.4, 0.75)))
     # prédio-ponte: duas torres, uma de cada lado da fenda, e um bloco comprido em cima
+    colors = dict(luz_cor=(1.0, 0.88, 0.72), luz_forca=1.2, vidro_cor=GLASS_TINTS[0])
     for side, (x, y) in (("a", (-170, 700)), ("b", (200, 690))):
-        box(f"ponte_torre_{side}", x, y, GROUND, 45, 45, 190, SPECIAL, "especiais")
-    box("predio_ponte", 15, 695, GROUND + 190, 430, 50, 22, SPECIAL, "especiais", math.radians(-2))
+        tower(f"ponte_torre_{side}", x, y, GROUND, 45, 45, BRIDGE["z"] - GROUND, 0.0, "especiais",
+              facade=FACADES[3], colors=colors)
+    tower("predio_ponte", BRIDGE["x"], BRIDGE["y"], BRIDGE["z"], BRIDGE["length"], BRIDGE["width"], 22,
+          math.radians(-2), "especiais", facade=FACADES[1], colors=colors)
+    # uma torre de treliça grande, solta perto da água, com antenas
+    lattice_mast("trelica_grande", 520, 140, GROUND, 7, 150, "especiais", dishes=5)
+
+
+def world_box(o):
+    # as 8 quinas da caixa em volta do objeto, já no lugar dele na cena
+    return [o.matrix_world @ Vector(c) for c in o.bound_box]
+
+
+def clear_around_specials():
+    """Tira os prédios comuns que ficaram onde estão os especiais (e os altos demais embaixo do
+    prédio-ponte). O resto da cidade não muda."""
+    bpy.context.view_layer.update()
+    removed = 0
+    for name in [o.name for o in collection("cidade_alta").objects if not o.name.endswith("_dentro")]:
+        o = bpy.data.objects[name]
+        pts = world_box(o)
+        cx, cy = sum(p.x for p in pts) / 8, sum(p.y for p in pts) / 8
+        r = max(math.hypot(p.x - cx, p.y - cy) for p in pts) * 0.8
+        hit = any(math.hypot(cx - sx, cy - sy) < r + sr for sx, sy, sr in SPECIAL_SPOTS)
+        under = (abs(cx - BRIDGE["x"]) < BRIDGE["length"] / 2 + r and abs(cy - BRIDGE["y"]) < BRIDGE["width"] / 2 + r + 6
+                 and max(p.z for p in pts) > BRIDGE["z"] - 6)
+        if hit or under:
+            for part in (name, name + "_dentro"):
+                if part in bpy.data.objects:
+                    bpy.data.objects.remove(bpy.data.objects[part])
+            removed += 1
+    return removed
+
+
+def rooftops():
+    """Luzes vermelhas de aviso nas quinas do telhado dos prédios com mais de 150 m e torres de
+    treliça em cima dos mais altos (fora do caminho da câmera)."""
+    bpy.context.view_layer.update()
+    tops = []
+    for o in collection("cidade_alta").objects:
+        if not o.name.startswith("alto_") or (o.name + "_topo") in bpy.data.objects:
+            continue  # só os prédios modelados, e dos em degraus só a parte de cima
+        pts = world_box(o)
+        tops.append((max(p.z for p in pts), pts))
+    tops.sort(key=lambda t: -t[0])
+    lights, masts = bmesh.new(), []
+    for top, pts in tops:
+        if top < 150:
+            break
+        roof = [p for p in pts if p.z > top - 0.01]
+        cx, cy = sum(p.x for p in roof) / len(roof), sum(p.y for p in roof) / len(roof)
+        for p in roof:
+            q = p.lerp(Vector((cx, cy, p.z)), 0.04)  # um pouco para dentro da quina
+            bmesh.ops.create_icosphere(lights, subdivisions=1, radius=0.7, matrix=Matrix.Translation((q.x, q.y, top + 0.7)))
+        if len(masts) < 8 and all(math.hypot(cx - mx, cy - my) > 80 for mx, my in masts):
+            h = rng.uniform(25, 50)
+            if not blocks_camera(cx, cy, 6, top + h):
+                lattice_mast(f"trelica_{len(masts)}", cx, cy, top, rng.uniform(3, 4.5), h, "especiais",
+                             dishes=rng.choice((0, 2, 3)))
+                masts.append((cx, cy))
+    mesh_object("luzes_vermelhas", lights, RED, "especiais")
+    return len(masts)
 
 
 # Pontes baixas sobre a fenda, no nível da rua, e uma passarela lá embaixo
@@ -649,7 +893,7 @@ def bridges():
 # ---------------------------------------------------------------- cidade baixa (caixas)
 def lower_city():
     count = 0
-    for _ in range(2600):
+    for _ in range(LOWER_TRIES):
         x, y = rng.uniform(X0 + 20, X1 - 20), rng.uniform(Y0 + 30, Y1 - 20)
         w, d = rng.uniform(12, 32), rng.uniform(12, 32)
         r = math.hypot(w, d) / 2
@@ -673,7 +917,10 @@ def lower_city():
 
 
 highs = upper_city()
-specials()
+with keep_dice():  # os especiais não mudam o sorteio da cidade de baixo
+    specials()
+    cleared = clear_around_specials()
+    masts = rooftops()
 bridges()
 lows = lower_city()
 
@@ -882,6 +1129,8 @@ def clay_render():
     scene.display.light_direction = (0.35, -0.6, 0.72)
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "None"
+    for photo in collection("fotos").objects:  # o Workbench não respeita "invisível para a câmera"
+        photo.hide_render = True
 
 
 def top_view():
@@ -908,6 +1157,7 @@ def top_view():
 
 faces = sum(len(o.data.polygons) for o in collection("cidade_alta").objects)
 print("fotos de cidade:", cards)
+print("prédios comuns tirados para os especiais:", cleared, "| torres de treliça nos telhados:", masts)
 print("prédios do pack:", sum(1 for o in collection("cidade_alta").objects if o.name.startswith("pack_")
                               and not o.name.endswith("_dentro")))
 print("prédios da cidade alta:", highs, "| da cidade baixa:", lows, "| faces da cidade alta:", faces)
@@ -917,7 +1167,14 @@ if "--clay" in ARGS or "--top" in ARGS:
 if "--detail" in ARGS:
     CAM.data.animation_data_clear()
     CAM.data.lens = 120  # zoom nos prédios, do mesmo lugar
-if "--closeup" in ARGS:
+if "--closeup" in ARGS and "especiais" in ARGS:
+    # câmera parada de onde se vêem os prédios especiais (pirâmides, torre de TV e prédio-ponte)
+    CAM.animation_data_clear()
+    CAM.data.animation_data_clear()
+    CAM.data.lens = 26
+    CAM.location = (40, -330, 260)
+    CAM.rotation_euler = (math.radians(82), 0, math.radians(-2))
+elif "--closeup" in ARGS:
     # câmera parada perto de um prédio da beira da água, para ver a receita do tutorial de perto
     want_pack = ARGS[ARGS.index("--closeup") + 1:][:1] == ["pack"]
     near = min((o for o in collection("cidade_alta").objects if o.dimensions.z > 40
@@ -941,7 +1198,7 @@ elif "--frame" in ARGS:
     frame = int(ARGS[ARGS.index("--frame") + 1])
     scene.frame_set(frame)
     tag = "".join(f"_{a[2:]}" for a in ARGS if a in ("--detail", "--clay", "--closeup", "--real")) + \
-        ("_pack" if "pack" in ARGS else "")
+        ("_pack" if "pack" in ARGS else "") + ("_especiais" if "especiais" in ARGS else "")
     scene.render.filepath = str(OUT / f"{NAME}_f{frame}{tag}.png")
     bpy.ops.render.render(write_still=True)
 elif "--anim" in ARGS:
