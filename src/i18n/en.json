@@ -30,6 +30,16 @@
     "planLead": "Put several skills together in one workout.",
     "planCta": "Build my workout"
   },
+  "menu": {
+    "open": "Menu",
+    "seeAccount": "See your account",
+    "guest": "Keep your progress on any device"
+  },
+  "settings": {
+    "title": "Settings",
+    "intro": "Language and daily goal.",
+    "languageLead": "The site's language."
+  },
   "account": {
     "title": "Your account",
     "intro": "Create an account to keep your progress and use it on any device. The site still works without one.",
@@ -1381,8 +1391,8 @@
           "text": "Always up here."
         },
         "help": {
-          "title": "Help",
-          "text": "Explains the page you are on."
+          "title": "Menu",
+          "text": "Your account, stats, settings, help for the page you are on, and language."
         }
       },
       "fretboard": {

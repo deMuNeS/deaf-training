@@ -1,9 +1,8 @@
 import { Link, NavLink } from 'react-router'
-import { useAccount } from '../account/AccountContext.jsx'
-import { ACCOUNTS, GAME_NAME, SKILLS, UTILITIES, WORKOUT } from '../config.js'
+import { GAME_NAME, SKILLS, UTILITIES, WORKOUT } from '../config.js'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import Icon from './Icon.jsx'
-import LanguageSwitch from './LanguageSwitch.jsx'
+import HeaderMenu from './HeaderMenu.jsx'
 import PlayerBadge from './PlayerBadge.jsx'
 
 const activeClass = (base) => ({ isActive }) => (isActive ? `${base} is-active` : base)
@@ -15,8 +14,6 @@ const activeClass = (base) => ({ isActive }) => (isActive ? `${base} is-active` 
 // Metrônomo e afinador aparecem sempre. Itens escondidos ficam "inert": somem para o mouse, o teclado e o leitor de tela.
 export default function Header({ state, onHelp }) {
   const { t } = useI18n()
-  const account = useAccount()
-  const accountLabel = account.user ? t('account.open') : t('account.signIn')
   const showBrand = state !== 'hero'
   const showSkills = state !== 'scrolled'
   const showUtilities = true
@@ -67,19 +64,9 @@ export default function Header({ state, onHelp }) {
               </NavLink>
             ))}
           </nav>
-          {/* Mostra de novo os balões que explicam a página aberta */}
-          <button type="button" className="help-btn" onClick={onHelp} aria-label={t('tour.help')} title={t('tour.help')}>
-            <Icon name="help" size={22} />
-          </button>
           <PlayerBadge />
-          {/* Conta: o pontinho ciano aparece quando a pessoa está logada */}
-          {account.available && (
-            <NavLink to={ACCOUNTS.path} className={activeClass('help-btn account-btn')} aria-label={accountLabel} title={accountLabel}>
-              <Icon name="user" size={22} />
-              {account.user && <span className="account-btn__dot" aria-hidden="true" />}
-            </NavLink>
-          )}
-          <LanguageSwitch />
+          {/* Menu: conta, estatísticas, configurações, ajuda da página e idioma */}
+          <HeaderMenu onHelp={onHelp} />
         </div>
       </div>
     </header>

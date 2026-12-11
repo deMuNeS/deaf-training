@@ -286,22 +286,6 @@
   color: var(--color-on-primary);
 }
 
-/* Celular: só o botão do outro idioma (tocar troca), para o topo caber com o botão da conta */
-@media (max-width: 599px) {
-  .lang {
-    padding: 0;
-  }
-  .lang::before,
-  .lang button[aria-pressed='true'] {
-    display: none;
-  }
-  .lang button {
-    min-width: 2.5rem;
-    min-height: 2.5rem;
-    padding: 0;
-  }
-}
-
 /* ---------- Barra de abas (celular) ---------- */
 .tabbar {
   position: fixed;

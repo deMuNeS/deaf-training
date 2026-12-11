@@ -30,6 +30,16 @@
     "planLead": "Junte várias habilidades num treino só.",
     "planCta": "Montar meu treino"
   },
+  "menu": {
+    "open": "Menu",
+    "seeAccount": "Ver sua conta",
+    "guest": "Guarde seu progresso em qualquer aparelho"
+  },
+  "settings": {
+    "title": "Configurações",
+    "intro": "Idioma e meta do dia.",
+    "languageLead": "O idioma do site."
+  },
   "account": {
     "title": "Sua conta",
     "intro": "Crie uma conta para guardar seu progresso e usar em qualquer aparelho. O site continua funcionando sem conta.",
@@ -1381,8 +1391,8 @@
           "text": "Sempre aqui em cima."
         },
         "help": {
-          "title": "Ajuda",
-          "text": "Explica a página em que você está."
+          "title": "Menu",
+          "text": "Sua conta, estatísticas, configurações, ajuda da página em que você está e idioma."
         }
       },
       "fretboard": {

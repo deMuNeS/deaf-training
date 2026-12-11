@@ -111,6 +111,18 @@ const PATHS = {
       <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
     </>
   ),
+  // Três traços: menu
+  menu: <path d="M4.5 7h15M4.5 12h15M4.5 17h15" />,
+  // Barras: estatísticas
+  chart: <path d="M5.5 19.5v-7M12 19.5v-15M18.5 19.5v-10" strokeWidth="2.2" />,
+  // Controles deslizantes: configurações
+  settings: (
+    <>
+      <path d="M4 7.5h8.5M17.5 7.5H20M4 16.5h2.5M11.5 16.5H20" />
+      <circle cx="15" cy="7.5" r="2.5" />
+      <circle cx="9" cy="16.5" r="2.5" />
+    </>
+  ),
   // Lupa: pesquisar
   search: (
     <>

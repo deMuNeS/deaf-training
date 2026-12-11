@@ -281,7 +281,7 @@ export const PAGE_TOURS = {
     { id: 'home.player', target: '.player' },
     { id: 'home.plan', target: '.plan__intro' },
     { id: 'home.tools', target: '.utility-nav', scroll: false },
-    { id: 'home.help', target: '.help-btn', scroll: false },
+    { id: 'home.help', target: '.menu-btn', scroll: false },
   ],
   '/fretboard': [
     { id: 'fretboard.sections', target: '.fbt .chd__sections' },
@@ -393,5 +393,6 @@ export const SONGS = {
 // Contas (Supabase). google: liga o botão "Continuar com Google" depois de configurar o Google no Supabase.
 export const ACCOUNTS = {
   path: '/account',
+  settingsPath: '/settings',
   google: false,
 }

@@ -17,6 +17,7 @@ const PAGES = {
   fretboard: () => import('./tools/Fretboard/Fretboard.jsx'),
   metronome: () => import('./tools/Metronome/Metronome.jsx'),
   technique: () => import('./tools/Technique/Technique.jsx'),
+  settings: () => import('./pages/Settings.jsx'),
   stats: () => import('./pages/Stats.jsx'),
   theory: () => import('./tools/Theory/Theory.jsx'),
   tuner: () => import('./tools/Tuner/Tuner.jsx'),
@@ -43,6 +44,7 @@ const EarTraining = page(PAGES.ear)
 const Fretboard = page(PAGES.fretboard)
 const Metronome = page(PAGES.metronome)
 const Technique = page(PAGES.technique)
+const Settings = page(PAGES.settings)
 const Stats = page(PAGES.stats)
 const Theory = page(PAGES.theory)
 const Tuner = page(PAGES.tuner)
@@ -52,7 +54,7 @@ const Workout = page(PAGES.workout)
 // Assim, ao trocar de página, ela já está pronta: nada de tela vazia esperando o arquivo chegar
 function preloadPages() {
   const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 1500))
-  idle(() => [Account, Chords, EarTraining, Fretboard, Metronome, Stats, Technique, Theory, Tuner, Workout].forEach((p) => p.preload().catch(() => {})))
+  idle(() => [Account, Settings, Chords, EarTraining, Fretboard, Metronome, Stats, Technique, Theory, Tuner, Workout].forEach((p) => p.preload().catch(() => {})))
 }
 
 // HashRouter (URLs com #) funciona em qualquer hospedagem estática, sem configurar redirecionamento.
@@ -103,6 +105,7 @@ export default function App() {
             <Route path="stats" element={<Stats />} />
             {/* Conta: entrar, criar conta, sair (Supabase) */}
             <Route path="account" element={<Account />} />
+            <Route path="settings" element={<Settings />} />
             <Route path="*" element={<Home />} />
           </Route>
         </Routes>
