@@ -13,6 +13,7 @@ import { rewardPractice } from '../../progress/rewards.js'
 import { IDLE_MS } from '../../progress/mastery.js'
 import { letterToPc, noteName } from './noteNames.js'
 import { EarStage, MicBlock } from './parts.jsx'
+import { pretty } from '../Chords/chordLabels.js'
 
 // "Repita a melodia": o violão toca uma frase curta e a pessoa repete,
 // no violão (o microfone confere nota por nota) ou nos botões da tela.
@@ -23,7 +24,6 @@ const SPEEDS = { slow: 0.9, normal: 0.65, fast: 0.45 } // segundos de uma nota p
 const LAST = 1.4 // quanto a última nota soa
 const LISTEN_AFTER_MS = 250
 const ROOTS = Array.from({ length: 12 }, (_, pc) => pc)
-const pretty = (name) => name.replace(/#/g, '♯').replace(/^([A-G])(b+)$/, (_, letter, flats) => letter + '♭'.repeat(flats.length))
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1)
 
 // Nome de cada nota com a grafia do tom (em Fá maior é B♭, não A♯); nota fora da escala: nome comum

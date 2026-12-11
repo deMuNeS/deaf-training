@@ -19,6 +19,7 @@ import {
   STANDARD_GUITAR,
 } from '../../music/fretboard.js'
 import { FLAT_NAMES, frequencyToMidi, SHARP_NAMES } from '../../music/notes.js'
+import { pretty } from '../Chords/chordLabels.js'
 import { readFretboardProgress, saveFretboardProgress } from '../../progress/fretboardProgress.js'
 import { IDLE_MS, itemMastery, reviewItem } from '../../progress/mastery.js'
 import { nextProbe, saveAnswer } from '../../progress/proficiency.js'
@@ -39,7 +40,6 @@ const NEAR_CENTS = 45 // até aqui conta como a nota certa (corda um pouco desaf
 const METER_RANGE = 600 // cents: a barra vai de 6 semitons abaixo a 6 acima da nota pedida
 const HOLD_MS = 500 // depois do silêncio, a barra segura a última leitura por um instante
 
-const pretty = (name) => name.replace('#', '♯').replace(/^([A-G])b/, '$1♭')
 const noteName = (pc) => pretty(SHARP_NAMES[pc])
 const flatName = (pc) => (FLAT_NAMES[pc] !== SHARP_NAMES[pc] ? pretty(FLAT_NAMES[pc]) : null)
 const stringNumber = (string) => OPEN.length - string // índice 0 (Mi grave) = 6ª corda

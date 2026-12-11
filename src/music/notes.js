@@ -58,3 +58,14 @@ export function nearestNote(freq, a4 = A4_DEFAULT) {
   const midi = Math.round(exact)
   return { midi, cents: (exact - midi) * 100 }
 }
+
+// Dó Ré Mi (solfejo fixo): troca só a letra do começo e mantém ♯, ♭ e oitava. "F♯3" → "Fá♯3".
+// Em inglês, sem acento (Do Re Mi Fa Sol La Si)
+const SOLFEGE = {
+  pt: { C: 'Dó', D: 'Ré', E: 'Mi', F: 'Fá', G: 'Sol', A: 'Lá', B: 'Si' },
+  en: { C: 'Do', D: 'Re', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' },
+}
+export function toSolfege(name, language = 'pt') {
+  const names = String(language).startsWith('pt') ? SOLFEGE.pt : SOLFEGE.en
+  return String(name).replace(/^[A-G]/, (letter) => names[letter])
+}

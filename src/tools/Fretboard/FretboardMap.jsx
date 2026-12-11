@@ -5,6 +5,7 @@ import { useI18n } from '../../i18n/I18nContext.jsx'
 import { midiAt, NATURAL_PCS, pcOf, STANDARD_GUITAR } from '../../music/fretboard.js'
 import { noteMap, tipCells, TIPS } from '../../music/fretboardTips.js'
 import { FLAT_NAMES, SHARP_NAMES } from '../../music/notes.js'
+import { pretty } from '../Chords/chordLabels.js'
 import { scrollToElement } from '../../scroll/smoothScroll.js'
 
 // Mapa das notas no braço: a pessoa escolhe quais notas e cordas aparecem, e cada dica
@@ -12,7 +13,6 @@ import { scrollToElement } from '../../scroll/smoothScroll.js'
 const OPEN = STANDARD_GUITAR
 const ALL_PCS = Array.from({ length: 12 }, (_, pc) => pc)
 const ALL_STRINGS = OPEN.map((_, i) => i)
-const pretty = (name) => name.replace('#', '♯').replace(/^([A-G])b/, '$1♭')
 
 function readMap() {
   let saved = {}

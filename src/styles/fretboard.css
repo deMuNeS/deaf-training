@@ -171,6 +171,15 @@
   font-size: 16px;
   font-weight: 800;
 }
+/* Nomes em Dó Ré Mi são mais compridos (Sol♯): a letra diminui para caber na bolinha */
+.fretboard__mark text[data-len='3'] {
+  font-size: 13.5px;
+  letter-spacing: -0.02em;
+}
+.fretboard__mark text[data-len='4'] {
+  font-size: 11.5px;
+  letter-spacing: -0.03em;
+}
 
 /* Pergunta: um halo sai da casa sem parar. Acerto e erro: uma onda única que se abre.
    Com "menos movimento", só as cores mudam. */

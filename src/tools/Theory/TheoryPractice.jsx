@@ -13,7 +13,7 @@ import { makeQuestion, randomKey, THEORY_TOPICS, topicKeys } from '../../music/t
 import { IDLE_MS } from '../../progress/mastery.js'
 import { nextProbe, readSkillRecord, saveAnswer } from '../../progress/proficiency.js'
 import { rewardPractice } from '../../progress/rewards.js'
-import { pretty, prettyDegree } from '../Chords/chordLabels.js'
+import { pretty, prettyDegree, prettyLetters } from '../Chords/chordLabels.js'
 
 // Treino de teoria: perguntas de múltipla escolha de vários assuntos misturados (misturar ajuda a lembrar
 // depois). Toda resposta vem com uma explicação curta. Algumas perguntas medem o domínio sem aviso
@@ -22,7 +22,7 @@ import { pretty, prettyDegree } from '../Chords/chordLabels.js'
 // Texto de um valor de pergunta ou opção, conforme o tipo (src/music/theoryQuiz.js)
 export function useTheoryFormat() {
   const { t } = useI18n()
-  const chord = (c) => pretty(c.name) + t(`chords.symbols.${c.type}`)
+  const chord = (c) => prettyLetters(c.name) + t(`chords.symbols.${c.type}`)
   const formats = {
     note: (v) => pretty(v),
     interval: (v) => t(`ear.interval.names.${v}`),

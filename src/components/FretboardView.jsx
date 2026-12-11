@@ -284,7 +284,7 @@ export default function FretboardView({
             <circle cx={cx} cy={cy} r={MARK_R} className="fretboard__mark-wave" />
             <circle cx={cx} cy={cy} r={MARK_R} className="fretboard__mark-dot" filter={`url(#${glowId})`} />
             {mark.text && (
-              <text x={cx} y={cy} textAnchor="middle" dominantBaseline="central">
+              <text x={cx} y={cy} textAnchor="middle" dominantBaseline="central" data-len={Math.min(String(mark.text).length, 4)}>
                 {mark.text}
               </text>
             )}

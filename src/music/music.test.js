@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { intervalBetween } from './intervals.js'
-import { centsBetween, frequencyToMidi, midiToFrequency, midiToName, nearestNote, noteToMidi } from './notes.js'
+import { centsBetween, frequencyToMidi, midiToFrequency, midiToName, nearestNote, noteToMidi, toSolfege } from './notes.js'
 import { inScale, scaleDegrees, scalePitchClasses } from './scales.js'
 import { closestString, getInstrument, getTuning, INSTRUMENTS, shiftNote } from './tunings.js'
 
@@ -34,6 +34,19 @@ describe('notas', () => {
     expect(nearestNote(432, 432).cents).toBeCloseTo(0)
     expect(centsBetween(880, 440)).toBeCloseTo(1200)
     expect(centsBetween(440, 466.16)).toBeCloseTo(-100, 0)
+  })
+})
+
+describe('nomes em Dó Ré Mi', () => {
+  it('troca a letra e mantém acidente e oitava', () => {
+    expect(toSolfege('C')).toBe('Dó')
+    expect(toSolfege('F♯')).toBe('Fá♯')
+    expect(toSolfege('B♭3')).toBe('Si♭3')
+    expect(toSolfege('G#', 'pt-BR')).toBe('Sol#')
+  })
+  it('em inglês fica sem acento', () => {
+    expect(toSolfege('A', 'en')).toBe('La')
+    expect(toSolfege('E♭', 'en')).toBe('Mi♭')
   })
 })
 

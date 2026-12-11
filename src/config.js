@@ -97,7 +97,7 @@ export const SETTINGS = {
   },
   // Cores de destaque (a primeira é a do tema)
   accents: { cyan: '#4fb3bf', blue: '#6f9bff', violet: '#a98bff', pink: '#f07fae', gold: '#e2b14f' },
-  soon: ['theme', 'noteNames', 'instrument', 'reminder', 'streakRisk', 'news', 'rankings', 'publicProfile'],
+  soon: ['theme', 'instrument', 'reminder', 'streakRisk', 'news', 'rankings', 'publicProfile'],
 }
 
 // Marcas da ofensiva: a partir de quantos dias seguidos a chama muda de cor (as cores ficam em player.css)

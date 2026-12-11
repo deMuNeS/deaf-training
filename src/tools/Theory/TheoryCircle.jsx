@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useI18n } from '../../i18n/I18nContext.jsx'
 import { CIRCLE, keyName, keySignature, relativeMajor, relativeMinor, signatureNotes, spelledField } from '../../music/theory.js'
-import { pretty } from '../Chords/chordLabels.js'
+import { pretty, prettyLetters } from '../Chords/chordLabels.js'
 import { useTheoryFormat } from './TheoryPractice.jsx'
 
 // Círculo das quintas: os 12 tons maiores por fora e as relativas menores por dentro.
@@ -78,7 +78,7 @@ export default function TheoryCircle({ settings, update }) {
       >
         <path d={wedge(i, [r0, r1])} />
         <text x={x} y={y} dominantBaseline="central" textAnchor="middle">
-          {pretty(keyName(p, m)) + (m === 'minor' ? 'm' : '')}
+          {prettyLetters(keyName(p, m)) + (m === 'minor' ? 'm' : '')}
         </text>
       </g>
     )

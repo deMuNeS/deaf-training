@@ -6,6 +6,7 @@ import Icon from '../../components/Icon.jsx'
 import { STORAGE_KEYS, TUNER } from '../../config.js'
 import { useI18n } from '../../i18n/I18nContext.jsx'
 import { centsBetween, midiToFrequency, midiToName, nearestNote, noteToMidi } from '../../music/notes.js'
+import { pretty } from '../Chords/chordLabels.js'
 import { closestString, CUSTOM_TUNING, getInstrument, getTuning, INSTRUMENTS, shiftNote } from '../../music/tunings.js'
 
 // Cada corda é uma linha; a corda tocada vibra com a forma de onda real que chega pelo microfone.
@@ -17,7 +18,7 @@ const MIN_CLARITY = 0.9 // abaixo disso o som não parece uma nota limpa (ruído
 const HISTORY = 5 // usa a mediana das últimas leituras: uma leitura errada sozinha não mexe na agulha
 const HOLD_MS = 700 // a leitura continua na tela um pouco depois que o som some
 
-const pitchClass = (note) => note.replace(/-?\d+$/, '') // "Eb2" → "Eb"
+const pitchClass = (note) => pretty(note.replace(/-?\d+$/, '')) // "Eb2" → "E♭" (ou "Mi♭")
 const octaveOf = (note) => note.match(/-?\d+$/)?.[0] ?? ''
 const median = (values) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]
 const clampA4 = (hz) => Math.min(TUNER.maxA4, Math.max(TUNER.minA4, Math.round(hz)))
@@ -366,7 +367,7 @@ export default function Tuner() {
           <p className="tuner__hint" aria-live="polite">
             {hint}
           </p>
-          <p className="tuner__hearing">{showHearing ? t('tuner.hearing', { note: midiToName(reading.heard) }) : ' '}</p>
+          <p className="tuner__hearing">{showHearing ? t('tuner.hearing', { note: pretty(midiToName(reading.heard)) }) : ' '}</p>
 
           {mic === 'on' ? (
             <button type="button" className="btn btn--ghost tuner__mic-off" onClick={stopMic}>
@@ -434,7 +435,7 @@ export default function Tuner() {
                       className="tuner__note"
                       aria-pressed={locked === i}
                       onClick={() => toggleLock(i)}
-                      aria-label={t('tuner.stringLabel', { n: number, note })}
+                      aria-label={t('tuner.stringLabel', { n: number, note: pretty(note) })}
                     >
                       {pitchClass(note)}
                       <sub>{octaveOf(note)}</sub>
@@ -456,7 +457,7 @@ export default function Tuner() {
                       type="button"
                       className="tuner__listen"
                       onClick={() => listenString(i)}
-                      aria-label={t('tuner.listen', { note })}
+                      aria-label={t('tuner.listen', { note: pretty(note) })}
                     >
                       <Icon name="sound" size={20} />
                     </button>

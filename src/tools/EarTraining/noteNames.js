@@ -1,8 +1,8 @@
 import { FLAT_NAMES, SHARP_NAMES } from '../../music/notes.js'
+import { pretty } from '../Chords/chordLabels.js'
 
 // Nomes das notas nos botões do treino de ouvido (com ♯ e ♭ de verdade)
 export const PCS = Array.from({ length: 12 }, (_, pc) => pc)
-const pretty = (name) => name.replace('#', '♯').replace(/^([A-G])b$/, '$1♭')
 export const noteName = (pc) => pretty(SHARP_NAMES[pc])
 const flatName = (pc) => (FLAT_NAMES[pc] !== SHARP_NAMES[pc] ? pretty(FLAT_NAMES[pc]) : null)
 

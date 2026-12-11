@@ -11,6 +11,7 @@ import { useI18n } from '../../i18n/I18nContext.jsx'
 import { followMark, showMarks } from '../../scroll/followBoard.js'
 import { cellKey, STANDARD_GUITAR } from '../../music/fretboard.js'
 import { midiToFrequency, SHARP_NAMES } from '../../music/notes.js'
+import { pretty, prettyDegree } from '../Chords/chordLabels.js'
 import {
   CHARACTERISTIC,
   PATTERNS,
@@ -38,9 +39,6 @@ const STRING_LABELS = ['E', 'A', 'D', 'G', 'B', 'E']
 const ROOTS = Array.from({ length: 12 }, (_, pc) => pc)
 const TIPS = ['t1', 't2', 't3', 't4', 't5', 't6']
 
-// Nomes com os símbolos de verdade: C# → C♯, Bb → B♭, b3 → ♭3
-const pretty = (name) => name.replace(/#/g, '♯').replace(/^([A-G])(b+)$/, (_, letter, flats) => letter + '♭'.repeat(flats.length))
-const prettyDegree = (degree) => degree.replace(/b/g, '♭').replace(/#/g, '♯')
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1)
 const clampBpm = (bpm) =>
   Math.min(SCALE_TOOL.maxBpm, Math.max(SCALE_TOOL.minBpm, Math.round(Number(bpm)) || SCALE_TOOL.defaults.bpm))
