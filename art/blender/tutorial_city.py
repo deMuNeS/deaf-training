@@ -7,9 +7,14 @@
 #
 # Passos do tutorial feitos até aqui:
 #   1. Bloqueio: só caixas cinzas, para acertar o desenho da cidade e o caminho da câmera.
+#   2. Prédios modelados como no tutorial: cubo, cortes (colunas e andares), moldura em cada janela e a
+#      janela empurrada para dentro; concreto por fora, vidro meio metálico e meio transparente, e atrás
+#      do vidro uma caixa que brilha com a foto de janelas acesas (art/assets/janelas).
 #
 # Como rodar (na pasta do projeto):
 #   blender -b -P art/blender/tutorial_city.py -- --frame 1   (imagem de um quadro do voo)
+#   blender -b -P art/blender/tutorial_city.py -- --frame 1 --detail   (o mesmo lugar, com zoom nos prédios)
+#   blender -b -P art/blender/tutorial_city.py -- --frame 1 --clay     (só as formas, sem material)
 #   blender -b -P art/blender/tutorial_city.py -- --top       (planta vista de cima, com o caminho da câmera)
 #   blender -b -P art/blender/tutorial_city.py -- --anim      (vídeo do voo)
 #   blender -P art/blender/tutorial_city.py                   (abre no Blender para olhar)
@@ -25,6 +30,7 @@ from mathutils import Vector
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 OUT = Path(__file__).resolve().parent / "renders"
+ASSETS = Path(__file__).resolve().parent.parent / "assets"  # art/assets (fora do git)
 NAME = "tutorial_city"
 FPS = 24
 SHOT = 15  # segundos do voo (o vídeo que vai seguir o scroll do site)
@@ -237,7 +243,200 @@ def blocks_camera(x, y, r, top, margin=25.0):
     return any(math.hypot(x - p.x, y - p.y) < r + margin and top > p.z - margin for p in PATH)
 
 
-# ---------------------------------------------------------------- cidade alta (caixas)
+# ---------------------------------------------------------------- passo 2: materiais do tutorial
+def node_tree(mat):
+    # deixa o material vazio, só com a saída, para montar os nós por código
+    mat.use_nodes = True
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    nodes.clear()
+    return nodes, links, nodes.new("ShaderNodeOutputMaterial")
+
+
+def first_image(folder):
+    # a primeira foto da pasta (jpg ou png), ou nada se a pasta estiver vazia
+    files = sorted([*folder.glob("*.jpg"), *folder.glob("*.png")])
+    return bpy.data.images.load(str(files[0]), check_existing=True) if files else None
+
+
+def box_texture(nodes, links, img, width, height, noncolor=False, random_offset=False):
+    # Foto projetada pelos 6 lados de uma caixa (projeção "Box" do nó de imagem), medida em metros:
+    # cada repetição da foto cobre width metros na horizontal e height na vertical.
+    coord = nodes.new("ShaderNodeTexCoord")
+    mapping = nodes.new("ShaderNodeMapping")
+    mapping.inputs["Scale"].default_value = (1 / width, 1 / width, 1 / height)
+    links.new(coord.outputs["Object"], mapping.inputs["Vector"])
+    if random_offset:
+        # cada prédio começa a foto num ponto diferente, para não repetir o mesmo desenho
+        info = nodes.new("ShaderNodeObjectInfo")
+        spread = nodes.new("ShaderNodeVectorMath")
+        spread.operation = "MULTIPLY"
+        spread.inputs[1].default_value = (37.0, 53.0, 11.0)
+        links.new(info.outputs["Random"], spread.inputs[0])
+        links.new(spread.outputs["Vector"], mapping.inputs["Location"])
+    tex = nodes.new("ShaderNodeTexImage")
+    tex.image = img
+    tex.projection, tex.projection_blend = "BOX", 0.15
+    if noncolor:
+        img.colorspace_settings.name = "Non-Color"
+    links.new(mapping.outputs["Vector"], tex.inputs["Vector"])
+    return tex
+
+
+PACK_TEX = ASSETS / "pack_video" / "textures"
+
+
+def concrete_material(name, tint):
+    # Concreto por fora (no tutorial ele usa um concreto do Poly Haven; aqui o Concrete036 que veio no pack)
+    mat = bpy.data.materials.new(name)
+    mat.diffuse_color = (*tint, 1.0)
+    nodes, links, out = node_tree(mat)
+    bsdf = nodes.new("ShaderNodeBsdfPrincipled")
+    links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    color_file = PACK_TEX / "Concrete036_4K_Color.png"
+    if not color_file.exists():
+        bsdf.inputs["Base Color"].default_value = (*tint, 1.0)
+        return mat
+    load = lambda n: bpy.data.images.load(str(PACK_TEX / n), check_existing=True)
+    color = box_texture(nodes, links, load("Concrete036_4K_Color.png"), 6, 6)
+    tinted = nodes.new("ShaderNodeMix")
+    tinted.data_type, tinted.blend_type = "RGBA", "MULTIPLY"
+    tinted.inputs["Factor"].default_value = 1.0
+    tinted.inputs["B"].default_value = (*tint, 1.0)
+    links.new(color.outputs["Color"], tinted.inputs["A"])
+    links.new(tinted.outputs["Result"], bsdf.inputs["Base Color"])
+    rough = box_texture(nodes, links, load("Concrete036_4K_Roughness.png"), 6, 6, noncolor=True)
+    links.new(rough.outputs["Color"], bsdf.inputs["Roughness"])
+    bump = nodes.new("ShaderNodeNormalMap")
+    bump.inputs["Strength"].default_value = 0.6
+    normal = box_texture(nodes, links, load("Concrete036_4K_NormalGL.png"), 6, 6, noncolor=True)
+    links.new(normal.outputs["Color"], bump.inputs["Color"])
+    links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    return mat
+
+
+def glass_material():
+    # Vidro do tutorial: "metálico para cima, rugosidade para baixo, alpha um pouco para baixo".
+    # Não refrata: reflete quase tudo e deixa passar um pouco da luz de dentro.
+    mat = bpy.data.materials.new("vidro")
+    mat.diffuse_color = (0.1, 0.12, 0.14, 1.0)
+    nodes, links, out = node_tree(mat)
+    bsdf = nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Base Color"].default_value = (0.1, 0.105, 0.11, 1.0)
+    bsdf.inputs["Metallic"].default_value = 1.0
+    bsdf.inputs["Roughness"].default_value = 0.04
+    bsdf.inputs["Alpha"].default_value = 0.35
+    links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    return mat
+
+
+def interior_material():
+    # A caixa de dentro brilha com a foto de janelas acesas (sem foto, um laranja fraco)
+    mat = bpy.data.materials.new("dentro_janelas")
+    mat.diffuse_color = (0.9, 0.7, 0.4, 1.0)
+    nodes, links, out = node_tree(mat)
+    glow = nodes.new("ShaderNodeEmission")
+    glow.inputs["Strength"].default_value = 7.0
+    links.new(glow.outputs["Emission"], out.inputs["Surface"])
+    img = first_image(ASSETS / "janelas")
+    if img is None:
+        glow.inputs["Color"].default_value = (0.4, 0.25, 0.1, 1.0)
+        return mat
+    width = 45.0  # a foto inteira cobre 45 m de largura de fachada
+    tex = box_texture(nodes, links, img, width, width * img.size[1] / img.size[0], random_offset=True)
+    # cor ao quadrado: o cinza da parede da foto quase some e só as janelas acesas brilham
+    square = nodes.new("ShaderNodeMix")
+    square.data_type, square.blend_type = "RGBA", "MULTIPLY"
+    square.inputs["Factor"].default_value = 1.0
+    links.new(tex.outputs["Color"], square.inputs["A"])
+    links.new(tex.outputs["Color"], square.inputs["B"])
+    links.new(square.outputs["Result"], glow.inputs["Color"])
+    return mat
+
+
+def metal_material():
+    mat = bpy.data.materials.new("metal_escuro")
+    mat.diffuse_color = (0.08, 0.08, 0.09, 1.0)
+    nodes, links, out = node_tree(mat)
+    bsdf = nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Base Color"].default_value = (0.05, 0.05, 0.055, 1.0)
+    bsdf.inputs["Metallic"].default_value = 0.8
+    bsdf.inputs["Roughness"].default_value = 0.35
+    links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    return mat
+
+
+CONCRETES = [concrete_material(f"concreto_{k}", tint) for k, tint in
+             enumerate(((0.85, 0.85, 0.85), (0.55, 0.56, 0.58), (0.32, 0.32, 0.34)))]
+GLASS = glass_material()
+INTERIOR = interior_material()
+METAL = metal_material()
+
+# Jeitos de fachada (todos com a mesma receita do tutorial, mudando as medidas):
+#   col/floor: largura da coluna e altura do andar (os cortes); frame: largura da moldura (o bevel);
+#   depth: quanto a janela entra (o extrude para dentro); band: a cada quantos andares vem uma faixa
+#   de concreto saltada; fin: a cada quantas colunas vem uma aleta vertical de metal escuro.
+FACADES = [
+    dict(col=2.4, floor=3.8, frame=0.35, depth=0.5, band=0, fin=0),   # grade fina, como no tutorial
+    dict(col=3.6, floor=3.8, frame=0.25, depth=0.4, band=4, fin=0),   # faixas de concreto a cada 4 andares
+    dict(col=1.8, floor=3.6, frame=0.15, depth=0.3, band=0, fin=4),   # aletas verticais escuras
+    dict(col=4.5, floor=4.2, frame=0.6, depth=0.9, band=0, fin=0),    # janelas fundas e molduras grossas
+    dict(col=2.8, floor=3.6, frame=0.3, depth=0.45, band=6, fin=5),   # faixas e aletas juntas
+]
+
+
+def tower(name, x, y, z, w, d, h, rot, layer, facade=None, concrete=None):
+    """Prédio feito como no tutorial, tudo numa malha só."""
+    fa = dict(facade or rng.choice(FACADES))
+    fa["col"] *= rng.uniform(0.85, 1.15)
+    bm = bmesh.new()
+    floors = max(2, round(h / fa["floor"]))
+    corners = [(-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2)]
+    windows, bands, fins = [], [], []
+    # 1. os cortes: cada fachada vira uma grade de colunas x andares
+    for k in range(4):
+        (ax, ay), (bx, by) = corners[k], corners[(k + 1) % 4]
+        cols = max(1, round(math.hypot(bx - ax, by - ay) / fa["col"]))
+        grid = [[bm.verts.new((ax + (bx - ax) * i / cols, ay + (by - ay) * i / cols, h * j / floors))
+                 for j in range(floors + 1)] for i in range(cols + 1)]
+        for i in range(cols):
+            for j in range(floors):
+                face = bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))
+                if fa["fin"] and cols > fa["fin"] and i % fa["fin"] == 0 and 0 < i:
+                    fins.append(face)
+                elif j == 0 or (fa["band"] and j % fa["band"] == 0):
+                    bands.append(face)
+                else:
+                    windows.append(face)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.001)  # junta as quinas das 4 fachadas
+    roof = [bm.verts.new((cx, cy, h)) for cx, cy in corners]
+    bm.faces.new(roof)
+    # 2. moldura (o bevel das linhas) e janela empurrada para dentro (o extrude), numa conta só
+    bmesh.ops.inset_individual(bm, faces=windows, thickness=fa["frame"], depth=-fa["depth"], use_even_offset=True)
+    for face in windows:
+        face.material_index = 1  # vidro
+    # 3. faixas de concreto e aletas de metal saltadas para fora
+    if bands and fa["band"]:
+        bmesh.ops.inset_region(bm, faces=bands, thickness=0.0, depth=0.35, use_even_offset=True)
+    if fins:
+        out = bmesh.ops.inset_region(bm, faces=fins, thickness=0.0, depth=0.6, use_even_offset=True)
+        for face in fins + out["faces"]:
+            face.material_index = 3
+    # 4. a caixa que brilha por dentro, um pouco atrás do vidro
+    inner = bmesh.ops.create_cube(bm, size=1.0)["verts"]
+    gap = fa["depth"] + 0.8
+    bmesh.ops.scale(bm, vec=(w - 2 * gap, d - 2 * gap, h - 1.0), verts=inner)
+    bmesh.ops.translate(bm, vec=(0, 0, h / 2), verts=inner)
+    for face in {f for v in inner for f in v.link_faces}:
+        face.material_index = 2
+    obj = mesh_object(name, bm, concrete or rng.choice(CONCRETES), layer)
+    for mat in (GLASS, INTERIOR, METAL):
+        obj.data.materials.append(mat)
+    obj.location = (x, y, z)
+    obj.rotation_euler.z = rot
+    return obj
+
+
+# ---------------------------------------------------------------- cidade alta
 def upper_city():
     count = 0
     for _ in range(1400):
@@ -258,7 +457,14 @@ def upper_city():
         if any(math.hypot(x - o.location.x, y - o.location.y) < r + max(o.dimensions.x, o.dimensions.y) / 2 * 0.8
                for o in collection("cidade_alta").objects):
             continue
-        box(f"alto_{count}", x, y, GROUND, w, d, h, UPPER, "cidade_alta", rng.uniform(-0.15, 0.15))
+        rot = rng.uniform(-0.15, 0.15)
+        if h > 120 and rng.random() < 0.35:
+            # prédio em degraus: a base larga e uma torre mais fina em cima
+            base = h * rng.uniform(0.35, 0.6)
+            tower(f"alto_{count}", x, y, GROUND, w, d, base, rot, "cidade_alta")
+            tower(f"alto_{count}_topo", x, y, GROUND + base, w * 0.7, d * 0.7, h - base, rot, "cidade_alta")
+        else:
+            tower(f"alto_{count}", x, y, GROUND, w, d, h, rot, "cidade_alta")
         count += 1
     return count
 
@@ -332,26 +538,59 @@ bridges()
 lows = lower_city()
 
 
-# ---------------------------------------------------------------- render de bloqueio
-# O tutorial bloqueia a cena no viewport cinza. O motor Workbench renderiza igual ao viewport:
-# rápido e só com as formas, sem material.
-scene.render.engine = "BLENDER_WORKBENCH"
-shading = scene.display.shading
-shading.light = "STUDIO"
-shading.color_type = "MATERIAL"
-shading.show_cavity = True
-shading.cavity_type = "WORLD"
-shading.show_shadows = True
-shading.shadow_intensity = 0.6
-shading.show_object_outline = False
-scene.display.light_direction = (0.35, -0.6, 0.72)
+# ---------------------------------------------------------------- render
+# Água: escura e lisa, para refletir a cidade (a água do tutorial)
+water = bpy.data.objects["agua"]
+water_mat = bpy.data.materials.new("agua_escura")
+nodes, links, out = node_tree(water_mat)
+bsdf = nodes.new("ShaderNodeBsdfPrincipled")
+bsdf.inputs["Base Color"].default_value = (0.004, 0.006, 0.008, 1.0)
+bsdf.inputs["Roughness"].default_value = 0.03
+links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+waves = nodes.new("ShaderNodeTexNoise")
+waves.inputs["Scale"].default_value = 0.08
+ripple = nodes.new("ShaderNodeBump")
+ripple.inputs["Strength"].default_value = 0.08
+links.new(waves.outputs["Fac"], ripple.inputs["Height"])
+links.new(ripple.outputs["Normal"], bsdf.inputs["Normal"])
+water.data.materials[0] = water_mat
+
+# Céu da noite: quase preto, azulado
 world = bpy.data.worlds.new("mundo")
 scene.world = world
+world.use_nodes = True
+world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.018, 0.024, 0.04, 1.0)
 world.color = (0.05, 0.055, 0.07)
-scene.view_settings.view_transform = "Standard"
+# Lua fraca e fria, de lado: só para o relevo das fachadas (molduras e janelas fundas) aparecer
+moon = bpy.data.lights.new("lua", "SUN")
+moon.energy, moon.color, moon.angle = 0.25, (0.6, 0.7, 1.0), math.radians(2)
+moon_obj = bpy.data.objects.new("lua", moon)
+moon_obj.rotation_euler = (math.radians(60), 0, math.radians(-35))
+scene.collection.objects.link(moon_obj)
+
+scene.render.engine = "BLENDER_EEVEE"
+scene.eevee.use_raytracing = True  # reflexos de verdade na água e nos vidros
+scene.eevee.taa_render_samples = 32
+scene.view_settings.view_transform = "AgX"
+scene.view_settings.look = "AgX - Punchy"
 scene.render.resolution_x, scene.render.resolution_y = 1920, 1080
-scene.render.film_transparent = False
 OUT.mkdir(exist_ok=True)
+
+
+def clay_render():
+    # O tutorial bloqueia a cena no viewport cinza. O motor Workbench renderiza igual ao viewport:
+    # rápido e só com as formas.
+    scene.render.engine = "BLENDER_WORKBENCH"
+    shading = scene.display.shading
+    shading.light = "STUDIO"
+    shading.color_type = "MATERIAL"
+    shading.show_cavity = True
+    shading.cavity_type = "WORLD"
+    shading.show_shadows = True
+    shading.shadow_intensity = 0.6
+    scene.display.light_direction = (0.35, -0.6, 0.72)
+    scene.view_settings.view_transform = "Standard"
+    scene.view_settings.look = "None"
 
 
 def top_view():
@@ -376,7 +615,27 @@ def top_view():
     scene.camera = top_obj
 
 
-print("prédios da cidade alta:", highs, "| da cidade baixa:", lows)
+faces = sum(len(o.data.polygons) for o in collection("cidade_alta").objects)
+print("prédios da cidade alta:", highs, "| da cidade baixa:", lows, "| faces da cidade alta:", faces)
+
+if "--clay" in ARGS or "--top" in ARGS:
+    clay_render()
+if "--detail" in ARGS:
+    CAM.data.animation_data_clear()
+    CAM.data.lens = 120  # zoom nos prédios, do mesmo lugar
+if "--closeup" in ARGS:
+    # câmera parada perto de um prédio da beira da água, para ver a receita do tutorial de perto
+    near = min((o for o in collection("cidade_alta").objects if o.dimensions.z > 60),
+               key=lambda o: math.hypot(o.location.x + 20, o.location.y))
+    CAM.animation_data_clear()
+    CAM.data.animation_data_clear()
+    CAM.data.lens = 35
+    CAM.location = near.location + Vector((-45, -70, 25))
+    aim = CAM.constraints.new("TRACK_TO")
+    target = bpy.data.objects.new("alvo", None)
+    target.location = near.location + Vector((0, 0, 45))
+    scene.collection.objects.link(target)
+    aim.target, aim.track_axis, aim.up_axis = target, "TRACK_NEGATIVE_Z", "UP_Y"
 
 if "--top" in ARGS:
     top_view()
@@ -385,7 +644,8 @@ if "--top" in ARGS:
 elif "--frame" in ARGS:
     frame = int(ARGS[ARGS.index("--frame") + 1])
     scene.frame_set(frame)
-    scene.render.filepath = str(OUT / f"{NAME}_f{frame}.png")
+    tag = "".join(f"_{a[2:]}" for a in ARGS if a in ("--detail", "--clay", "--closeup"))
+    scene.render.filepath = str(OUT / f"{NAME}_f{frame}{tag}.png")
     bpy.ops.render.render(write_still=True)
 elif "--anim" in ARGS:
     scene.render.resolution_percentage = 50
