@@ -108,22 +108,95 @@
   }
 }
 
-/* ---------- Fundo desenhado em código ---------- */
+/* ---------- Fundo: prédios em pixel art ----------
+   --s = ampliação dos prédios da frente (sempre inteira, para o pixel ficar nítido); os de trás usam uma a menos.
+   --ground = altura do "chão": no celular os prédios sobem para ficar atrás do título, não do texto. */
 .backdrop {
+  --s: 2;
+  --ground: 40svh;
   position: absolute;
   inset: 0;
   z-index: 0;
   contain: paint;
 }
 
-.backdrop svg {
-  width: 100%;
-  height: 100%;
+@media (min-width: 900px) {
+  .backdrop {
+    --ground: 0px;
+  }
+}
+@media (min-width: 900px) and (min-height: 620px) {
+  .backdrop {
+    --s: 3;
+  }
+}
+@media (min-width: 1800px) and (min-height: 1000px) {
+  .backdrop {
+    --s: 4;
+  }
+}
+
+/* Céu: noite azulada, com o brilho rosa e ciano do neon subindo da cidade */
+.backdrop__sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(55% 42% at 50% 80%, rgb(214 70 180 / 0.2), transparent 70%),
+    radial-gradient(45% 36% at 30% 92%, rgb(79 179 191 / 0.16), transparent 70%),
+    linear-gradient(#03050a 0%, #070c16 38%, #0e1828 68%, #171730 100%);
+}
+@media (min-width: 900px) {
+  .backdrop__sky {
+    background:
+      radial-gradient(38% 48% at 76% 82%, rgb(214 70 180 / 0.22), transparent 70%),
+      radial-gradient(34% 40% at 54% 94%, rgb(79 179 191 / 0.18), transparent 70%),
+      linear-gradient(#03050a 0%, #070c16 38%, #0e1828 68%, #171730 100%);
+  }
+}
+
+.backdrop__haze {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--ground) + var(--s) * 150px);
+  background: linear-gradient(to top, rgb(9 12 20 / 0.92) 30%, rgb(14 20 34 / 0.55) 65%, transparent);
+}
+
+.bldg {
+  --sc: var(--s);
+  position: absolute;
+  bottom: var(--ground);
+  left: calc(var(--x) * 1%);
+  width: calc(344px * var(--sc));
+  max-width: none;
+  height: calc(192px * var(--sc));
+  translate: -50% 0;
+  image-rendering: pixelated;
+  user-select: none;
+  /* a base some na névoa, sem corte reto */
+  mask-image: linear-gradient(to top, transparent, #000 calc(var(--sc) * 22px));
+}
+@media (min-width: 900px) {
+  .bldg {
+    left: calc(var(--xd) * 1%);
+  }
+}
+
+.bldg[data-flip] {
+  scale: -1 1;
+}
+
+/* Fileira de trás: menor, mais alta no quadro e apagada pela distância */
+.bldg--far {
+  --sc: calc(var(--s) - 1);
+  bottom: calc(var(--ground) + var(--s) * 34px);
+  filter: brightness(0.5) saturate(0.7);
 }
 
 /* Camadas com parallax: --px/--py (mouse) e --sy (rolagem) vêm do HeroBackdrop.
    --mx/--my = quanto cada camada acompanha o mouse; --lag = quanto atrasa na rolagem. */
 .layer {
+  position: absolute;
+  inset: 0;
   transform: translate3d(
     calc(var(--px, 0) * var(--mx, 0) * 1px),
     calc(var(--py, 0) * var(--my, 0) * 1px + var(--sy, 0) * var(--lag, 0) * 1px),
@@ -131,29 +204,17 @@
   );
   will-change: transform;
 }
-.layer--stars {
-  --mx: 2;
-  --my: 1;
-  --lag: 0.16;
-  animation: fade-in 2.4s ease both;
-}
 .layer--far {
   --mx: 6;
   --my: 3;
   --lag: 0.1;
   animation: layer-rise 2s var(--ease-out) 0.1s both;
 }
-.layer--mid {
-  --mx: 12;
-  --my: 5;
-  --lag: 0.05;
-  animation: layer-rise 1.8s var(--ease-out) 0.3s both;
-}
 .layer--near {
-  --mx: 22;
-  --my: 8;
+  --mx: 16;
+  --my: 6;
   --lag: 0;
-  animation: layer-rise 1.6s var(--ease-out) 0.5s both;
+  animation: layer-rise 1.6s var(--ease-out) 0.4s both;
 }
 
 /* Entrada da cidade: as camadas sobem em sequência, do fundo para a frente.
@@ -163,43 +224,6 @@
     opacity: 0;
     translate: 0 70px;
   }
-}
-
-/* Vida na cena (todas viram estáticas com "menos movimento") */
-.twinkle {
-  animation: twinkle 4s ease-in-out infinite alternate;
-}
-.flicker {
-  animation: flicker 5.5s steps(1, end) infinite;
-}
-.beacon {
-  animation: beacon 2.8s steps(1, end) infinite;
-}
-.ring {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: spin 120s linear infinite;
-}
-.smoke--a {
-  animation: drift 55s ease-in-out infinite alternate;
-}
-.smoke--b {
-  animation: drift 70s ease-in-out -20s infinite alternate-reverse;
-}
-.smoke--c {
-  animation: drift 85s ease-in-out -40s infinite alternate;
-}
-.airship--a {
-  animation: cruise-a 80s ease-in-out infinite alternate;
-}
-.airship--b {
-  animation: cruise-b 95s ease-in-out -30s infinite alternate;
-}
-.airship--c {
-  animation: cruise-b 120s ease-in-out -60s infinite alternate;
-}
-.birds {
-  animation: birds 60s linear infinite;
 }
 
 @keyframes letter-in {
@@ -219,77 +243,5 @@
   from {
     opacity: 0;
     transform: translateY(14px);
-  }
-}
-@keyframes twinkle {
-  from {
-    opacity: 0.15;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes flicker {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  22% {
-    opacity: 0.25;
-  }
-  26% {
-    opacity: 1;
-  }
-  63% {
-    opacity: 0.4;
-  }
-  70% {
-    opacity: 1;
-  }
-}
-@keyframes beacon {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.15;
-  }
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes drift {
-  from {
-    transform: translateX(-70px);
-  }
-  to {
-    transform: translateX(70px);
-  }
-}
-@keyframes cruise-a {
-  from {
-    transform: translate(-70px, 0);
-  }
-  to {
-    transform: translate(110px, -16px);
-  }
-}
-@keyframes cruise-b {
-  from {
-    transform: translate(60px, 0);
-  }
-  to {
-    transform: translate(-80px, 10px);
-  }
-}
-@keyframes birds {
-  from {
-    transform: translate(-40px, 10px);
-  }
-  to {
-    transform: translate(260px, -30px);
   }
 }
