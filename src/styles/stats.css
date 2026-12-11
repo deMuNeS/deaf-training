@@ -271,8 +271,19 @@
 
 .streak__count svg {
   grid-row: span 2;
-  color: var(--color-accent-light);
-  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--color-accent-light) 45%, transparent));
+  color: var(--flame);
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--flame) 50%, transparent));
+  transform-origin: 50% 85%;
+}
+
+/* A chama está sempre viva: balança de leve e o miolo pulsa (animações em player.css) */
+@media (prefers-reduced-motion: no-preference) {
+  .streak__count svg {
+    animation: flame-flicker 1.5s ease-in-out infinite;
+  }
+  .streak__count svg path:nth-child(2) {
+    animation: flame-core 1.1s ease-in-out infinite alternate;
+  }
 }
 
 .streak__count p {

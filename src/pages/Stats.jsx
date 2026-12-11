@@ -170,7 +170,7 @@ export default function Stats() {
         <p className="stats__lead">{t('streak.lead', { xp: XP.checkIn })}</p>
 
         <div className="streak">
-          <div className="streak__count">
+          <div className="streak__count" data-tier={streak.tier.id}>
             <Icon name="flame" size={34} />
             <p>
               <span className="streak__number">{number.format(streak.streak)}</span>

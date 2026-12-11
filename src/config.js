@@ -42,6 +42,7 @@ export const STORAGE_KEYS = {
   player: 'deaf-treino.player', // perfil do jogador: XP, nível, estatísticas e conquistas
   workouts: 'deaf-treino.workouts', // treino montado (rascunho) e os treinos salvos pela pessoa
   tours: 'deaf-treino.tours', // páginas cuja apresentação em balões já abriu sozinha uma vez
+  streakSeen: 'deaf-treino.streak-seen', // última ofensiva comemorada (o aviso só aparece quando ela sobe)
 }
 
 // Medição discreta do domínio (o que o radar mostra): algumas perguntas do treino medem, sem aviso.
@@ -63,6 +64,16 @@ export const PROFICIENCY = {
 }
 
 // XP e nível do jogador: medem o esforço, nunca descem. Base para personagem, loja e moedas no futuro.
+// Marcas da ofensiva: a partir de quantos dias seguidos a chama muda de cor (as cores ficam em player.css)
+export const STREAK_TIERS = [
+  { id: 'start', days: 0 },
+  { id: 'week', days: 7 },
+  { id: 'month', days: 30 },
+  { id: 'quarter', days: 90 },
+  { id: 'half', days: 180 },
+  { id: 'year', days: 365 },
+]
+
 export const XP = {
   answer: 10, // resposta certa no treino, num item que a pessoa ainda não domina (cai até 2 quando domina)
   minAnswer: 2,

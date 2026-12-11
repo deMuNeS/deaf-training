@@ -261,7 +261,7 @@ a.xpb:hover .xpb__track {
 }
 
 .player__streak-days svg {
-  color: var(--color-accent-light);
+  color: var(--flame);
 }
 
 .player__streak-goal {
@@ -279,4 +279,275 @@ a.xpb:hover .xpb__track {
 .meter--goal span {
   background: var(--color-accent-light);
   box-shadow: 0 0 8px color-mix(in srgb, var(--color-accent-light) 55%, transparent);
+}
+
+/* ---------- Cores da ofensiva ----------
+   A chama muda de cor a cada marca (dias seguidos em config.js, STREAK_TIERS):
+   começo âmbar, 1 semana laranja, 1 mês rosa, 3 meses violeta, 6 meses azul, 1 ano dourado */
+[data-tier] {
+  --flame: var(--color-accent-light);
+}
+[data-tier='week'] {
+  --flame: #ff7b45;
+}
+[data-tier='month'] {
+  --flame: #ff5c8a;
+}
+[data-tier='quarter'] {
+  --flame: #b48cff;
+}
+[data-tier='half'] {
+  --flame: #4fc8ff;
+}
+[data-tier='year'] {
+  --flame: #ffd166;
+}
+
+/* A chama "viva": balança de leve e o miolo pulsa (estatísticas e aviso da ofensiva) */
+@keyframes flame-flicker {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: scale(1.06, 0.95) rotate(-3deg);
+  }
+  50% {
+    transform: scale(0.96, 1.07) rotate(2.5deg);
+  }
+  75% {
+    transform: scale(1.03, 0.98) rotate(-1.5deg);
+  }
+}
+@keyframes flame-core {
+  to {
+    fill-opacity: 0.7;
+  }
+}
+
+/* ---------- Aviso da ofensiva (StreakPop.jsx) ----------
+   Aparece embaixo do cabeçalho, à direita, quando a ofensiva sobe: a chama acende, solta faíscas
+   e o número antigo sobe e dá lugar ao novo. Numa marca nova a borda e o texto ficam na cor dela. */
+.streak-pop {
+  position: fixed;
+  z-index: 60;
+  top: calc(var(--header-h) + 0.6rem);
+  right: max(var(--gutter), (100vw - 80rem) / 2 + var(--gutter));
+  pointer-events: none;
+}
+
+.streak-pop__card {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.55rem 1.2rem 0.55rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--flame) 40%, var(--color-border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-surface) 55%, var(--color-bg));
+  box-shadow:
+    0 16px 40px rgb(0 0 0 / 0.5),
+    0 0 26px color-mix(in srgb, var(--flame) 20%, transparent);
+}
+
+.streak-pop__card[data-mark] {
+  border-color: var(--flame);
+  box-shadow:
+    0 16px 40px rgb(0 0 0 / 0.5),
+    0 0 40px color-mix(in srgb, var(--flame) 38%, transparent);
+}
+
+.streak-pop__flame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  color: var(--flame);
+}
+
+.streak-pop__flame svg {
+  position: relative;
+  transform-origin: 50% 85%;
+  filter: drop-shadow(0 0 8px var(--flame));
+}
+
+.streak-pop__flame svg path:nth-child(2),
+.streak__count svg path:nth-child(2) {
+  fill: currentColor;
+  fill-opacity: 0.35;
+}
+
+.streak-pop__burst {
+  position: absolute;
+  inset: -0.4rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--flame) 55%, transparent), transparent);
+  opacity: 0;
+}
+
+.streak-pop__spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px;
+  border-radius: 50%;
+  background: var(--flame);
+  opacity: 0;
+}
+
+.streak-pop__count {
+  display: grid;
+  align-items: center;
+  height: 1.15em;
+  overflow: hidden;
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.streak-pop__count > span {
+  grid-area: 1 / 1;
+  text-align: center;
+}
+
+.streak-pop__old {
+  opacity: 0;
+}
+
+.streak-pop__text {
+  display: grid;
+  line-height: 1.25;
+}
+
+.streak-pop__title {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.streak-pop__label {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.streak-pop__card[data-mark] .streak-pop__label {
+  color: var(--flame);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .streak-pop__card {
+    animation: streak-pop-in 0.6s cubic-bezier(0.34, 1.5, 0.64, 1) both;
+  }
+  .streak-pop__card[data-leaving] {
+    animation: streak-pop-out 0.4s ease-in both;
+  }
+  .streak-pop__flame svg {
+    animation:
+      flame-ignite 0.8s cubic-bezier(0.34, 1.6, 0.64, 1) 0.15s both,
+      flame-flicker 1.4s ease-in-out 0.95s infinite;
+  }
+  .streak-pop__burst {
+    animation: flame-burst 0.9s var(--ease-out) 0.2s both;
+  }
+  .streak-pop__card[data-mark] .streak-pop__burst {
+    animation: flame-burst 1.1s var(--ease-out) 0.2s 2 both;
+  }
+  .streak-pop__spark {
+    animation: flame-spark 0.8s var(--ease-out) 0.25s both;
+  }
+  .streak-pop__old {
+    opacity: 1;
+    animation: count-out 0.45s var(--ease-out) 0.75s both;
+  }
+  .streak-pop__new {
+    animation: count-in 0.55s cubic-bezier(0.34, 1.5, 0.64, 1) 0.85s both;
+  }
+}
+
+/* Menos movimento: o aviso só aparece e some (com o número novo direto) */
+@media (prefers-reduced-motion: reduce) {
+  .streak-pop__card {
+    animation: streak-fade-in 0.3s both;
+  }
+  .streak-pop__card[data-leaving] {
+    animation: streak-fade-out 0.3s both;
+  }
+}
+
+@keyframes streak-pop-in {
+  from {
+    opacity: 0;
+    translate: 0 -14px;
+    scale: 0.85;
+  }
+}
+@keyframes streak-pop-out {
+  to {
+    opacity: 0;
+    translate: 0 -10px;
+    scale: 0.92;
+  }
+}
+@keyframes flame-ignite {
+  from {
+    scale: 0;
+    rotate: -20deg;
+  }
+  60% {
+    scale: 1.3;
+    rotate: 8deg;
+  }
+}
+@keyframes flame-burst {
+  from {
+    opacity: 0.9;
+    scale: 0.3;
+  }
+  to {
+    opacity: 0;
+    scale: 1.8;
+  }
+}
+@keyframes flame-spark {
+  from {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(-1.9rem) scale(0.4);
+  }
+}
+@keyframes count-out {
+  to {
+    opacity: 0;
+    translate: 0 -100%;
+  }
+}
+@keyframes count-in {
+  from {
+    opacity: 0;
+    translate: 0 100%;
+  }
+}
+@keyframes streak-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes streak-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 599px) {
+  .streak-pop {
+    left: var(--gutter);
+    display: flex;
+    justify-content: center;
+  }
 }

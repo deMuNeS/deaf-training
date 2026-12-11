@@ -1,4 +1,4 @@
-import { XP } from '../config.js'
+import { STREAK_TIERS, XP } from '../config.js'
 import { addXp, dayKey, streakOf } from './player.js'
 
 // Ofensiva (dias seguidos) e meta do dia. Funções puras: recebem o perfil (src/progress/player.js)
@@ -94,11 +94,17 @@ export function monthCalendar(player, now) {
   return { year, month, firstWeekday: new Date(year, month, 1).getDay(), cells }
 }
 
+// Marca da ofensiva (cor da chama): a maior marca que os dias seguidos já passaram
+export function streakTier(days) {
+  return STREAK_TIERS.reduce((tier, t) => (days >= t.days ? t : tier), STREAK_TIERS[0])
+}
+
 // Tudo o que a tela da ofensiva mostra: dias seguidos, recorde, meta e XP de hoje, da semana e do mês
 export function streakSummary(player, now) {
   const streak = streakOf(player.days, now)
   return {
     streak,
+    tier: streakTier(streak),
     best: Math.max(streak, bestStreak(player.days)),
     goal: goalOf(player),
     goalDone: Boolean(player.goalDays?.[dayKey(now)]),

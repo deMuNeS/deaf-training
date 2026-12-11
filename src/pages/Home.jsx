@@ -98,7 +98,7 @@ export default function Home() {
               </div>
               {/* Ofensiva: dias seguidos e a meta do dia */}
               <div className="player__streak">
-                <p className="player__streak-days">
+                <p className="player__streak-days" data-tier={streak.tier.id}>
                   <Icon name="flame" size={18} />
                   {streak.streak === 1 ? t('streak.oneDay') : t('streak.days', { n: format.format(streak.streak) })}
                 </p>

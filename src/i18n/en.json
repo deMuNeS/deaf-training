@@ -1373,7 +1373,17 @@
     "dayXp": "{date}: {xp} XP",
     "dayGoal": "{date}: {xp} XP, goal hit",
     "legendPlayed": "practiced",
-    "legendGoal": "hit the goal"
+    "legendGoal": "hit the goal",
+    "popTitle": "Streak",
+    "popAria": "Streak: {n} days in a row",
+    "popAriaOne": "Streak: 1 day in a row",
+    "tiers": {
+      "week": "One week in a row!",
+      "month": "One month in a row!",
+      "quarter": "Three months in a row!",
+      "half": "Six months in a row!",
+      "year": "One year in a row!"
+    }
   },
   "tour": {
     "count": "{n} of {total}",

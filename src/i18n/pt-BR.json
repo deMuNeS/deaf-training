@@ -1373,7 +1373,17 @@
     "dayXp": "{date}: {xp} XP",
     "dayGoal": "{date}: {xp} XP, meta feita",
     "legendPlayed": "treinou",
-    "legendGoal": "bateu a meta"
+    "legendGoal": "bateu a meta",
+    "popTitle": "Ofensiva",
+    "popAria": "Ofensiva: {n} dias seguidos",
+    "popAriaOne": "Ofensiva: 1 dia seguido",
+    "tiers": {
+      "week": "Uma semana seguida!",
+      "month": "Um mês seguido!",
+      "quarter": "Três meses seguidos!",
+      "half": "Seis meses seguidos!",
+      "year": "Um ano seguido!"
+    }
   },
   "tour": {
     "count": "{n} de {total}",

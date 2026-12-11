@@ -4,6 +4,7 @@ import { PAGE_TOURS, STORAGE_KEYS } from '../config.js'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import { jumpToTop } from '../scroll/smoothScroll.js'
 import Header from './Header.jsx'
+import StreakPop from './StreakPop.jsx'
 import TabBar from './TabBar.jsx'
 import Tour, { visibleSteps } from './Tour.jsx'
 
@@ -140,6 +141,7 @@ export default function Layout() {
         </ViewTransition>
       </main>
       {!isHome && <TabBar />}
+      <StreakPop />
       {tour && <Tour key={tour.key} steps={tour.steps} onClose={closeTour} />}
     </div>
   )
