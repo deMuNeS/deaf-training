@@ -165,6 +165,86 @@
   color: var(--color-danger);
 }
 
+/* Janela de confirmação (apagar progresso, excluir conta): surge um pouco menor e cresce; o fundo escurece */
+.set__dialog {
+  width: min(28rem, calc(100vw - 2 * var(--gutter)));
+  padding: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+  opacity: 0;
+  scale: 0.96;
+  transition:
+    opacity 0.18s ease-in,
+    scale 0.18s ease-in,
+    overlay 0.18s allow-discrete,
+    display 0.18s allow-discrete;
+}
+.set__dialog[open] {
+  opacity: 1;
+  scale: 1;
+  transition-timing-function: var(--ease-out);
+  transition-duration: 0.26s;
+}
+@starting-style {
+  .set__dialog[open] {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+.set__dialog::backdrop {
+  background: color-mix(in srgb, var(--color-bg) 0%, transparent);
+  transition:
+    background 0.2s,
+    overlay 0.2s allow-discrete,
+    display 0.2s allow-discrete;
+}
+.set__dialog[open]::backdrop {
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+}
+@starting-style {
+  .set__dialog[open]::backdrop {
+    background: color-mix(in srgb, var(--color-bg) 0%, transparent);
+  }
+}
+.set__dialog-title {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-title);
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.set__dialog-text {
+  margin: 0;
+  color: var(--color-text-muted);
+  line-height: 1.55;
+}
+.set__dialog-error {
+  margin: 0.9rem 0 0;
+  color: var(--color-danger);
+  font-weight: 600;
+}
+.set__dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+}
+/* O botão que apaga: vermelho cheio, para não ser confundido com o Cancelar */
+.set__confirm {
+  /* vermelho um pouco mais escuro: o texto branco fica legível (contraste acima de 4,5) */
+  border-color: transparent;
+  background: color-mix(in srgb, var(--color-danger) 78%, #000);
+  color: #fff;
+}
+.set__confirm:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-danger) 88%, #000);
+}
+
 /* Interruptor (liga e desliga): a bolinha corre com um leve quique */
 .switch {
   position: relative;

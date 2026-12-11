@@ -11,6 +11,7 @@ import { chooseGoal } from '../progress/rewards.js'
 import { monthCalendar, streakSummary } from '../progress/streak.js'
 import { readProficiency, skillRecord } from '../progress/proficiency.js'
 import { MEASURED_SKILLS, noteMastery, overview, recentChanges, skillSummary, splitDuration } from '../progress/stats.js'
+import { weekStartsOn } from '../settings/settings.js'
 import { chordSymbol, pretty } from '../tools/Chords/chordLabels.js'
 import { noteName } from '../tools/EarTraining/noteNames.js'
 
@@ -41,8 +42,9 @@ export default function Stats() {
   // Nível, XP e ofensiva vêm do perfil ao vivo (a visita do dia e a troca de meta mudam enquanto a página está aberta)
   const [player, refreshPlayer] = usePlayer()
   const summary = overview(player, data.now)
-  const streak = streakSummary(player, data.now)
-  const calendar = monthCalendar(player, data.now)
+  const startsOn = weekStartsOn() // domingo ou segunda (Configurações)
+  const streak = streakSummary(player, data.now, startsOn)
+  const calendar = monthCalendar(player, data.now, startsOn)
 
   const number = new Intl.NumberFormat(language)
   const percent = new Intl.NumberFormat(language, { style: 'percent', maximumFractionDigits: 0 })
@@ -111,12 +113,12 @@ export default function Stats() {
     ['days', number.format(summary.daysPracticed)],
   ]
 
-  // Calendário do mês: nome do mês, iniciais dos dias (1º/11/2026 é domingo) e a descrição de cada dia
+  // Calendário do mês: nome do mês, iniciais dos dias (1º/11/2026 é domingo; com a semana na segunda, começa no dia 2) e a descrição de cada dia
   // Mês por extenso com só a primeira letra maiúscula (dezembro de 2026 → Dezembro de 2026)
   const monthText = new Intl.DateTimeFormat(language, { month: 'long', year: 'numeric' }).format(new Date(calendar.year, calendar.month, 1))
   const monthName = monthText.charAt(0).toUpperCase() + monthText.slice(1)
   const weekday = new Intl.DateTimeFormat(language, { weekday: 'narrow' })
-  const weekdays = Array.from({ length: 7 }, (_, i) => weekday.format(new Date(2026, 10, 1 + i)))
+  const weekdays = Array.from({ length: 7 }, (_, i) => weekday.format(new Date(2026, 10, 1 + startsOn + i)))
   const dateLabel = new Intl.DateTimeFormat(language, { day: 'numeric', month: 'long' })
   function dayLabel(cell) {
     const date = dateLabel.format(new Date(calendar.year, calendar.month, cell.day))

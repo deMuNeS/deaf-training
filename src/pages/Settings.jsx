@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { useAccount } from '../account/AccountContext.jsx'
+import { supabase } from '../account/supabase.js'
 import Icon from '../components/Icon.jsx'
 import { ACCOUNTS, SETTINGS, XP } from '../config.js'
 import usePlayer from '../hooks/usePlayer.js'
@@ -7,6 +9,7 @@ import useSettings from '../hooks/useSettings.js'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import { chooseGoal } from '../progress/rewards.js'
 import { streakSummary } from '../progress/streak.js'
+import { clearLocalProgress, exportData } from '../settings/data.js'
 
 // Seções do menu da esquerda e o que cada uma tem, na ordem
 const SECTIONS = [
@@ -19,7 +22,6 @@ const SECTIONS = [
 
 // Opções de ligar e desligar (as outras são escolhas, cores ou botões)
 const TOGGLES = ['sounds', 'reminder', 'streakRisk', 'news', 'rankings', 'publicProfile']
-const ACTIONS = ['export', 'clearLocal', 'deleteAccount']
 
 // Configurações: o menu de seções à esquerda (abas) e as opções da seção à direita.
 // No celular o menu vira uma fileira que rola para o lado, em cima das opções.
@@ -103,6 +105,7 @@ function Row({ id, index, label, hint, soon, stack, children }) {
 function OptionRow({ id, index }) {
   const { t } = useI18n()
   const [settings, save] = useSettings()
+  const account = useAccount()
   const text = (key) => t(`settings.options.${id}.${key}`)
   const soon = SETTINGS.soon.includes(id)
   let control
@@ -154,19 +157,114 @@ function OptionRow({ id, index }) {
         {text('action')}
       </Link>
     )
-  } else if (ACTIONS.includes(id)) {
-    // Ainda não funcionam: o botão aparece, mas desligado
+  } else if (id === 'export') {
     control = (
-      <button type="button" className={id === 'export' ? 'btn btn--ghost' : 'btn btn--ghost set__danger'} disabled>
+      <button type="button" className="btn btn--ghost" onClick={() => exportData()}>
         {text('action')}
       </button>
     )
+  } else if (id === 'clearLocal') {
+    // Apaga e recarrega a página: tudo o que estava na memória volta do zero
+    control = (
+      <DangerAction
+        id={id}
+        label={text('action')}
+        title={text('title')}
+        body={text('body')}
+        confirm={text('confirm')}
+        onConfirm={() => {
+          clearLocalProgress()
+          window.location.reload()
+        }}
+      />
+    )
+  } else if (id === 'deleteAccount') {
+    // Quem apaga é a função delete_own_account do banco (supabase/02_excluir_conta.sql)
+    const name = account.username ? `@${account.username}` : account.user?.email
+    control = (
+      <DangerAction
+        id={id}
+        label={text('action')}
+        title={t('settings.options.deleteAccount.title', { name })}
+        body={text('body')}
+        confirm={text('confirm')}
+        disabled={!account.user || !supabase}
+        onConfirm={async () => {
+          const { error } = await supabase.rpc('delete_own_account')
+          if (error) return text('error')
+          await supabase.auth.signOut({ scope: 'local' }) // a conta já não existe: só limpa a sessão daqui
+          window.location.hash = '#/'
+          window.location.reload()
+        }}
+      />
+    )
+  }
+
+  const hint = id === 'deleteAccount' && !account.user ? text('signedOut') : text('hint')
+  return (
+    <Row id={id} index={index} label={text('label')} hint={hint} soon={soon}>
+      {control}
+    </Row>
+  )
+}
+
+// Ação que apaga algo: o botão abre uma janela que diz o que vai sumir e pede a confirmação.
+// A janela é um <dialog> do navegador: prende o foco, fecha com Esc e começa no Cancelar.
+// onConfirm pode devolver um texto de erro, que aparece na própria janela.
+function DangerAction({ id, label, title, body, confirm, disabled = false, onConfirm }) {
+  const { t } = useI18n()
+  const dialog = useRef(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  const open = () => {
+    setError('')
+    setBusy(false)
+    dialog.current?.showModal()
+  }
+  const run = async () => {
+    setBusy(true)
+    setError('')
+    const message = await onConfirm()
+    if (message) {
+      setError(message)
+      setBusy(false)
+    }
   }
 
   return (
-    <Row id={id} index={index} label={text('label')} hint={text('hint')} soon={soon}>
-      {control}
-    </Row>
+    <>
+      <button type="button" className="btn btn--ghost set__danger" disabled={disabled} onClick={open}>
+        {label}
+      </button>
+      <dialog
+        ref={dialog}
+        className="set__dialog"
+        aria-labelledby={`set-${id}-dialog`}
+        aria-describedby={`set-${id}-dialog-text`}
+        onClick={(e) => e.target === e.currentTarget && !busy && dialog.current.close()} // clicar fora fecha
+      >
+        <h2 className="set__dialog-title" id={`set-${id}-dialog`}>
+          {title}
+        </h2>
+        <p className="set__dialog-text" id={`set-${id}-dialog-text`}>
+          {body}
+        </p>
+        {error && (
+          <p className="set__dialog-error" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="set__dialog-actions">
+          <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => dialog.current.close()}>
+            {t('settings.cancel')}
+          </button>
+          <button type="button" className="btn set__confirm" disabled={busy} onClick={run}>
+            {confirm}
+          </button>
+        </div>
+      </dialog>
+    </>
   )
 }
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CHORD_TOOL, STORAGE_KEYS } from '../../config.js'
+import { isLeftHanded, setLeftHanded } from '../../settings/settings.js'
 import { useI18n } from '../../i18n/I18nContext.jsx'
 import { CHORD_TYPES } from '../../music/chords.js'
 import ChordDictionary from './ChordDictionary.jsx'
@@ -32,7 +33,7 @@ function readSettings() {
     voicing: Number.isInteger(s.voicing) && s.voicing >= 0 ? s.voicing : d.voicing,
     view: s.view === 'all' ? 'all' : 'shape',
     labels: ['notes', 'degrees', 'fingers'].includes(s.labels) ? s.labels : d.labels,
-    leftHanded: Boolean(s.leftHanded),
+    leftHanded: isLeftHanded(), // vem de Configurações (Mão que toca)
     prog: readProg(s.prog),
     practice: readPractice(s.practice),
   }
@@ -77,6 +78,7 @@ export default function Chords({ preset }) {
     } catch {
       // sem espaço ou modo privado: segue sem salvar
     }
+    setLeftHanded(settings.leftHanded)
   }, [settings])
 
   // Iniciante: só o essencial, com palavras simples. Avançado: tudo (tipos, teoria e opções)

@@ -2,6 +2,8 @@
 // acerto = dois toques suaves de sino (subindo uma quinta); erro = um "tum" grave e abafado.
 // Sintetizados na hora (Web Audio), sem arquivos de som.
 
+import { getSetting } from '../settings/settings.js'
+
 let ctx = null
 
 function audio() {
@@ -29,6 +31,7 @@ export const CORRECT_SOUND_MS = 450
 export const WRONG_SOUND_MS = 300
 
 export function playCorrect(volume = 1) {
+  if (!getSetting('sounds')) return // desligados em Configurações
   const c = audio()
   const t = c.currentTime + 0.01
   const out = c.createGain()
@@ -45,6 +48,7 @@ export function playCorrect(volume = 1) {
 }
 
 export function playWrong(volume = 1) {
+  if (!getSetting('sounds')) return
   const c = audio()
   const t = c.currentTime + 0.01
   const muffle = c.createBiquadFilter()

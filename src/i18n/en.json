@@ -40,6 +40,7 @@
     "intro": "Make the site yours. Anything tagged Coming soon does nothing yet.",
     "sectionsLabel": "Settings sections",
     "soon": "Coming soon",
+    "cancel": "Cancel",
     "sections": {
       "general": {
         "name": "General",
@@ -152,12 +153,20 @@
       "clearLocal": {
         "label": "Erase progress on this device",
         "hint": "XP, streak and mastery saved in this browser. This can't be undone.",
-        "action": "Erase"
+        "action": "Erase",
+        "title": "Erase progress on this device?",
+        "body": "Your XP, level, streak, note, chord and scale mastery and technique records saved in this browser will be gone. Settings and saved workouts stay. This can't be undone.",
+        "confirm": "Erase progress"
       },
       "deleteAccount": {
         "label": "Delete account",
         "hint": "Deletes the account and everything saved in it.",
-        "action": "Delete"
+        "action": "Delete",
+        "signedOut": "Sign in to your account to delete it.",
+        "title": "Delete the account {name}?",
+        "body": "The account and your @username are deleted for good. Progress on this device stays here, and you can keep using the site without an account. This can't be undone.",
+        "confirm": "Delete account",
+        "error": "Couldn't delete the account right now. Try again in a moment."
       }
     }
   },

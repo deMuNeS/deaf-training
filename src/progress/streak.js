@@ -53,20 +53,20 @@ export function bestStreak(days) {
   return best
 }
 
-// Primeiro dia da semana (domingo, como nos calendários do Brasil e dos EUA) e do mês, como "2026-12-06"
-export function weekStart(now) {
+// Primeiro dia da semana e do mês, como "2026-12-06". startsOn: 0 = domingo (padrão), 1 = segunda
+export function weekStart(now, startsOn = 0) {
   const d = new Date(now)
-  return dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay(), 12))
+  return dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() - startsOn + 7) % 7), 12))
 }
 export function monthStart(now) {
   const d = new Date(now)
   return dayKey(new Date(d.getFullYear(), d.getMonth(), 1, 12))
 }
 
-// XP de hoje, desta semana (desde domingo) e deste mês
-export function xpPeriods(days, now) {
+// XP de hoje, desta semana (desde o primeiro dia dela) e deste mês
+export function xpPeriods(days, now, startsOn = 0) {
   const today = dayKey(now)
-  const week = weekStart(now)
+  const week = weekStart(now, startsOn)
   const month = monthStart(now)
   let xpWeek = 0
   let xpMonth = 0
@@ -79,8 +79,8 @@ export function xpPeriods(days, now) {
 }
 
 // Calendário do mês atual: os dias com o XP de cada um, se bateu a meta, e onde a primeira semana começa
-// (0 = domingo). Os dias que ainda não chegaram vêm com future: true
-export function monthCalendar(player, now) {
+// (0 = primeira coluna). Os dias que ainda não chegaram vêm com future: true
+export function monthCalendar(player, now, startsOn = 0) {
   const d = new Date(now)
   const year = d.getFullYear()
   const month = d.getMonth()
@@ -91,7 +91,7 @@ export function monthCalendar(player, now) {
     const key = dayKey(new Date(year, month, day, 12))
     cells.push({ key, day, xp: player.days[key] ?? 0, goal: Boolean(player.goalDays?.[key]), today: key === today, future: key > today })
   }
-  return { year, month, firstWeekday: new Date(year, month, 1).getDay(), cells }
+  return { year, month, firstWeekday: (new Date(year, month, 1).getDay() - startsOn + 7) % 7, cells }
 }
 
 // Marca da ofensiva (cor da chama): a maior marca que os dias seguidos já passaram
@@ -100,7 +100,7 @@ export function streakTier(days) {
 }
 
 // Tudo o que a tela da ofensiva mostra: dias seguidos, recorde, meta e XP de hoje, da semana e do mês
-export function streakSummary(player, now) {
+export function streakSummary(player, now, startsOn = 0) {
   const streak = streakOf(player.days, now)
   return {
     streak,
@@ -108,6 +108,6 @@ export function streakSummary(player, now) {
     best: Math.max(streak, bestStreak(player.days)),
     goal: goalOf(player),
     goalDone: Boolean(player.goalDays?.[dayKey(now)]),
-    ...xpPeriods(player.days, now),
+    ...xpPeriods(player.days, now, startsOn),
   }
 }

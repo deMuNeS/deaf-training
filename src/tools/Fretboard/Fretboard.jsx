@@ -5,6 +5,7 @@ import FretboardView from '../../components/FretboardView.jsx'
 import Icon from '../../components/Icon.jsx'
 import FretboardMap from './FretboardMap.jsx'
 import { FRETBOARD, STORAGE_KEYS } from '../../config.js'
+import { isLeftHanded, setLeftHanded as saveHand } from '../../settings/settings.js'
 import useMediaQuery from '../../hooks/useMediaQuery.js'
 import { useI18n } from '../../i18n/I18nContext.jsx'
 import {
@@ -56,7 +57,7 @@ function readSettings() {
     mode: s.mode === 'guitar' ? 'guitar' : 'screen',
     maxFret: FRETBOARD.ranges.includes(s.maxFret) ? s.maxFret : FRETBOARD.defaults.maxFret,
     naturalOnly: Boolean(s.naturalOnly),
-    leftHanded: Boolean(s.leftHanded),
+    leftHanded: isLeftHanded(), // vem de Configurações (Mão que toca)
   }
 }
 
@@ -75,7 +76,7 @@ export default function Fretboard({ preset }) {
   // Canhoto vale para as duas partes (fica nas configurações do treino)
   const changeHand = (value) => {
     setLeftHanded(value)
-    saveLocal(STORAGE_KEYS.fretboard, { ...readLocal(STORAGE_KEYS.fretboard), leftHanded: value })
+    saveHand(value)
   }
 
   const tabs = !preset && (
@@ -155,6 +156,7 @@ function FretboardPractice({ tabs }) {
     } catch {
       // sem problema: só não fica salvo
     }
+    saveHand(settings.leftHanded)
   }, [settings])
 
   // Próxima pergunta: às vezes é uma medição discreta do domínio (uma casa que não aparece

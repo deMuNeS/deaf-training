@@ -40,6 +40,7 @@
     "intro": "Ajuste o site do seu jeito. O que tem a etiqueta Em breve ainda não muda nada.",
     "sectionsLabel": "Seções das configurações",
     "soon": "Em breve",
+    "cancel": "Cancelar",
     "sections": {
       "general": {
         "name": "Geral",
@@ -152,12 +153,20 @@
       "clearLocal": {
         "label": "Apagar o progresso deste aparelho",
         "hint": "XP, ofensiva e domínio guardados neste navegador. Não dá para desfazer.",
-        "action": "Apagar"
+        "action": "Apagar",
+        "title": "Apagar o progresso deste aparelho?",
+        "body": "Somem o XP, o nível, a ofensiva, o domínio das notas, dos acordes e das escalas e os recordes de técnica guardados neste navegador. As configurações e os treinos salvos continuam. Não dá para desfazer.",
+        "confirm": "Apagar progresso"
       },
       "deleteAccount": {
         "label": "Excluir conta",
         "hint": "Apaga a conta e tudo o que está guardado nela.",
-        "action": "Excluir"
+        "action": "Excluir",
+        "signedOut": "Entre na sua conta para poder excluí-la.",
+        "title": "Excluir a conta {name}?",
+        "body": "A conta e o seu @nome são apagados para sempre. O progresso deste aparelho continua aqui, e você pode seguir usando o site sem conta. Não dá para desfazer.",
+        "confirm": "Excluir conta",
+        "error": "Não deu para excluir a conta agora. Tente de novo daqui a pouco."
       }
     }
   },

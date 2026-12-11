@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import FretboardView from '../../components/FretboardView.jsx'
 import Icon from '../../components/Icon.jsx'
 import { PROFICIENCY, STORAGE_KEYS, TECHNIQUE_TOOL, XP } from '../../config.js'
+import { isLeftHanded, setLeftHanded } from '../../settings/settings.js'
 import useMediaQuery from '../../hooks/useMediaQuery.js'
 import useMicNote, { FAST_MIC } from '../../hooks/useMicNote.js'
 import usePlayAlong from '../../hooks/usePlayAlong.js'
@@ -62,7 +63,7 @@ function readSettings() {
     perBeat: T.perBeat.includes(s.perBeat) ? s.perBeat : d.perBeat,
     guide: s.guide !== false,
     ladder: s.ladder !== false,
-    leftHanded: Boolean(s.leftHanded),
+    leftHanded: isLeftHanded(), // vem de Configurações (Mão que toca)
     records: s.records && typeof s.records === 'object' ? s.records : {}, // { item: { bpm, perBeat } }
   }
 }
@@ -92,6 +93,7 @@ export default function Technique({ preset }) {
     } catch {
       // sem espaço ou modo privado: segue sem salvar
     }
+    setLeftHanded(settings.leftHanded)
   }, [settings])
 
   // ---------- O exercício da vez: o escolhido, ou o passo da rotina ----------

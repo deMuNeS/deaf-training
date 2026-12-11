@@ -22,6 +22,9 @@ export const LANGUAGES = [
   { code: 'pt-BR', short: 'PT', label: 'Português (Brasil)' },
 ]
 
+// Todas as chaves do site começam com isto (Baixar meus dados junta só estas)
+export const STORAGE_PREFIX = 'deaf-treino.'
+
 export const STORAGE_KEYS = {
   language: 'deaf-treino.language',
   skills: 'deaf-treino.skills',
@@ -94,7 +97,7 @@ export const SETTINGS = {
   },
   // Cores de destaque (a primeira é a do tema)
   accents: { cyan: '#4fb3bf', blue: '#6f9bff', violet: '#a98bff', pink: '#f07fae', gold: '#e2b14f' },
-  soon: ['weekStart', 'sounds', 'theme', 'hand', 'noteNames', 'instrument', 'reminder', 'streakRisk', 'news', 'rankings', 'publicProfile', 'export', 'clearLocal', 'deleteAccount'],
+  soon: ['theme', 'noteNames', 'instrument', 'reminder', 'streakRisk', 'news', 'rankings', 'publicProfile'],
 }
 
 // Marcas da ofensiva: a partir de quantos dias seguidos a chama muda de cor (as cores ficam em player.css)

@@ -44,6 +44,8 @@ describe('ofensiva e meta do dia', () => {
 
   it('XP de hoje, da semana (desde domingo) e do mês', () => {
     expect(weekStart(NOW)).toBe('2026-12-06')
+    expect(weekStart(NOW, 1)).toBe('2026-12-07') // semana começando na segunda
+    expect(weekStart(new Date(2026, 11, 6, 10).getTime(), 1)).toBe('2026-11-30') // domingo é o fim dela
     const days = { '2026-11-30': 40, '2026-12-05': 10, '2026-12-06': 20, '2026-12-08': 30, '2026-12-09': 99 }
     expect(xpPeriods(days, NOW)).toEqual({ xpToday: 30, xpWeek: 50, xpMonth: 60 })
   })
