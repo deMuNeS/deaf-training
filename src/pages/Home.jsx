@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react'
 import { Link, useOutletContext } from 'react-router'
-import HeroBackdrop from '../components/HeroBackdrop.jsx'
 import Icon from '../components/Icon.jsx'
 import SkillRadar from '../components/SkillRadar.jsx'
 import SongsSection from '../components/SongsSection.jsx'
@@ -43,7 +42,6 @@ export default function Home() {
   return (
     <>
       <section className="hero">
-        <HeroBackdrop />
         <div className="hero__content">
           {/* Cada letra aparece em sequência; o leitor de tela lê só o nome inteiro */}
           <h1 className="hero__title" aria-label={GAME_NAME}>
