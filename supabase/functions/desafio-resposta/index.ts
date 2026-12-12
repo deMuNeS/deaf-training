@@ -10,7 +10,8 @@ import Anthropic from "npm:@anthropic-ai/sdk";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 
 // Quem confere as respostas novas. As que já estão no dicionário não chamam o Claude.
-const MODEL = "claude-opus-5-5";
+// Haiku: o mais barato, bom para conferir respostas curtas.
+const MODEL = "claude-haiku-5-5";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -196,12 +197,9 @@ async function askClaude(
   const client = new Anthropic({ apiKey });
   const list = known.map((k) => `${k.id}: ${k.name_en}`).join("\n") || "(none yet)";
   try {
-    const response = await client.beta.messages.create({
+    const response = await client.messages.create({
       model: MODEL,
       max_tokens: 2048,
-      // Se o modelo recusar por engano, o próprio servidor da Anthropic tenta outro modelo
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
       output_config: { effort: "low", format: { type: "json_schema", schema: VERDICT_SCHEMA } },
       system: SYSTEM,
       messages: [
@@ -214,6 +212,7 @@ async function askClaude(
         },
       ],
     });
+    // Recusa por engano: a resposta fica guardada e vale 0 até ser conferida
     if (response.stop_reason === "refusal") return null;
     const block = response.content.find((b) => b.type === "text");
     if (!block || block.type !== "text") return null;
