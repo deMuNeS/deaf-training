@@ -48,14 +48,21 @@ if (problems.length) {
   process.exit(1)
 }
 
-const text = `-- Perguntas do Desafio do dia e o começo do dicionário de respostas.
+const ids = PROMPTS.map((p) => sql(p.id)).join(', ')
+const text = `-- Perguntas do Desafio do dia e as respostas certas de cada uma.
 -- Gerado por supabase/desafio/gerar.mjs a partir de supabase/desafio/perguntas.mjs: não edite à mão.
 -- Como usar: depois do 03_desafio.sql, cole este arquivo no SQL Editor do Supabase e clique em "Run".
--- Pode rodar de novo: atualiza as perguntas e o dicionário sem apagar o que o Claude já conferiu.
+-- Pode rodar de novo: atualiza as perguntas e as respostas. Perguntas que saíram da lista
+-- param de ser sorteadas, mas os dias que já foram jogados continuam iguais.
 
 insert into public.challenge_prompts (id, text_en, text_pt) values
 ${promptRows.join(',\n')}
 on conflict (id) do update set text_en = excluded.text_en, text_pt = excluded.text_pt;
+
+update public.challenge_prompts set active = (id in (${ids}));
+
+-- Os jeitos de escrever são refeitos do zero (o banco normaliza de novo com challenge_norm)
+delete from public.challenge_aliases where prompt_id in (${ids});
 
 with v (prompt_id, name_en, name_pt, fame, spellings) as (values
 ${answerRows.join(',\n')}
@@ -67,7 +74,7 @@ ${answerRows.join(',\n')}
   returning id, prompt_id, name_en
 )
 insert into public.challenge_aliases (prompt_id, norm, entry_id)
-select v.prompt_id, s.norm, e.id
+select distinct on (v.prompt_id, public.challenge_norm(s.norm)) v.prompt_id, public.challenge_norm(s.norm), e.id
 from v
 join e on e.prompt_id = v.prompt_id and e.name_en = v.name_en
 cross join lateral unnest(v.spellings) as s (norm)

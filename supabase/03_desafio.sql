@@ -4,6 +4,10 @@
 -- Depois rode o 04_desafio_perguntas.sql (as perguntas e o dicionário).
 -- Pode rodar de novo sem problema (não apaga nada).
 
+-- Ferramentas do Postgres: tirar acentos e medir a diferença entre duas palavras
+create extension if not exists unaccent with schema extensions;
+create extension if not exists fuzzystrmatch with schema extensions;
+
 -- ---------------------------------------------------------------- tabelas
 
 -- As perguntas
@@ -74,8 +78,7 @@ create table if not exists public.challenge_flags (
 create index if not exists challenge_plays_day on public.challenge_plays (day, slot);
 create index if not exists challenge_flags_day on public.challenge_flags (day, user_id);
 
--- Ninguém lê nem escreve nessas tabelas direto: só pelas funções abaixo e pela função
--- do servidor que confere as respostas (supabase/functions/desafio-resposta).
+-- Ninguém lê nem escreve nessas tabelas direto: só pelas funções abaixo.
 alter table public.challenge_prompts enable row level security;
 alter table public.challenge_entries enable row level security;
 alter table public.challenge_aliases enable row level security;
@@ -186,8 +189,7 @@ returns jsonb language sql stable security definer set search_path = '' as $$
     'text_en', pr.text_en,
     'text_pt', pr.text_pt,
     'raw', p.raw,
-    'checked', e.id is not null,
-    'valid', e.valid,
+    'valid', case when p.status = 'answered' then coalesce(e.valid, false) end,
     'name_en', e.name_en,
     'name_pt', e.name_pt,
     'tier', s.tier,
@@ -211,35 +213,52 @@ returns void language sql security definer set search_path = '' as $$
   where user_id = uid and day = d and status = 'open' and now() > served_at + interval '28 seconds'
 $$;
 
--- Anota a resposta que chegou (chamada só pela função do servidor). O tempo é conferido
--- pelo relógio do banco, e a linha fica travada para a mesma resposta não contar duas vezes.
-create or replace function public.challenge_record_answer(uid uuid, p_slot int, p_raw text, p_norm text)
-returns jsonb language plpgsql security definer set search_path = '' as $$
+-- A versão antiga conferia as respostas com o Claude: não é mais usada
+drop function if exists public.challenge_record_answer(uuid, int, text, text);
+
+-- Deixa uma resposta num formato só: "The Beatles!" e "beatles" viram "beatles", "C#" vira
+-- "c sustenido". Igual a supabase/desafio/normalizar.mjs: se mudar um, mude o outro.
+create or replace function public.challenge_norm(t text)
+returns text language plpgsql immutable set search_path = '' as $$
 declare
-  d date := public.challenge_today();
-  play public.challenge_plays;
-  elapsed numeric;
+  s text := lower(extensions.unaccent('extensions.unaccent'::regdictionary, coalesce(t, '')));
 begin
-  select * into play from public.challenge_plays p
-  where p.user_id = uid and p.day = d and p.slot = p_slot
-  for update;
-  if not found or play.status <> 'open' then
-    return jsonb_build_object('ok', false, 'day', d);
+  s := replace(replace(s, '#', ' sustenido '), '♯', ' sustenido ');
+  s := replace(s, '♭', ' bemol ');
+  s := regexp_replace(s, '[''’`´]', '', 'g');
+  s := replace(s, '&', ' and ');
+  s := btrim(regexp_replace(s, '[^a-z0-9]+', ' ', 'g'));
+  s := regexp_replace(s, ' e (\S)', ' and \1', 'g');
+  s := regexp_replace(s, '^(the|o|os|as) ', '');
+  s := regexp_replace(s, '^a (\S+ \S)', '\1');
+  return s;
+end;
+$$;
+
+-- Acha a resposta do dicionário que a pessoa quis dar. Se não for igual a nenhuma, aceita
+-- um erro de digitação pequeno ("Ringo Star"): 1 letra em palavras de 5 a 9 letras, 2 nas
+-- maiores. Palavras curtas, como nomes de notas, precisam ser exatas.
+create or replace function public.challenge_match(p_prompt text, n text)
+returns text language plpgsql stable security definer set search_path = '' as $$
+declare
+  best text;
+  entries bigint;
+begin
+  if exists (select 1 from public.challenge_aliases al where al.prompt_id = p_prompt and al.norm = n) then
+    return n;
   end if;
-  elapsed := extract(epoch from now() - play.served_at);
-  if elapsed > 28 then
-    update public.challenge_plays set status = 'late' where user_id = uid and day = d and slot = p_slot;
-    return jsonb_build_object('ok', false, 'day', d);
-  end if;
-  update public.challenge_plays
-  set status = 'answered', answered_at = now(), raw = p_raw, norm = p_norm
-  where user_id = uid and day = d and slot = p_slot;
-  -- Ninguém lê a pergunta e digita uma resposta em menos de um segundo
-  if elapsed < 0.8 then
-    insert into public.challenge_flags (user_id, day, reason)
-    values (uid, d, format('resposta em %s s', round(elapsed, 2)));
-  end if;
-  return jsonb_build_object('ok', true, 'day', d, 'prompt_id', play.prompt_id);
+  if length(n) < 5 then return n; end if;
+  with c as (
+    select al.norm, al.entry_id, extensions.levenshtein(al.norm, n) as dist
+    from public.challenge_aliases al
+    where al.prompt_id = p_prompt and abs(length(al.norm) - length(n)) <= 2
+  ),
+  m as (select min(c.dist) as d0 from c)
+  select min(c.norm), count(distinct c.entry_id) into best, entries
+  from c, m
+  where c.dist = m.d0 and m.d0 <= case when length(n) >= 10 then 2 else 1 end;
+  -- Perto de duas respostas diferentes: não dá para saber qual era, então não vale
+  return case when entries = 1 then best else n end;
 end;
 $$;
 
@@ -297,6 +316,42 @@ begin
 end;
 $$;
 
+-- Responde a pergunta que está na tela. O tempo é conferido pelo relógio do banco, e a
+-- linha fica travada para a mesma pergunta não ser respondida duas vezes.
+create or replace function public.challenge_answer(p_slot int, p_answer text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  uid uuid := auth.uid();
+  d date := public.challenge_today();
+  play public.challenge_plays;
+  elapsed numeric;
+  v_raw text := left(btrim(regexp_replace(coalesce(p_answer, ''), '[[:cntrl:]]', ' ', 'g')), 80);
+begin
+  if uid is null then raise exception 'not_signed_in'; end if;
+  select * into play from public.challenge_plays p
+  where p.user_id = uid and p.day = d and p.slot = p_slot
+  for update;
+  if found and play.status = 'open' then
+    elapsed := extract(epoch from now() - play.served_at);
+    if elapsed > 28 then
+      update public.challenge_plays set status = 'late', answered_at = now()
+      where user_id = uid and day = d and slot = p_slot;
+    else
+      update public.challenge_plays
+      set status = 'answered', answered_at = now(), raw = v_raw,
+        norm = public.challenge_match(play.prompt_id, public.challenge_norm(v_raw))
+      where user_id = uid and day = d and slot = p_slot;
+      -- Ninguém lê a pergunta e digita uma resposta em menos de um segundo
+      if elapsed < 0.8 then
+        insert into public.challenge_flags (user_id, day, reason)
+        values (uid, d, format('resposta em %s s', round(elapsed, 2)));
+      end if;
+    end if;
+  end if;
+  return public.challenge_status();
+end;
+$$;
+
 -- Pula a pergunta que está na tela (vale 0). Se o tempo já acabou, conta como "acabou o tempo".
 create or replace function public.challenge_skip(p_slot int)
 returns jsonb language plpgsql security definer set search_path = '' as $$
@@ -347,19 +402,16 @@ $$;
 
 -- ---------------------------------------------------------------- permissões
 
--- As funções internas só rodam por dentro das outras e pela função do servidor
+-- As funções internas só rodam por dentro das outras
 revoke execute on function public.challenge_ensure_day(date), public.challenge_scored(date),
   public.challenge_top(date, smallint), public.challenge_plays_json(uuid, date),
-  public.challenge_close_late(uuid, date), public.challenge_record_answer(uuid, int, text, text)
+  public.challenge_close_late(uuid, date), public.challenge_match(text, text)
   from public, anon, authenticated;
-grant execute on function public.challenge_plays_json(uuid, date), public.challenge_close_late(uuid, date),
-  public.challenge_record_answer(uuid, int, text, text)
-  to service_role;
 
 -- O que o site chama: só para quem está logado
 revoke execute on function public.challenge_status(), public.challenge_start(int),
-  public.challenge_skip(int), public.challenge_ranking()
+  public.challenge_answer(int, text), public.challenge_skip(int), public.challenge_ranking()
   from public, anon;
 grant execute on function public.challenge_status(), public.challenge_start(int),
-  public.challenge_skip(int), public.challenge_ranking()
+  public.challenge_answer(int, text), public.challenge_skip(int), public.challenge_ranking()
   to authenticated;

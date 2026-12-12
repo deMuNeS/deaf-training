@@ -309,8 +309,6 @@
     "invalidText": "“{answer}” does not answer the question.",
     "late": "Time is up",
     "skipped": "Skipped",
-    "unchecked": "Could not check it right now",
-    "uncheckedText": "Your answer is saved and will count as soon as it is checked.",
     "changeNote": "Points change until the end of the day: if more people give the same answer, it is worth less.",
     "resultsTitle": "Your result",
     "totalOf": "of {max} points",

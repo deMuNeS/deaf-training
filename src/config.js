@@ -457,7 +457,6 @@ export const CHALLENGE = {
   questions: 7,
   seconds: 25,
   maxPoints: 700,
-  functionName: 'desafio-resposta', // supabase/functions/desafio-resposta
   // Um quadradinho por pergunta no resultado copiado: da faixa mais comum (1) à mais rara (6)
   shareTiers: ['🟫', '🟥', '🟧', '🟨', '🟩', '🟪'],
   shareMiss: '⬛',

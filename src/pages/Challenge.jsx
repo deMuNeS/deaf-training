@@ -7,8 +7,8 @@ import { ACCOUNTS, CHALLENGE } from '../config.js'
 import { useI18n } from '../i18n/I18nContext.jsx'
 
 // Desafio do dia: 7 perguntas de música e cultura, iguais para todo mundo.
-// O servidor (Supabase) escolhe as perguntas, conta o tempo e confere as respostas;
-// esta página só mostra e envia. Ver supabase/03_desafio.sql e supabase/functions/desafio-resposta.
+// O banco (Supabase) escolhe as perguntas, conta o tempo e confere as respostas numa lista
+// fechada de respostas certas; esta página só mostra e envia. Ver supabase/03_desafio.sql.
 
 // Erros que querem dizer "o banco ainda não tem o desafio" (o SQL não foi rodado)
 const NOT_READY = new Set(['PGRST202', 'PGRST205', '42883', '42P01'])
@@ -130,20 +130,19 @@ function Game() {
     if (await run(() => call('challenge_skip', { p_slot: slot }))) setFeedback(slot)
   }
 
+  // O banco confere a resposta na lista de respostas certas e devolve como ficou o dia
   const answer = async (slot, text) => {
     setSendError(false)
-    let sent = true
     setBusy(true)
     try {
-      const { error } = await supabase.functions.invoke(CHALLENGE.functionName, { body: { slot, answer: text } })
-      if (error) sent = false
+      const data = await call('challenge_answer', { p_slot: slot, p_answer: text })
+      setState({ status: 'ready', ...data })
+      if (data.plays.find((p) => p.slot === slot)?.status !== 'open') setFeedback(slot)
     } catch {
-      sent = false
+      setSendError(true)
+    } finally {
+      setBusy(false)
     }
-    const data = await run(() => call('challenge_status'))
-    const play = data?.plays.find((p) => p.slot === slot)
-    if (play?.status === 'open') setSendError(!sent)
-    else if (play) setFeedback(slot)
   }
 
   if (state.status === 'loading') return null
@@ -333,14 +332,6 @@ function Verdict({ play }) {
   const name = language === 'pt-BR' ? play.name_pt : play.name_en
   if (play.status === 'skipped') return <p className="chl__verdict-title">{t('challenge.skipped')}</p>
   if (play.status !== 'answered') return <p className="chl__verdict-title">{t('challenge.late')}</p>
-  if (!play.checked) {
-    return (
-      <>
-        <p className="chl__verdict-title">{t('challenge.unchecked')}</p>
-        <p className="acct__hint">{t('challenge.uncheckedText')}</p>
-      </>
-    )
-  }
   if (!play.valid) {
     return (
       <>

@@ -309,8 +309,6 @@
     "invalidText": "“{answer}” não responde à pergunta.",
     "late": "Acabou o tempo",
     "skipped": "Pulada",
-    "unchecked": "Não deu para conferir agora",
-    "uncheckedText": "Sua resposta ficou guardada e conta assim que for conferida.",
     "changeNote": "Os pontos mudam até o fim do dia: se mais gente der a mesma resposta, ela vale menos.",
     "resultsTitle": "Seu resultado",
     "totalOf": "de {max} pontos",
