@@ -276,6 +276,10 @@ begin
   if uid is null then raise exception 'not_signed_in'; end if;
   perform public.challenge_ensure_day(d);
   perform public.challenge_close_late(uid, d);
+  -- Quem já foi para a próxima desistiu da anterior: se o tempo dela acabou, fecha
+  update public.challenge_plays set status = 'late'
+  where user_id = uid and day = d and status = 'open' and slot <> p_slot
+    and now() > served_at + interval '25 seconds';
   select cd.prompt_id into pid from public.challenge_days cd where cd.day = d and cd.slot = p_slot;
   if pid is null then raise exception 'no_such_question'; end if;
   if exists (
@@ -293,14 +297,16 @@ begin
 end;
 $$;
 
--- Pula a pergunta que está na tela (vale 0)
+-- Pula a pergunta que está na tela (vale 0). Se o tempo já acabou, conta como "acabou o tempo".
 create or replace function public.challenge_skip(p_slot int)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
   uid uuid := auth.uid();
 begin
   if uid is null then raise exception 'not_signed_in'; end if;
-  update public.challenge_plays set status = 'skipped', answered_at = now()
+  update public.challenge_plays
+  set status = case when now() > served_at + interval '25 seconds' then 'late' else 'skipped' end,
+    answered_at = now()
   where user_id = uid and day = public.challenge_today() and slot = p_slot and status = 'open';
   return public.challenge_status();
 end;

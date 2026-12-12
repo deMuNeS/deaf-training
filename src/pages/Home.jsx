@@ -4,7 +4,7 @@ import HeroGlow from '../components/HeroGlow.jsx'
 import Icon from '../components/Icon.jsx'
 import SkillRadar from '../components/SkillRadar.jsx'
 import SongsSection from '../components/SongsSection.jsx'
-import { GAME_NAME, SKILLS, WORKOUT } from '../config.js'
+import { CHALLENGE, GAME_NAME, SKILLS, WORKOUT } from '../config.js'
 import usePlayer from '../hooks/usePlayer.js'
 import useReveal from '../hooks/useReveal.js'
 import { useI18n } from '../i18n/I18nContext.jsx'
@@ -59,10 +59,16 @@ export default function Home() {
           </h1>
           <span className="hero__rule" aria-hidden="true" />
           <p className="hero__subtitle">{t('hero.subtitle')}</p>
-          <button type="button" className="btn btn--primary hero__cta" onClick={seeSkills}>
-            {t('hero.cta')}
-            <Icon name="down" size={20} />
-          </button>
+          <div className="hero__actions">
+            <Link className="btn btn--primary" to={CHALLENGE.path}>
+              <Icon name="star" size={20} />
+              {t('hero.challenge')}
+            </Link>
+            <button type="button" className="btn btn--ghost hero__cta" onClick={seeSkills}>
+              {t('hero.cta')}
+              <Icon name="down" size={20} />
+            </button>
+          </div>
         </div>
       </section>
 

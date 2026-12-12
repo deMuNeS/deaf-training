@@ -1,0 +1,469 @@
+/* Desafio do dia */
+
+.chl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vh, 2.25rem);
+  max-width: 60rem;
+  padding-block: clamp(1rem, 3vh, 1.75rem) 3rem;
+}
+
+/* Faixas de raridade: da mais comum (cinza) à mais rara (âmbar). A cor fica nos
+   quadradinhos e nas bordas; o texto continua na cor de texto, para ler bem. */
+.chl [data-tier] {
+  --tier: var(--color-text-muted);
+}
+.chl [data-tier='2'] {
+  --tier: color-mix(in oklab, var(--color-accent-light) 25%, var(--color-text-muted));
+}
+.chl [data-tier='3'] {
+  --tier: color-mix(in oklab, var(--color-accent-light) 45%, var(--color-text-muted));
+}
+.chl [data-tier='4'] {
+  --tier: color-mix(in oklab, var(--color-accent-light) 65%, var(--color-text-muted));
+}
+.chl [data-tier='5'] {
+  --tier: color-mix(in oklab, var(--color-accent-light) 85%, var(--color-text-muted));
+}
+.chl [data-tier='6'] {
+  --tier: var(--color-accent-light);
+}
+
+.chl__grid {
+  display: grid;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (min-width: 760px) {
+  .chl__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+}
+
+.chl__card {
+  gap: 1rem;
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+}
+
+.chl__go {
+  justify-self: start;
+}
+
+.chl__number {
+  color: var(--color-accent-light);
+  font-weight: 700;
+}
+
+.chl__progress-text {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.chl__intro .chl__number {
+  font-family: var(--font-title);
+  font-variant-numeric: lining-nums;
+  font-size: clamp(2.2rem, 6vw, 3rem);
+  line-height: 1;
+}
+
+/* Regras */
+.chl__rules {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.1rem;
+  color: var(--color-text-muted);
+}
+
+.chl__rules li::marker {
+  color: var(--color-primary);
+}
+
+.chl__subtitle {
+  margin-top: 0.4rem;
+  font-family: var(--font-text);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.chl__tiers {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0;
+  list-style: none;
+}
+
+.chl__tiers li {
+  display: grid;
+  grid-template-columns: 0.7rem minmax(0, 1fr) auto;
+  column-gap: 0.75rem;
+  align-items: center;
+}
+
+.chl__tiers li::before {
+  content: '';
+  grid-column: 1;
+  grid-row: 1 / 3;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 3px;
+  background: var(--tier);
+}
+
+.chl__tier-name {
+  grid-column: 2;
+  font-weight: 700;
+}
+
+.chl__tier-hint {
+  grid-column: 2;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.chl__tier-points {
+  grid-column: 3;
+  grid-row: 1 / 3;
+  color: var(--color-text-muted);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pergunta */
+.chl__question,
+.chl__feedback {
+  max-width: 46rem;
+}
+
+.chl__question-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+/* O tempo é uma corda que vai encurtando */
+.chl__timer {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 18rem;
+}
+
+.chl__timer-bar {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--color-border);
+}
+
+.chl__timer-bar span {
+  position: absolute;
+  inset: 0;
+  background: var(--color-primary);
+  transform: scaleX(var(--left));
+  transform-origin: left;
+  transition:
+    transform 0.1s linear,
+    background-color 0.3s;
+}
+
+.chl__timer-num {
+  min-width: 2ch;
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.chl__timer[data-low] .chl__timer-bar span {
+  background: var(--color-accent-light);
+}
+
+.chl__timer[data-low] .chl__timer-num {
+  color: var(--color-accent-light);
+}
+
+.chl__prompt {
+  font-size: clamp(2rem, 5.5vw, 3rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.chl__label {
+  margin-top: 0.25rem;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.chl__answer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: -0.5rem;
+}
+
+.chl__answer input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  min-height: 3.5rem;
+  padding: 0 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--color-surface) 45%, transparent);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 600;
+  transition: border-color 0.2s;
+}
+
+.chl__answer input:focus {
+  border-color: var(--color-primary);
+}
+
+.chl__question-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.chl__skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.chl__skip:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.chl__error {
+  color: var(--color-danger);
+  font-size: 0.9rem;
+}
+
+/* O que valeu a resposta */
+.chl__verdict {
+  display: grid;
+  gap: 0.35rem;
+  padding-top: 0.25rem;
+}
+
+.chl__verdict > * {
+  animation: chl-in 0.5s var(--ease-out) both;
+}
+
+.chl__verdict > :nth-child(2) {
+  animation-delay: 90ms;
+}
+
+.chl__verdict > :nth-child(3) {
+  animation-delay: 180ms;
+}
+
+@keyframes chl-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.chl__verdict-name {
+  font-family: var(--font-title);
+  font-size: clamp(2rem, 5.5vw, 2.8rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.chl__verdict-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.chl__verdict[data-tier] .chl__verdict-title::before,
+.chl__item-tier::before {
+  content: '';
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 3px;
+  background: var(--tier);
+}
+
+.chl__verdict-points {
+  color: var(--color-text-muted);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Resultado */
+.chl__results {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.chl__total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.chl__total-num {
+  font-family: var(--font-title);
+  font-size: clamp(3.5rem, 12vw, 5.5rem);
+  line-height: 0.9;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.chl__total-of {
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
+.chl__strip {
+  display: flex;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.chl__strip li {
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-surface) 60%, transparent);
+}
+
+.chl__strip li[data-tier] {
+  border-color: transparent;
+  background: var(--tier);
+}
+
+.chl__list {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.chl__item {
+  gap: 0.4rem;
+  padding: 1rem 1.15rem;
+}
+
+.chl__item-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.chl__item-prompt {
+  font-family: var(--font-title);
+  font-size: 1.35rem;
+  line-height: 1.15;
+}
+
+.chl__chip {
+  flex: none;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.chl__chip[data-tier] {
+  border-color: color-mix(in srgb, var(--tier) 70%, transparent);
+}
+
+.chl__item-answer {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.chl__item-tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.chl__item-top {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.chl__item-top span {
+  font-weight: 700;
+}
+
+/* Ranking */
+.chl__rank {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.chl__rank li {
+  display: grid;
+  grid-template-columns: 3ch minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chl__rank li[data-me] {
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+}
+
+.chl__rank-pos {
+  color: var(--color-text-muted);
+  font-weight: 700;
+  text-align: right;
+}
+
+.chl__rank-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.chl__rank-points {
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chl__verdict > * {
+    animation: none;
+  }
+  .chl__timer-bar span {
+    transition: none;
+  }
+}

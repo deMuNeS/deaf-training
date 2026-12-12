@@ -12,6 +12,7 @@ import { startSmoothScroll } from './scroll/smoothScroll.js'
 // (a página inicial abre mais rápido). A espera fica por conta do <Suspense> em Layout.jsx.
 const PAGES = {
   account: () => import('./pages/Account.jsx'),
+  challenge: () => import('./pages/Challenge.jsx'),
   chords: () => import('./tools/Chords/Chords.jsx'),
   ear: () => import('./tools/EarTraining/EarTraining.jsx'),
   fretboard: () => import('./tools/Fretboard/Fretboard.jsx'),
@@ -39,6 +40,7 @@ function page(load) {
 }
 
 const Account = page(PAGES.account)
+const Challenge = page(PAGES.challenge)
 const Chords = page(PAGES.chords)
 const EarTraining = page(PAGES.ear)
 const Fretboard = page(PAGES.fretboard)
@@ -54,7 +56,7 @@ const Workout = page(PAGES.workout)
 // Assim, ao trocar de página, ela já está pronta: nada de tela vazia esperando o arquivo chegar
 function preloadPages() {
   const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 1500))
-  idle(() => [Account, Settings, Chords, EarTraining, Fretboard, Metronome, Stats, Technique, Theory, Tuner, Workout].forEach((p) => p.preload().catch(() => {})))
+  idle(() => [Account, Challenge, Settings, Chords, EarTraining, Fretboard, Metronome, Stats, Technique, Theory, Tuner, Workout].forEach((p) => p.preload().catch(() => {})))
 }
 
 // HashRouter (URLs com #) funciona em qualquer hospedagem estática, sem configurar redirecionamento.
@@ -105,6 +107,7 @@ export default function App() {
             <Route path="stats" element={<Stats />} />
             {/* Conta: entrar, criar conta, sair (Supabase) */}
             <Route path="account" element={<Account />} />
+            <Route path="desafio" element={<Challenge />} />
             <Route path="settings" element={<Settings />} />
             <Route path="*" element={<Home />} />
           </Route>

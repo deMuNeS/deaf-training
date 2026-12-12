@@ -449,3 +449,16 @@ export const ACCOUNTS = {
   // Nome de usuário: a mesma regra da tabela "profiles" (supabase/01_perfis.sql)
   username: { pattern: '^[a-z0-9_]{3,20}$', min: 3, max: 20 },
 }
+
+// Desafio do dia (supabase/03_desafio.sql). O tempo e as perguntas valem pelo servidor:
+// estes números só desenham a tela e o resultado para compartilhar.
+export const CHALLENGE = {
+  path: '/desafio',
+  questions: 7,
+  seconds: 25,
+  maxPoints: 700,
+  functionName: 'desafio-resposta', // supabase/functions/desafio-resposta
+  // Um quadradinho por pergunta no resultado copiado: da faixa mais comum (1) à mais rara (6)
+  shareTiers: ['🟫', '🟥', '🟧', '🟨', '🟩', '🟪'],
+  shareMiss: '⬛',
+}

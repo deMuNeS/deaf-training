@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { Link } from 'react-router'
 import { useAccount } from '../account/AccountContext.jsx'
-import { ACCOUNTS } from '../config.js'
+import { ACCOUNTS, CHALLENGE } from '../config.js'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import Icon from './Icon.jsx'
 import LanguageSwitch from './LanguageSwitch.jsx'
@@ -37,6 +37,12 @@ export default function HeaderMenu({ onHelp }) {
         )}
 
         <ul className="site-menu__list">
+          <li>
+            <Link to={CHALLENGE.path} onClick={close} data-icon="star">
+              <Icon name="star" size={20} />
+              {t('challenge.title')}
+            </Link>
+          </li>
           <li>
             <Link to="/stats" onClick={close} data-icon="chart">
               <Icon name="chart" size={20} />
